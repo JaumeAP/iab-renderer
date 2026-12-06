@@ -7,7 +7,7 @@
 # quick (default, while working): formatting, spelling, Python lint, release library build,
 #   unit tests whose inputs changed.
 # full (the pre-commit hook): every unit test, static analysis, mypy --strict,
-#   shellcheck, repository audit.
+#   the shell lint of this folder's scripts, repository audit.
 # deep (manual): the ASan and UBSan build and every unit test, then semgrep.
 # weekly (manual, scheduled): the TSan build and every unit test.
 #
