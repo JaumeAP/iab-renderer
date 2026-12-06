@@ -104,6 +104,7 @@ namespace testing
             std::string suite;
             std::string name;
             std::function<void()> run;
+            std::string file; // source file that defines the test (__FILE__), used to select tests
         };
 
         inline std::vector<TestRecord>& Registry()
@@ -115,9 +116,9 @@ namespace testing
         // Defined in GTestXCTestBridge.mm: records an XCTest issue on the running test.
         void ReportFailure(const char* file, int line, const std::string& message);
 
-        inline bool RegisterTest(const char* suite, const char* name, std::function<void()> run)
+        inline bool RegisterTest(const char* file, const char* suite, const char* name, std::function<void()> run)
         {
-            Registry().push_back(TestRecord{ suite, name, run });
+            Registry().push_back(TestRecord{ suite, name, run, file });
             return true;
         }
 
@@ -160,7 +161,7 @@ namespace testing
         };
 
         template <class Fixture, typename Generator>
-        bool InstantiateParamTests(const char* prefix, const char* fixtureName, const Generator& generator)
+        bool InstantiateParamTests(const char* file, const char* prefix, const char* fixtureName, const Generator& generator)
         {
             typedef typename Fixture::ParamType ParamType;
             std::shared_ptr<std::vector<ParamType> > params =
@@ -173,7 +174,7 @@ namespace testing
                 {
                     std::function<Test*()> factory = test.second;
                     const std::string name = test.first + "_" + std::to_string(i);
-                    RegisterTest(suite.c_str(), name.c_str(), [params, i, factory]() {
+                    RegisterTest(file, suite.c_str(), name.c_str(), [params, i, factory]() {
                         Fixture::CurrentParam() = &(*params)[i];
                         RunTestObject(factory());
                         Fixture::CurrentParam() = nullptr;
@@ -427,7 +428,7 @@ namespace testing
             void TestBody() override;                                                               \
         };                                                                                          \
         __attribute__((unused)) const bool suite##_##name##_registered =                            \
-            ::testing::internal::RegisterTest(#suite, #name, []() {                                 \
+            ::testing::internal::RegisterTest(__FILE__, #suite, #name, []() {                       \
                 ::testing::internal::RunTestObject(new GTEST_SHIM_CLASS_(suite, name)());           \
             });                                                                                     \
     }                                                                                               \
@@ -455,7 +456,8 @@ namespace testing
     namespace                                                                                       \
     {                                                                                               \
         __attribute__((unused)) const bool prefix##_##fixture##_instantiated =                      \
-            ::testing::internal::InstantiateParamTests<fixture>(#prefix, #fixture, __VA_ARGS__);    \
+            ::testing::internal::InstantiateParamTests<fixture>(__FILE__, #prefix, #fixture,        \
+                                                            __VA_ARGS__);                           \
     }
 
 #define INSTANTIATE_TEST_SUITE_P INSTANTIATE_TEST_CASE_P

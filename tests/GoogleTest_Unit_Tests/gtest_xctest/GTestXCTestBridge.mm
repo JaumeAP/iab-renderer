@@ -85,6 +85,34 @@ static std::string SelectorName(const testing::internal::TestRecord &record)
     return name;
 }
 
+// Source files selected through the GTEST_XCTEST_FILES environment variable (paths separated by ':',
+// as the compiler saw them in __FILE__). Unset or empty: every registered test is selected.
+static std::set<std::string> SelectedFiles()
+{
+    std::set<std::string> files;
+    const char *list = getenv("GTEST_XCTEST_FILES");
+    if (list == nullptr)
+    {
+        return files;
+    }
+    std::string all(list);
+    size_t start = 0;
+    while (start <= all.size())
+    {
+        size_t end = all.find(':', start);
+        if (end == std::string::npos)
+        {
+            end = all.size();
+        }
+        if (end > start)
+        {
+            files.insert(all.substr(start, end - start));
+        }
+        start = end + 1;
+    }
+    return files;
+}
+
 @interface GoogleTestOnXCTest : XCTestCase
 @end
 
@@ -95,9 +123,15 @@ static std::string SelectorName(const testing::internal::TestRecord &record)
     NSMutableArray<NSInvocation *> *invocations = [NSMutableArray array];
     const std::vector<testing::internal::TestRecord> &registry = testing::internal::Registry();
     std::set<std::string> usedNames;
+    const std::set<std::string> selectedFiles = SelectedFiles();
 
     for (size_t i = 0; i < registry.size(); i++)
     {
+        if (!selectedFiles.empty() && selectedFiles.count(registry[i].file) == 0)
+        {
+            continue;
+        }
+
         // Tests that were separate executables upstream may share a suite and test name.
         std::string name = SelectorName(registry[i]);
         if (!usedNames.insert(name).second)
