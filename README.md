@@ -53,5 +53,7 @@ The library has no runtime dependencies.
 
 The following development dependencies exist:
 
-* [GoogleTest](https://github.com/google/googletest) (unit tests)
+* [GoogleTest](https://github.com/google/googletest) (the sources in `tests/GoogleTest_Unit_Tests`
+  target it; no check builds them yet, and they are reported as not implemented. The repository
+  ships a minimal GoogleTest-compatible shim for that tree.)
 * [Doxygen](https://www.doxygen.nl/) (documentation)

@@ -98,7 +98,12 @@ if [ "$rank" -ge 2 ]; then
     "$python" "$tools/test_units.py" "$scratch" --mode asan --all
 
     echo "== semgrep (p/c, p/security-audit)"
-    semgrep scan --config p/c --config p/security-audit --metrics=off --error --quiet src/lib include
+    # Settings, log and version cache go into the scratch directory, not the home folder.
+    mkdir -p "$scratch/semgrep"
+    SEMGREP_SETTINGS_FILE="$scratch/semgrep/settings.yml" \
+    SEMGREP_LOG_FILE="$scratch/semgrep/semgrep.log" \
+    SEMGREP_VERSION_CACHE_PATH="$scratch/semgrep/version-cache" \
+        semgrep scan --config p/c --config p/security-audit --metrics=off --error --quiet src/lib include
 fi
 
 if [ "$rank" -ge 3 ]; then

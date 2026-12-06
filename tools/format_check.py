@@ -14,6 +14,8 @@ import sys
 import incremental as inc
 
 SUFFIXES = (".h", ".cpp", ".mm")
+# The verdict depends on the formatter's rules, so the version is pinned. Update it with the formatter.
+CLANG_FORMAT_VERSION = "23.1.5"
 
 
 def main(_argv: list[str]) -> None:
@@ -29,6 +31,8 @@ def main(_argv: list[str]) -> None:
     version = subprocess.run(
         [clang_format, "--version"], capture_output=True, text=True, check=True
     ).stdout.strip()
+    if f"version {CLANG_FORMAT_VERSION}" not in version:
+        sys.exit(f"error: clang-format must be {CLANG_FORMAT_VERSION}, found: {version}")
     failing: list[str] = []
     for src in sources:
         result = subprocess.run(

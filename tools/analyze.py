@@ -18,10 +18,10 @@ import sys
 import incremental as inc
 
 
-def analyze_one(job: tuple[str, str, list[str], str]) -> tuple[str, str | None]:
+def analyze_one(job: tuple[str, str, list[str], str, bool]) -> tuple[str, str | None]:
     """Analyse one source, or reuse its result when nothing it depends on changed. Return (src, findings text or None)."""
-    src, result, flags, dep = job
-    if os.path.exists(result) and not inc.is_stale(result, os.path.join(inc.REPO, src), dep, False):
+    src, result, flags, dep, force = job
+    if os.path.exists(result) and not inc.is_stale(result, os.path.join(inc.REPO, src), dep, force):
         with open(result, encoding="utf-8") as f:
             text = f.read()
         return src, text or None
@@ -46,14 +46,19 @@ def main(argv: list[str]) -> None:
     scratch = os.path.abspath(args.scratch)
 
     flags = [*inc.LANGUAGE_FLAGS, "-isysroot", inc.SDK, *inc.INCLUDE_FLAGS, *inc.WARNING_FLAGS]
+    # Results are reused only under the same flags and compiler; a change re-analyses every source.
+    stamp = os.path.join(scratch, "analyze", "flags.txt")
+    flags_text = " ".join(flags) + "\n" + inc.TOOLCHAIN + "\n"
+    force = inc.stamp_differs(stamp, flags_text)
     sources = inc.find_sources("src/lib", (".cpp", ".mm"))
-    jobs: list[tuple[str, str, list[str], str]] = []
+    jobs: list[tuple[str, str, list[str], str, bool]] = []
     for src in sources:
         dep = os.path.join(scratch, "release", "lib", "obj", src + ".o.d")
         result = os.path.join(scratch, "analyze", src + ".txt")
-        jobs.append((src, result, flags, dep))
+        jobs.append((src, result, flags, dep, force))
 
     outcomes = inc.run_parallel(analyze_one, jobs)
+    inc.write_stamp(stamp, flags_text)
     bad = [(src, text) for src, text in outcomes if text is not None]
     print(f"analyze: {len(sources)} sources, findings in {len(bad)}")
     for src, text in bad:

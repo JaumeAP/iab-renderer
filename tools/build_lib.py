@@ -26,7 +26,7 @@ def build_library(scratch: str, mode: str = "release") -> list[str]:
     ]
     # The flags stamp is written only after every object compiled: a failed run
     # must not leave old objects looking current under the new flags.
-    flags_text = " ".join(flags) + "\n"
+    flags_text = " ".join(flags) + "\n" + inc.TOOLCHAIN + "\n"
     flags_path = os.path.join(outdir, "flags.txt")
     force = inc.stamp_differs(flags_path, flags_text)
 

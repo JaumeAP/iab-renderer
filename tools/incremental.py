@@ -66,6 +66,9 @@ def xcrun(*args: str) -> str:
 
 
 SDK: str = xcrun("--show-sdk-path")
+# Compiler identity: an Xcode update at the same path changes what -Werror and the analyzer accept,
+# so every stamp that caches compiler output includes it.
+TOOLCHAIN: str = xcrun("clang++", "--version")
 # xcrun strips DYLD_* variables, so the test host is called directly (needed for the ASan runtime).
 XCTEST_HOST: str = xcrun("-f", "xctest")
 PLATFORM_FRAMEWORKS: str = os.path.join(

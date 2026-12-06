@@ -146,7 +146,7 @@ def main(argv: list[str]) -> None:
     test_root = os.path.join(scratch, mode, "tests")
     # Compile and link flags both go in the stamp; a change forces recompile and relink.
     # Written after the last compile succeeds (see build_lib.py)
-    flags_text = " ".join(flags) + "\nlink: " + " ".join(link_flags) + "\n"
+    flags_text = " ".join(flags) + "\nlink: " + " ".join(link_flags) + "\n" + inc.TOOLCHAIN + "\n"
     flags_path = os.path.join(test_root, "flags.txt")
     force = inc.stamp_differs(flags_path, flags_text)
 
