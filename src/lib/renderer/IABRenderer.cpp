@@ -388,6 +388,13 @@ namespace ImmersiveAudioBitstream
     {
         iabError iabReturnCode = kIABNoError;
 
+        // SetUp returns before creating the VBAP renderer and the gains processor when the
+        // configuration has no speaker; rendering would then dereference null pointers.
+        if ((vbapRenderer_ == NULL) || (channelGainsProcessor_ == NULL))
+        {
+            return kIABRendererNotInitialisedError;
+        }
+
         // Clear warnings
         warnings_.clear();
         

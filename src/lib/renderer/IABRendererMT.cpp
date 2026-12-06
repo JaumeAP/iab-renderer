@@ -3508,6 +3508,12 @@ namespace ImmersiveAudioBitstream
 					iter = IABConfigTables::bedChannelInfoMap.find(destinationChannelID);
 					if (iter == IABConfigTables::bedChannelInfoMap.end())
 					{
+						// Error condition, delete buffers
+						delete[] sourceBufferPointers;
+						delete[] silencePCMBuffer;
+						delete[] sourceChannelScales;
+						delete[] tempRemappedPCMBuffer;
+
 						return kIABRendererBedRemapError;
 					}
 
@@ -3534,6 +3540,12 @@ namespace ImmersiveAudioBitstream
 					vbapReturnCode = vbapRenderer_->RenderObject(vbapObject_);
 					if (vbapReturnCode != IABVBAP::kVBAPNoError)
 					{
+						// Error condition, delete buffers
+						delete[] sourceBufferPointers;
+						delete[] silencePCMBuffer;
+						delete[] sourceChannelScales;
+						delete[] tempRemappedPCMBuffer;
+
 						return kIABRendererVBAPRenderingError;
 					}
 
@@ -3554,6 +3566,12 @@ namespace ImmersiveAudioBitstream
 
 					if (gainsProceReturnCode != IABGAINSPROC::kGainsProcNoError)
 					{
+						// Error condition, delete buffers
+						delete[] sourceBufferPointers;
+						delete[] silencePCMBuffer;
+						delete[] sourceChannelScales;
+						delete[] tempRemappedPCMBuffer;
+
 						return kIABRendererApplyChannelGainsError;
 					}
 				}
