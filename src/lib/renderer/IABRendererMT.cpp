@@ -423,9 +423,6 @@ IABRendererMT::IABRendererMT(RenderUtils::IRendererConfiguration &iConfig,
   iabDecorrelation_ = NULL;
   vectDSP_ = NULL;
 
-  objectRenderersAreInited_ = false;
-  bedRenderersAreInited_ = false;
-  assetDecodersAreInited_ = false;
   doTerminate_ = false;
   errorCode_ = kIABNoError;
   warningCode_ = kIABNoError;
@@ -1074,78 +1071,23 @@ iabError IABRendererMT::RenderFrame(
     return kIABNoError; // as an IAB frame with no element
   }
 
-  // Asset decoders to be initialized with minimal frame parameters here before
-  // decoding/unpacking
-  //
-  if (!assetDecodersAreInited_) {
-    frameParam.frameSampleCount_ = frameSampleCount_;
-    frameParam.sampleRateFactor_ =
-        (sampleRate_ == kIABSampleRate_96000Hz && !render96kTo48k_) ? 2 : 1;
+  // Frame parameters go to every pooled decoder and renderer on every frame.
+  // They were once set on the first frame only, so a later frame with another
+  // frame rate, sample rate or input frame used the first frame's values, and
+  // object and bed renderers kept a pointer to the previous input frame.
+  frameParam.iabFrameToRender_ = iabFrameToRender_;
+  frameParam.frameRate_ = frameRate_;
+  frameParam.frameSampleCount_ = frameSampleCount_;
+  frameParam.sampleRateFactor_ =
+      (sampleRate_ == kIABSampleRate_96000Hz && !render96kTo48k_) ? 2 : 1;
+  frameParam.numPanSubBlocks_ = numPanSubBlocks_;
+  frameParam.frameAudioDataIDToAssetPointerMap_ =
+      &frameAudioDataIDToAssetPointerMap_;
 
-    // Initialize frame parameters to iabAssetDecoders_ pool, to complete asset
-    // decoder init. This is done once only for IABRendererMT instance life
-    // cycle.
-    //
-    for (uint32_t i = 0; i < threadPoolSize_; i++) {
-      iabAssetDecoders_[i]->SetFrameParameter(frameParam);
-    }
-
-    // Mark flag
-    assetDecodersAreInited_ = true;
-  } else
-    ;
-
-  // *****************************************
-  // init frameParam for setting up member object/bed renderers with
-  // frame-related parameters Need to do this only once, assuming frame params
-  // remain the same across the entire program
-
-  // For object renderers
-  //
-  if (!objectRenderersAreInited_) {
-    frameParam.iabFrameToRender_ = iabFrameToRender_;
-    frameParam.frameRate_ = frameRate_;
-    frameParam.frameSampleCount_ = frameSampleCount_;
-    frameParam.sampleRateFactor_ =
-        (sampleRate_ == kIABSampleRate_96000Hz && !render96kTo48k_) ? 2 : 1;
-    frameParam.numPanSubBlocks_ = numPanSubBlocks_;
-    frameParam.frameAudioDataIDToAssetPointerMap_ =
-        &frameAudioDataIDToAssetPointerMap_;
-
-    // Initialize frame parameters to iabObjectRenderers_ pool, to complete
-    // object renderers init. This is done once only for IABRendererMT instance
-    // lifetime.
-    //
-    for (uint32_t i = 0; i < threadPoolSize_; i++) {
-      iabObjectRenderers_[i]->SetFrameParameter(frameParam);
-    }
-
-    // Mark flag
-    objectRenderersAreInited_ = true;
-  }
-
-  // For bed renderers
-  //
-  if (!bedRenderersAreInited_) {
-    frameParam.iabFrameToRender_ = iabFrameToRender_;
-    frameParam.frameRate_ = frameRate_;
-    frameParam.frameSampleCount_ = frameSampleCount_;
-    frameParam.sampleRateFactor_ =
-        (sampleRate_ == kIABSampleRate_96000Hz && !render96kTo48k_) ? 2 : 1;
-    frameParam.numPanSubBlocks_ = numPanSubBlocks_;
-    frameParam.frameAudioDataIDToAssetPointerMap_ =
-        &frameAudioDataIDToAssetPointerMap_;
-
-    // Initialize frame parameters to iabBedRenderers_ pool, to complete bed
-    // renderers init. This is done once only for IABRendererMT instance
-    // lifetime.
-    //
-    for (uint32_t i = 0; i < threadPoolSize_; i++) {
-      iabBedRenderers_[i]->SetFrameParameter(frameParam);
-    }
-
-    // Mark flag
-    bedRenderersAreInited_ = true;
+  for (uint32_t i = 0; i < threadPoolSize_; i++) {
+    iabAssetDecoders_[i]->SetFrameParameter(frameParam);
+    iabObjectRenderers_[i]->SetFrameParameter(frameParam);
+    iabBedRenderers_[i]->SetFrameParameter(frameParam);
   }
 
   // *** Set up worker params with frame-related parameters.
