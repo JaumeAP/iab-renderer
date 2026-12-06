@@ -564,9 +564,20 @@ iabError IABPacker::UpdateAudioSamples(
   std::vector<IABElement *> frameSbElements;
   iabPackerFrame_->GetSubElements(frameSbElements);
 
+  // Every DLC block is encoded at the frame size of the packer frame.
+  IABSampleRateType sampleRate;
+  IABFrameRateType frameRate;
+  iabPackerFrame_->GetSampleRate(sampleRate);
+  iabPackerFrame_->GetFrameRate(frameRate);
+  uint32_t const frameSampleCount =
+      GetIABNumFrameSamples(frameRate, sampleRate);
+
   std::map<IABAudioDataIDType, int32_t *>::iterator iter;
   std::vector<IABElement *>::const_iterator iterFSE;
 
+  // Encode every DLC element, so one failure does not leave the later ones on
+  // the previous frame's audio. The first error is returned after the loop.
+  iabError result = kIABNoError;
   for (iterFSE = frameSbElements.begin(); iterFSE != frameSbElements.end();
        iterFSE++) {
     IABAudioDataIDType audioID;
@@ -577,14 +588,18 @@ iabError IABPacker::UpdateAudioSamples(
       iter = iAudioSources.find(audioID);
       if (iter != iAudioSources.end()) {
         // encode audio samples and replace encoded samples
-        dlcElement->EncodeMonoPCMToDLC(iter->second, 2000);
-      } else {
-        return kIABBadArgumentsError;
+        iabError const error =
+            dlcElement->EncodeMonoPCMToDLC(iter->second, frameSampleCount);
+        if (error != kIABNoError && result == kIABNoError) {
+          result = error;
+        }
+      } else if (result == kIABNoError) {
+        result = kIABBadArgumentsError;
       }
     }
   }
 
-  return kIABNoError;
+  return result;
 }
 
 // IABPacker::UpdateObjectMetaData() implementation
@@ -611,10 +626,13 @@ iabError IABPacker::UpdateObjectMetaData(
       if (objectMetaID == iObjectID) {
         std::vector<IABObjectSubBlock *> panSubBlocks;
         objectElement->GetPanSubBlocks(panSubBlocks);
+        if (panSubBlocks.size() != numSubBlocks_) {
+          return kIABBadArgumentsError;
+        }
 
         uint1_t panInfoExists;
 
-        for (uint8_t i = 0; i < 8; i++) {
+        for (uint32_t i = 0; i < numSubBlocks_; i++) {
           if (0 == i) {
             // pan exsit flag is not required for first subbock, set to 1 for
             // consistency

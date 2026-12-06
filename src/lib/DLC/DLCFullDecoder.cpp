@@ -38,6 +38,30 @@ struct _TempCoeffs {
   int32_t c_[32];
 };
 
+// Clamps a 64-bit intermediate to the int32_t range. A valid stream stays well
+// inside that range; the clamp only stops an overflowing stream from reaching
+// signed int32 overflow, which is undefined behaviour.
+static int32_t SaturateToInt32(int64_t iValue) {
+  if (iValue > INT32_MAX) {
+    return INT32_MAX;
+  }
+  if (iValue < INT32_MIN) {
+    return INT32_MIN;
+  }
+  return static_cast<int32_t>(iValue);
+}
+
+// Value of one Rice residual: sign * (quotient << remainder bits + remainder).
+// Computed in 64 bits, because the shift can reach 31 bits.
+static int32_t RiceResidualValue(const RiceResidual &iRes,
+                                 uint5_t iRiceRemBits) {
+  int64_t const magnitude =
+      static_cast<int64_t>(iRes.getQuotient()) *
+          (static_cast<int64_t>(1) << static_cast<uint32_t>(iRiceRemBits)) +
+      static_cast<int64_t>(iRes.getRemainder());
+  return SaturateToInt32(iRes.getSign() * magnitude);
+}
+
 // *** See ST 2098-2 for a description of the algorithm.
 //
 void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
@@ -139,9 +163,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
         if (curSample >= endSample) {
           throw std::runtime_error("DLC sub-blocks exceed the sample count.");
         }
-        *curSample = curRes->getSign() *
-                     ((curRes->getQuotient() << res->getRiceRemBits()) +
-                      curRes->getRemainder());
+        *curSample = RiceResidualValue(*curRes, res->getRiceRemBits());
         curRes++;
         curSample += stride48;
       }
@@ -170,8 +192,8 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
       for (int32_t k = 1; k <= j; k++) {
         int64_t accum64 =
             static_cast<int64_t>(kCoeff48_nj) * aCoeffs48[n].c_[j - k];
-        aCoeffsTemp[k] =
-            aCoeffs48[n].c_[k] + static_cast<int32_t>(accum64 >> 20);
+        aCoeffsTemp[k] = SaturateToInt32(
+            static_cast<int64_t>(aCoeffs48[n].c_[k]) + (accum64 >> 20));
       }
 
       for (int32_t k = 1; k <= j; k++) {
@@ -222,8 +244,8 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
             index2 &= 63;
           }
 
-          int32_t output = static_cast<int32_t>(accum64 >> 20);
-          output += *curSample;
+          int32_t const output = SaturateToInt32(
+              (accum64 >> 20) + static_cast<int64_t>(*curSample));
 
           index1++;
           index1 &= 63;
@@ -278,9 +300,8 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
             throw std::runtime_error(
                 "96 kHz DLC sub-blocks exceed the sample count.");
           }
-          *(curResidual96++) = curRes->getSign() * ((curRes->getQuotient()
-                                                     << res->getRiceRemBits()) +
-                                                    curRes->getRemainder());
+          *(curResidual96++) =
+              RiceResidualValue(*curRes, res->getRiceRemBits());
 
           curRes++;
         }
@@ -309,8 +330,8 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
         for (int32_t k = 1; k <= j; k++) {
           int64_t accum64 =
               static_cast<int64_t>(kCoeff96_nj) * aCoeffs96[n].c_[j - k];
-          aCoeffsTemp[k] =
-              aCoeffs96[n].c_[k] + static_cast<int32_t>(accum64 >> 20);
+          aCoeffsTemp[k] = SaturateToInt32(
+              static_cast<int64_t>(aCoeffs96[n].c_[k]) + (accum64 >> 20));
         }
 
         for (int32_t k = 1; k <= j; k++) {
@@ -362,8 +383,8 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
               index2 &= 63;
             }
 
-            int32_t output = static_cast<int32_t>(accum64 >> 20);
-            output += *curResidual96;
+            int32_t const output = SaturateToInt32(
+                (accum64 >> 20) + static_cast<int64_t>(*curResidual96));
 
             index1++;
             index1 &= 63;
@@ -392,7 +413,8 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
       index2 -= 8;
       index2 &= 63;
 
-      *(curSample++) = buffer[index2] + *(curResidual96++);
+      *(curSample++) = SaturateToInt32(static_cast<int64_t>(buffer[index2]) +
+                                       *(curResidual96++));
 
       index2 = index1;
 
@@ -405,7 +427,8 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
         index2 &= 63;
       }
 
-      *(curSample++) = static_cast<int32_t>(accum64 >> 15) + *(curResidual96++);
+      *(curSample++) = SaturateToInt32(
+          (accum64 >> 15) + static_cast<int64_t>(*(curResidual96++)));
 
       index1++;
       index1 &= 63;

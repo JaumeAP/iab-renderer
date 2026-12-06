@@ -1159,14 +1159,14 @@ public:
       : DestinationChannelID_(kIABChannelID_Center), numberOfSources_(0),
         remapGainCoeffs_() {}
 
-  IABRemapCoeff(IABChannelIDType destChannelID, int16_t numSourceChannel)
+  IABRemapCoeff(IABChannelIDType destChannelID, uint16_t numSourceChannel)
       : DestinationChannelID_(destChannelID),
-        numberOfSources_(static_cast<uint16_t>(numSourceChannel)) {
+        numberOfSources_(numSourceChannel) {
     IABGain initRemapCoeff;
     initRemapCoeff.setIABGain(0.0f); // Init gain to 0.0f (silence)
 
     // Reserve size to prevent re-allocation during looping
-    remapGainCoeffs_.reserve(static_cast<size_t>(numSourceChannel));
+    remapGainCoeffs_.reserve(numSourceChannel);
 
     for (uint16_t i = 0; i < numSourceChannel; i++) {
       remapGainCoeffs_.push_back(initRemapCoeff);
