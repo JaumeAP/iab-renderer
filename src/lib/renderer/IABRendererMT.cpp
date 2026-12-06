@@ -1937,6 +1937,9 @@ iabError IABObjectSubBlockRenderer::RenderSubBlockPan(
           iVbapObject->channelGains_[gainIndex] = 1.0f;
         }
       }
+
+      // The object gain still applies to the snapped speaker.
+      iVbapObject->SetGain(iPan.gain.getIABGain());
     } else {
       // snap is not activated, render object as normal
       VBAPValueAzimuth oAzimuth;
@@ -2361,9 +2364,13 @@ iabError IABObjectRenderer::RenderIABObject(
   for (std::size_t i = 0; i < objectPanSubBlocks.size(); i++) {
     IABObjectSubBlockRenderer::PanOf(*objectPanSubBlocks[i], pans_[i]);
   }
-  return RenderPans(objectMetaID,
-                    frameAudioDataIDToAssetPointerMap_->at(audioDataID),
-                    oOutputChannels, iOutputChannelCount);
+  // The frame must carry the audio element the object refers to.
+  auto const asset = frameAudioDataIDToAssetPointerMap_->find(audioDataID);
+  if (asset == frameAudioDataIDToAssetPointerMap_->end()) {
+    return kIABBadArgumentsError;
+  }
+  return RenderPans(objectMetaID, asset->second, oOutputChannels,
+                    iOutputChannelCount);
 }
 
 iabError IABObjectRenderer::RenderFloatObject(
@@ -3067,8 +3074,16 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
 
     // Set up source channel asset pointer based on the audioDataID associated
     // with source channel
-    sourceBufferPointers[i] =
-        frameAudioDataIDToAssetPointerMap_->at(audioDataID);
+    auto const asset = frameAudioDataIDToAssetPointerMap_->find(audioDataID);
+    if (asset == frameAudioDataIDToAssetPointerMap_->end()) {
+      // Error condition, delete buffers
+      delete[] sourceBufferPointers;
+      delete[] silencePCMBuffer;
+      delete[] sourceChannelScales;
+
+      return kIABBadArgumentsError;
+    }
+    sourceBufferPointers[i] = asset->second;
   }
 
   // *** Get Remap sub blocks
@@ -3721,8 +3736,11 @@ iabError IABBedRenderer::RenderIABBed(
     }
 
     // Retrieve bed channel asset
-    IABSampleType *pAssetSamples =
-        frameAudioDataIDToAssetPointerMap_->at(audioDataID);
+    auto const asset = frameAudioDataIDToAssetPointerMap_->find(audioDataID);
+    if (asset == frameAudioDataIDToAssetPointerMap_->end()) {
+      return kIABBadArgumentsError;
+    }
+    IABSampleType *pAssetSamples = asset->second;
 
     iabReturnCode = channelRenderer_.RenderIABChannel(
         **iterBedChannel, pAssetSamples, oOutputChannels, iOutputChannelCount,

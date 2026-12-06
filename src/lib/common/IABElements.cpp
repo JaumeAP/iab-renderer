@@ -28,6 +28,7 @@
  *======================================================================*/
 
 #include "commonstream/stream/StreamPos.h"
+#include <algorithm>
 #include <set>
 
 /* Implementation of IABElements class functions functions */
@@ -43,6 +44,64 @@
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
+
+// Reads iLength bytes into oBytes, a chunk at a time, aligned or not. The
+// buffer never grows by more than one chunk beyond the bytes read, so a
+// declared length past the end of the stream fails the read without a buffer
+// of the declared size being made. On failure oBytes may hold up to one chunk
+// more than was delivered.
+static ReturnCode ReadBoundedBytes(StreamReader &iStreamReader,
+                                   uint64_t iLength, bool iAligned,
+                                   std::vector<uint8_t> &oBytes) {
+  constexpr uint64_t kChunkBytes = 64 * 1024;
+  oBytes.clear();
+  uint64_t remaining = iLength;
+  while (remaining > 0) {
+    uint32_t const chunk = static_cast<uint32_t>(
+        remaining < kChunkBytes ? remaining : kChunkBytes);
+    size_t const offset = oBytes.size();
+    oBytes.resize(offset + chunk);
+    ReturnCode rc =
+        iAligned ? iStreamReader.readAligned(oBytes.data() + offset, chunk)
+                 : iStreamReader.read(oBytes.data() + offset, chunk);
+    if (CMNSTRM_OK != rc) {
+      return rc;
+    }
+    remaining -= chunk;
+  }
+  return CMNSTRM_OK;
+}
+
+// Nesting depth of the bed and object definitions being parsed on this thread.
+// The limit is not from ST 2098-2 (not in this repository). It stops an
+// untrusted stream from nesting definitions until the stack overflows.
+constexpr uint32_t kMaxDefinitionNestingDepth = 16;
+thread_local uint32_t tDefinitionNestingDepth = 0;
+
+// Counts one level of definition nesting for as long as it is in scope.
+class DefinitionNestingScope {
+public:
+  DefinitionNestingScope() { ++tDefinitionNestingDepth; }
+  ~DefinitionNestingScope() { --tDefinitionNestingDepth; }
+  DefinitionNestingScope(const DefinitionNestingScope &) = delete;
+  DefinitionNestingScope &operator=(const DefinitionNestingScope &) = delete;
+
+  bool isTooDeep() const {
+    return tDefinitionNestingDepth > kMaxDefinitionNestingDepth;
+  }
+};
+
+// Deletes the entries of iPrevious that iCurrent no longer holds. Entries that
+// both lists share stay alive, so a list passed back in is not freed.
+template <typename T>
+static void DeleteDroppedEntries(std::vector<T *> const &iPrevious,
+                                 std::vector<T *> const &iCurrent) {
+  for (T *entry : iPrevious) {
+    if (std::find(iCurrent.begin(), iCurrent.end(), entry) == iCurrent.end()) {
+      delete entry;
+    }
+  }
+}
 
 // ****************************************************************************
 // Factory methods for creating instances of IAB elements or
@@ -422,12 +481,14 @@ iabError IABPreamble::DeSerialize(StreamReader &streamReader) {
           if (subframePayload_) {
             delete[] subframePayload_; // Delete any existent payload
           }
+          subframePayload_ = nullptr;
 
-          subframePayload_ = new uint8_t[subframeLength_];
-          memset(subframePayload_, 0, subframeLength_);
-
-          rCode = streamReader.readAligned(subframePayload_, subframeLength_);
+          std::vector<uint8_t> payload;
+          rCode =
+              ReadBoundedBytes(streamReader, subframeLength_, true, payload);
           if (CMNSTRM_OK == rCode) {
+            subframePayload_ = new uint8_t[payload.size()];
+            std::copy(payload.begin(), payload.end(), subframePayload_);
             // No error
             return kIABNoError;
           }
@@ -2339,18 +2400,19 @@ void IABBedDefinition::GetBedChannels(
 // IABBedDefinition::SetBedChannels() implementation
 iabError
 IABBedDefinition::SetBedChannels(const std::vector<IABChannel *> iBedChannels) {
-  DeleteBedChannels();
-
-  channelCount_ = static_cast<IABChannelCountType>(iBedChannels.size());
-
-  // Checking if any of the pointers is a nullptr
-  for (uint32_t i = 0; i < channelCount_; i++) {
-    if (iBedChannels[i] == nullptr) {
+  // Validate before touching the current channels, so a rejected call keeps
+  // them.
+  for (IABChannel *channel : iBedChannels) {
+    if (channel == nullptr) {
       return kIABBadArgumentsError;
     }
   }
 
+  // Store the new list first, then release only the channels it drops.
+  std::vector<IABChannel *> const previousChannels = bedChannels_;
+  channelCount_ = static_cast<IABChannelCountType>(iBedChannels.size());
   bedChannels_ = iBedChannels;
+  DeleteDroppedEntries(previousChannels, bedChannels_);
 
   return kIABNoError;
 }
@@ -2797,6 +2859,11 @@ iabError IABBedDefinition::ParseBedSubElement(StreamReader &streamReader) {
   uint32_t parsedElementIDField;
   IABElementIDType elementID;
 
+  DefinitionNestingScope nestingScope;
+  if (nestingScope.isTooDeep()) {
+    return kIABParserParsingError;
+  }
+
   // Peek the next (Plex<8> coded) element/sub-element ID field
   if (kIABNoError != PeekNextElementID(streamReader, parsedElementIDField)) {
     return kIABParserParsingError;
@@ -2825,7 +2892,7 @@ iabError IABBedDefinition::ParseBedSubElement(StreamReader &streamReader) {
   case kIABElementID_AudioDataDLC:
   case kIABElementID_AudioDataPCM:
   case kIABElementID_IAFrame:
-    SkipDeSerializeCurrentElement(*elementReader_);
+    SkipDeSerializeCurrentElement(streamReader);
     numSkippedBedSubElementsInParsing_++;
     numUnallowedBedSubElements_++;
     return kIABNoError; // Exit, as bedDefinitionSubElement == nullptr for this
@@ -2835,7 +2902,7 @@ iabError IABBedDefinition::ParseBedSubElement(StreamReader &streamReader) {
   // Total number of unallowed element IDs for the bed is tracked in
   // numUndefinedBedSubElements_.
   default:
-    SkipDeSerializeCurrentElement(*elementReader_);
+    SkipDeSerializeCurrentElement(streamReader);
     numSkippedBedSubElementsInParsing_++;
     numUndefinedBedSubElements_++;
     return kIABNoError; // Exit, as bedDefinitionSubElement == nullptr for
@@ -3357,8 +3424,8 @@ IABBedRemapSubBlock::IABBedRemapSubBlock(uint16_t numberDestinaion,
   // Client will need to update destination channel IDs and remap coefficients
   // to actual gain
   for (uint16_t i = 0; i < numberDestinations_; i++) {
-    destRemapCoeffs_.push_back(new IABRemapCoeff(
-        kIABChannelID_Center, static_cast<int16_t>(numberSources_)));
+    destRemapCoeffs_.push_back(
+        new IABRemapCoeff(kIABChannelID_Center, numberSources_));
   }
 }
 
@@ -3385,33 +3452,42 @@ void IABBedRemapSubBlock::GetRemapCoeffArray(
 // IABBedRemapSubBlock::SetRemapCoeffArray() implementation
 iabError IABBedRemapSubBlock::SetRemapCoeffArray(
     const std::vector<IABRemapCoeff *> iRemapCoeffArray) {
-  iabError errorCode = kIABNoError;
-
-  // Delete any existing array
-  deleteRemapCoeffArray();
-
-  destRemapCoeffs_ = iRemapCoeffArray;
-
-  numberDestinations_ = static_cast<uint16_t>(destRemapCoeffs_.size());
-  if (numberDestinations_ != 0) {
-    numberSources_ = destRemapCoeffs_[0]->getRemapSourceNumber();
-  } else {
-    numberSources_ = 0;
+  // A nullptr entry is refused before any entry is read through it.
+  if (std::find(iRemapCoeffArray.begin(), iRemapCoeffArray.end(), nullptr) !=
+      iRemapCoeffArray.end()) {
+    DeleteDroppedEntries(iRemapCoeffArray, destRemapCoeffs_);
+    return kIABBadArgumentsError;
   }
 
-  // check
-  errorCode = checkRemapCoeffArray();
+  // Stage the new array in the members and check it. A rejected array is
+  // rolled back, so a failed call leaves the current array and counts as they
+  // were.
+  std::vector<IABRemapCoeff *> const previousRemapCoeffs = destRemapCoeffs_;
+  uint16_t const previousNumberDestinations = numberDestinations_;
+  uint16_t const previousNumberSources = numberSources_;
 
-  // If inconsistency, delete and report error.
+  destRemapCoeffs_ = iRemapCoeffArray;
+  numberDestinations_ = static_cast<uint16_t>(destRemapCoeffs_.size());
+  numberSources_ = numberDestinations_ != 0
+                       ? destRemapCoeffs_[0]->getRemapSourceNumber()
+                       : 0;
+
+  iabError const errorCode = checkRemapCoeffArray();
   if (errorCode != kIABNoError) {
-    deleteRemapCoeffArray();
-    numberDestinations_ = 0;
-    numberSources_ = 0;
+    destRemapCoeffs_ = previousRemapCoeffs;
+    numberDestinations_ = previousNumberDestinations;
+    numberSources_ = previousNumberSources;
 
-    remapInfoExists_ = 0;
+    // The rejected coefficients were handed to this sub-block, so free them
+    // here, as the caller cannot do it. Shared entries stay with the current
+    // array.
+    DeleteDroppedEntries(iRemapCoeffArray, previousRemapCoeffs);
 
     return errorCode;
   }
+
+  // The new array is valid: release only the coefficients it drops.
+  DeleteDroppedEntries(previousRemapCoeffs, destRemapCoeffs_);
 
   return kIABNoError;
 }
@@ -3912,18 +3988,20 @@ void IABBedRemap::GetRemapSubBlocks(
 // IABBedRemap::SetRemapSubBlocks() implementation
 iabError IABBedRemap::SetRemapSubBlocks(
     const std::vector<IABBedRemapSubBlock *> iRemapSubBlocks) {
-  DeleteRemapSubBlocks();
-
-  numRemapSubBlocks_ = static_cast<uint8_t>(iRemapSubBlocks.size());
-
-  // Checking if any of the pointers is a nullptr
-  for (uint32_t i = 0; i < numRemapSubBlocks_; i++) {
-    if (iRemapSubBlocks[i] == nullptr) {
+  // Validate before touching the current sub-blocks, so a rejected call keeps
+  // them.
+  for (IABBedRemapSubBlock *subBlock : iRemapSubBlocks) {
+    if (subBlock == nullptr) {
       return kIABBadArgumentsError;
     }
   }
 
+  // Store the new list first, then release only the sub-blocks it drops.
+  std::vector<IABBedRemapSubBlock *> const previousSubBlocks =
+      bedRemapSubBlocks_;
+  numRemapSubBlocks_ = static_cast<uint8_t>(iRemapSubBlocks.size());
   bedRemapSubBlocks_ = iRemapSubBlocks;
+  DeleteDroppedEntries(previousSubBlocks, bedRemapSubBlocks_);
 
   return kIABNoError;
 }
@@ -4069,6 +4147,15 @@ iabError IABBedRemap::DeSerialize(StreamReader &streamReader) {
   // Stop parsing if sourceChannels_ or destinationChannels_, is greater than
   // ...
   if ((sourceChannels_ == 0) || (destinationChannels_ == 0)) {
+    return kIABParserIABBedRemapError;
+  }
+
+  // Each remap gain takes at least 2 bits of the element, so the gains of one
+  // sub-block cannot outnumber the element's bits. This bounds the allocation
+  // below by the declared element size, before anything is allocated.
+  uint64_t const minimumGainBits =
+      static_cast<uint64_t>(sourceChannels_) * destinationChannels_ * 2;
+  if (minimumGainBits > static_cast<uint64_t>(elementSize_) * 8) {
     return kIABParserIABBedRemapError;
   }
 
@@ -4302,7 +4389,7 @@ IABObjectSubBlock::IABObjectSubBlock() {
 
   objectSnap_.objectSnapPresent_ = 0;
   objectSnap_.objectSnapTolExists_ = 0;
-  objectSnap_.objectSnapTolerance_ = 0;
+  objectSnap_.objectSnapTolerance_ = kIABDefaultObjectSnapTolerance;
   objectSnap_.reservedBit_ = 0;
 
   zoneGain_.objectZoneControl_ = 0;
@@ -5378,19 +5465,20 @@ void IABObjectDefinition::GetPanSubBlocks(
 // IABObjectDefinition::SetPanSubBlocks() implementation
 iabError IABObjectDefinition::SetPanSubBlocks(
     const std::vector<IABObjectSubBlock *> iPanSubBlocks) {
-  // Delete old entries first
-  DeletePanSubBlocks();
-
-  numPanSubBlocks_ = static_cast<uint8_t>(iPanSubBlocks.size());
-
-  // Checking if any of the pointers is a nullptr
-  for (uint32_t i = 0; i < numPanSubBlocks_; i++) {
-    if (iPanSubBlocks[i] == nullptr) {
+  // Validate before touching the current sub-blocks, so a rejected call keeps
+  // them.
+  for (IABObjectSubBlock *subBlock : iPanSubBlocks) {
+    if (subBlock == nullptr) {
       return kIABBadArgumentsError;
     }
   }
 
+  // Store the new list first, then release only the sub-blocks it drops.
+  std::vector<IABObjectSubBlock *> const previousSubBlocks =
+      objectPanSubBlocks_;
+  numPanSubBlocks_ = static_cast<uint8_t>(iPanSubBlocks.size());
   objectPanSubBlocks_ = iPanSubBlocks;
+  DeleteDroppedEntries(previousSubBlocks, objectPanSubBlocks_);
 
   return kIABNoError;
 }
@@ -5856,6 +5944,11 @@ IABObjectDefinition::ParseObjectSubElement(StreamReader &streamReader) {
   uint32_t parsedElementIDField;
   IABElementIDType elementID;
 
+  DefinitionNestingScope nestingScope;
+  if (nestingScope.isTooDeep()) {
+    return kIABParserParsingError;
+  }
+
   // Peek the next (Plex<8> coded) element/sub-element ID field
   if (kIABNoError != PeekNextElementID(streamReader, parsedElementIDField)) {
     return kIABParserParsingError;
@@ -5885,7 +5978,7 @@ IABObjectDefinition::ParseObjectSubElement(StreamReader &streamReader) {
   case kIABElementID_AudioDataDLC:
   case kIABElementID_AudioDataPCM:
   case kIABElementID_IAFrame:
-    SkipDeSerializeCurrentElement(*elementReader_);
+    SkipDeSerializeCurrentElement(streamReader);
     numSkippedObjectSubElementsInParsing_++;
     numUnallowedObjectSubElements_++;
     return kIABNoError; // Exit, as objectDefinitionSubElement == nullptr for
@@ -5895,7 +5988,7 @@ IABObjectDefinition::ParseObjectSubElement(StreamReader &streamReader) {
   // Total number of unallowed element IDs for the object is tracked in
   // numUndefinedObjectSubElements_.
   default:
-    SkipDeSerializeCurrentElement(*elementReader_);
+    SkipDeSerializeCurrentElement(streamReader);
     numSkippedObjectSubElementsInParsing_++;
     numUndefinedObjectSubElements_++;
     return kIABNoError; // Exit, as objectDefinitionSubElement == nullptr for
@@ -6624,19 +6717,19 @@ void IABObjectZoneDefinition19::GetZone19SubBlocks(
 // IABObjectZoneDefinition19::SetZone19SubBlocks() implementation
 iabError IABObjectZoneDefinition19::SetZone19SubBlocks(
     const std::vector<IABZone19SubBlock *> iZone19SubBlocks) {
-  // Delete old entries first
-  DeleteZone19SubBlocks();
-
-  numZone19SubBlocks_ = static_cast<uint8_t>(iZone19SubBlocks.size());
-
-  // Checking if any of the pointers is a nullptr
-  for (uint32_t i = 0; i < numZone19SubBlocks_; i++) {
-    if (iZone19SubBlocks[i] == nullptr) {
+  // Validate before touching the current sub-blocks, so a rejected call keeps
+  // them.
+  for (IABZone19SubBlock *subBlock : iZone19SubBlocks) {
+    if (subBlock == nullptr) {
       return kIABBadArgumentsError;
     }
   }
 
+  // Store the new list first, then release only the sub-blocks it drops.
+  std::vector<IABZone19SubBlock *> const previousSubBlocks = zone19SubBlocks_;
+  numZone19SubBlocks_ = static_cast<uint8_t>(iZone19SubBlocks.size());
   zone19SubBlocks_ = iZone19SubBlocks;
+  DeleteDroppedEntries(previousSubBlocks, zone19SubBlocks_);
 
   return kIABNoError;
 }
@@ -7154,12 +7247,18 @@ iabError IABUserData::DeSerialize(StreamReader &streamReader) {
   }
   uint32_t userDataBytesLength = static_cast<uint32_t>(elementSize_ - 16);
 
+  // An empty payload is refused, as it was before the bounded read: the spec
+  // is not in this repository, so the rejection is kept explicit here.
+  if (userDataBytesLength == 0) {
+    return kIABParserIABUserDataError;
+  }
+
   userDataBytes_.clear(); // clear buffer first
 
   // Read user data bytes into a buffer that frees itself on every return
-  std::vector<uint8_t> parsedUserDataBytes(userDataBytesLength);
-  if (CMNSTRM_OK !=
-      streamReader.read(parsedUserDataBytes.data(), userDataBytesLength)) {
+  std::vector<uint8_t> parsedUserDataBytes;
+  if (CMNSTRM_OK != ReadBoundedBytes(streamReader, userDataBytesLength, false,
+                                     parsedUserDataBytes)) {
     return kIABParserIABUserDataError;
   }
 

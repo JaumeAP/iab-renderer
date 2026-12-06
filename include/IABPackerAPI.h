@@ -304,7 +304,9 @@ public:
    * @memberof IABPackerInterface
    *
    * @param[in] iAudioSources a list of audio IDs with corresponding sample
-   * starter pointer for updating.
+   * starter pointer for updating. Each pointer must address at least
+   * GetIABNumFrameSamples(frame rate, sample rate) int32 values, for the
+   * frame rate and sample rate set on the frame at the time of the call.
    *
    * @return \link iabError \endlink if no errors. Other values indicate an
    * error.

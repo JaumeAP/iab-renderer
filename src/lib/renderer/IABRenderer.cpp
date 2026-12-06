@@ -1004,6 +1004,9 @@ iabError IABRenderer::RenderIABObjectSubBlock(
           iVbapObject->channelGains_[gainIndex] = 1.0f;
         }
       }
+
+      // The object gain still applies to the snapped speaker.
+      iVbapObject->SetGain(objectIABGain.getIABGain());
     } else {
       // snap is not activated, render object as normal
       VBAPValueAzimuth oAzimuth;

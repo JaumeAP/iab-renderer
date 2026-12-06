@@ -113,9 +113,10 @@ public:
    * pointers, each corresponding to a audio channel and each pointing to an
    * array of iOutputSampleBufferCount audio samples.
    * @param[in] iOutputChannelCount Number of output channels allocated. Must be
-   * greater than or equal to GetOutputChannelCount().
+   * equal to GetOutputChannelCount(); other values are rejected.
    * @param[in] iOutputSampleBufferCount Number of output samples allocated per
-   * channel. Must be greater than or equal to GetMaxOutputSampleCount().
+   * channel. Must be equal to the sample count of the frame being rendered;
+   * other values are rejected.
    * @param[out] oRenderedOutputSampleCount Actual number of output samples
    * rendered and written into each of the audio channel arrays in
    * oOutputChannels. Smaller than or equal to iOutputSampleBufferCount.
@@ -336,9 +337,10 @@ public:
    * pointers, each corresponding to a audio channel and each pointing to an
    * array of iOutputSampleBufferCount audio samples.
    * @param[in] iOutputChannelCount Number of output channels allocated. Must be
-   * greater than or equal to GetOutputChannelCount().
+   * equal to GetOutputChannelCount(); other values are rejected.
    * @param[in] iOutputSampleBufferCount Number of output samples allocated per
-   * channel. Must be greater than or equal to GetMaxOutputSampleCount().
+   * channel. Must be equal to the sample count of the frame being rendered;
+   * other values are rejected.
    * @return \link iabKNoError \endlink if no errors occurred. Other return
    * values indicate that an error has occured, no valid rendered samples are
    * returned, and the IABRendererMTInterface instance can no longer be used.

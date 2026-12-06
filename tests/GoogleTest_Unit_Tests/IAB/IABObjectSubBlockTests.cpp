@@ -179,7 +179,9 @@ protected:
     objectSubBlockInterface->GetObjectSnap(objectSnap);
     EXPECT_EQ(objectSnap.objectSnapPresent_, 0);
     EXPECT_EQ(objectSnap.objectSnapTolExists_, 0);
-    EXPECT_EQ(objectSnap.objectSnapTolerance_, 0);
+    // Default tolerance, as the parser sets it
+    // (kIABDefaultObjectSnapTolerance).
+    EXPECT_EQ(objectSnap.objectSnapTolerance_, 4095);
     EXPECT_EQ(objectSnap.reservedBit_, 0);
 
     // objectSnapPresent_ = 1, objectSnapTolExists_ = 0, expect
