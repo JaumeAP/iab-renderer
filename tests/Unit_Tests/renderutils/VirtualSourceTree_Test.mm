@@ -1,30 +1,30 @@
 /*======================================================================*
     Copyright (c) 2015-2023 DTS, Inc. and its affiliates.
 
-    Redistribution and use in source and binary forms, with or without modification,
-    are permitted provided that the following conditions are met:
+    Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
 
-    1. Redistributions of source code must retain the above copyright notice, this
-    list of conditions and the following disclaimer.
+    1. Redistributions of source code must retain the above copyright notice,
+ this list of conditions and the following disclaimer.
 
     2. Redistributions in binary form must reproduce the above copyright notice,
     this list of conditions and the following disclaimer in the documentation
     and/or other materials provided with the distribution.
 
-    3. Neither the name of the copyright holder nor the names of its contributors
-    may be used to endorse or promote products derived from this software without
-    specific prior written permission.
+    3. Neither the name of the copyright holder nor the names of its
+ contributors may be used to endorse or promote products derived from this
+ software without specific prior written permission.
 
-    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-    ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-    WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
-    ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-    LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
-    ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
 //
@@ -66,205 +66,257 @@
 #include <cmath>
 #include <iostream>
 
-#import <XCTest/XCTest.h>
 #include <cfloat>
 #include <cmath>
+#import <XCTest/XCTest.h>
 #include <cstring>
 #include "renderutils/VirtualSources.h"
 #include "coreutils/CoreDefines.h"
 
 using namespace RenderUtils;
 
-class VirtualSourcesTreeTest 
-{
+class VirtualSourcesTreeTest {
 public:
-
-    VirtualSourcesTreeTest()
-    {
-        rendererVirtualSource_ = NULL;
-    }
+  VirtualSourcesTreeTest() { rendererVirtualSource_ = NULL; }
 
 protected:
+  virtual void SetUp() {
+    int gainCount = 8;
+    int thetaDivs = 128;
+    float phi = CoreUtils::kPI / 4.0f;
 
-    virtual void SetUp()
-    {
-        int gainCount = 8;
-        int thetaDivs = 128;
-        float phi = CoreUtils::kPI / 4.0f;
+    int n = (int)floor(static_cast<float>(thetaDivs) * std::sin(phi));
 
-        int n = (int) floor(thetaDivs * std::sin(phi));
+    rendererVirtualSource_ = new LongitudeVirtualSources();
 
-        rendererVirtualSource_ = new LongitudeVirtualSources();
+    rendererVirtualSource_->fMaxThetaIndex = n - 1;
+    rendererVirtualSource_->fDeltaTheta = 2 * CoreUtils::kPI / (float(n));
+    rendererVirtualSource_->fPhi = phi;
+    rendererVirtualSource_->fPhiIndex = 5;
 
-        rendererVirtualSource_->fMaxThetaIndex = n - 1;
-        rendererVirtualSource_->fDeltaTheta = 2 * CoreUtils::kPI / (float(n));
-        rendererVirtualSource_->fPhi = phi;
-        rendererVirtualSource_->fPhiIndex = 5;
+    VirtualSourceTree *vst =
+        new VirtualSourceTree(static_cast<size_t>(gainCount));
+    rendererVirtualSource_->fVirtualSources = vst;
 
-        VirtualSourceTree* vst  = new VirtualSourceTree(gainCount);
-        rendererVirtualSource_->fVirtualSources = vst;
+    std::vector<VirtualSource> vsv(static_cast<size_t>(n));
 
-        std::vector<VirtualSource> vsv(n);
+    for (int j = 0; j < n; j++) {
+      float theta = rendererVirtualSource_->fDeltaTheta * ((float)j);
 
-        for (int j = 0; j < n ; j++)
-        {
-            float theta = rendererVirtualSource_->fDeltaTheta*((float)j);
-
-            vsv[j].fThetaIndex = j;
-            vsv[j].fTheta = theta;
-            vsv[j].fSpeakerGains.resize(gainCount, 0.0f);
-        }
-
-        rendererVirtualSource_->fVirtualSources->build(vsv.begin(), vsv.end());
+      vsv[static_cast<size_t>(j)].fThetaIndex = j;
+      vsv[static_cast<size_t>(j)].fTheta = theta;
+      vsv[static_cast<size_t>(j)].fSpeakerGains.resize(
+          static_cast<size_t>(gainCount), 0.0f);
     }
 
-    virtual void TearDown()
-    {
-        if (rendererVirtualSource_)
-        {
-            if (rendererVirtualSource_->fVirtualSources)
-            {
-                delete rendererVirtualSource_->fVirtualSources;
-            }
+    rendererVirtualSource_->fVirtualSources->build(vsv.begin(), vsv.end());
+  }
 
-            delete rendererVirtualSource_;
-        }
+  virtual void TearDown() {
+    if (rendererVirtualSource_) {
+      if (rendererVirtualSource_->fVirtualSources) {
+        delete rendererVirtualSource_->fVirtualSources;
+      }
+
+      delete rendererVirtualSource_;
     }
+  }
 
-    // Need to be protected as the base class implementation
-    // needs to access these member variables
-    //
-    LongitudeVirtualSources* rendererVirtualSource_;
+  // Need to be protected as the base class implementation
+  // needs to access these member variables
+  //
+  LongitudeVirtualSources *rendererVirtualSource_;
 
 private:
-
 };
 
-class VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test : public VirtualSourcesTreeTest { public: void TestBody(); void Run() { SetUp(); TestBody(); TearDown(); } };
-void VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test::TestBody()
-{
-    std::vector<float> tmp(rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(), 0.0f);
-    int one = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(0, rendererVirtualSource_->fMaxThetaIndex, 0, rendererVirtualSource_->fMaxThetaIndex, tmp);
-    int two = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(0, rendererVirtualSource_->fMaxThetaIndex / 2, 0, rendererVirtualSource_->fMaxThetaIndex, tmp);
+class VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test
+    : public VirtualSourcesTreeTest {
+public:
+  void TestBody();
+  void Run() {
+    SetUp();
+    TestBody();
+    TearDown();
+  }
+};
+void VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test::TestBody() {
+  std::vector<float> tmp(
+      rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
+      0.0f);
+  int one = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
+      0, rendererVirtualSource_->fMaxThetaIndex, 0,
+      rendererVirtualSource_->fMaxThetaIndex, tmp);
+  int two = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
+      0, rendererVirtualSource_->fMaxThetaIndex / 2, 0,
+      rendererVirtualSource_->fMaxThetaIndex, tmp);
 
-    two += rendererVirtualSource_->fVirtualSources->averageGainsOverRange(rendererVirtualSource_->fMaxThetaIndex / 2 + 1,  rendererVirtualSource_->fMaxThetaIndex, 0, rendererVirtualSource_->fMaxThetaIndex, tmp) ;
+  two += rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
+      rendererVirtualSource_->fMaxThetaIndex / 2 + 1,
+      rendererVirtualSource_->fMaxThetaIndex, 0,
+      rendererVirtualSource_->fMaxThetaIndex, tmp);
 
-    XCTAssertEqual(one, two);
+  XCTAssertEqual(one, two);
 }
 
-class VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test : public VirtualSourcesTreeTest { public: void TestBody(); void Run() { SetUp(); TestBody(); TearDown(); } };
-void VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test::TestBody()
-{
-    std::vector<float> tmp(rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(), 0.0f);
-    int one = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(rendererVirtualSource_->fMaxThetaIndex,  rendererVirtualSource_->fMaxThetaIndex, 0, rendererVirtualSource_->fMaxThetaIndex, tmp);
+class VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test
+    : public VirtualSourcesTreeTest {
+public:
+  void TestBody();
+  void Run() {
+    SetUp();
+    TestBody();
+    TearDown();
+  }
+};
+void VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test::TestBody() {
+  std::vector<float> tmp(
+      rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
+      0.0f);
+  int one = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
+      rendererVirtualSource_->fMaxThetaIndex,
+      rendererVirtualSource_->fMaxThetaIndex, 0,
+      rendererVirtualSource_->fMaxThetaIndex, tmp);
 
-    XCTAssertEqual(one, 1);
+  XCTAssertEqual(one, 1);
 }
 
-class VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test : public VirtualSourcesTreeTest { public: void TestBody(); void Run() { SetUp(); TestBody(); TearDown(); } };
-void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody()
-{
-    std::vector<float> tmp(rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(), 0.0f);
-    int one = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(0, 0, 0, rendererVirtualSource_->fMaxThetaIndex, tmp);
+class VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test
+    : public VirtualSourcesTreeTest {
+public:
+  void TestBody();
+  void Run() {
+    SetUp();
+    TestBody();
+    TearDown();
+  }
+};
+void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody() {
+  std::vector<float> tmp(
+      rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
+      0.0f);
+  int one = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
+      0, 0, 0, rendererVirtualSource_->fMaxThetaIndex, tmp);
 
-    XCTAssertEqual(one, 1);
+  XCTAssertEqual(one, 1);
 }
 
-// The walk over the linked nodes, as a reference for the prefix sums that averageGainsOverRange uses.
-static int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree, int low, int high, int min, int max, std::vector<float> &gains)
-{
-    if ((low <= min && high >= max) ||
-        (!tree.fLeftVirtualSources && low <= tree.fRoot.fThetaIndex && high >= tree.fRoot.fThetaIndex))
-    {
-        for (size_t i = 0; i < gains.size(); i++)
-        {
-            gains[i] = tree.fRoot.fSpeakerGains[i] + gains[i];
+// The walk over the linked nodes, as a reference for the prefix sums that
+// averageGainsOverRange uses.
+static int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree,
+                                          int low, int high, int min, int max,
+                                          std::vector<float> &gains) {
+  if ((low <= min && high >= max) ||
+      (!tree.fLeftVirtualSources && low <= tree.fRoot.fThetaIndex &&
+       high >= tree.fRoot.fThetaIndex)) {
+    for (size_t i = 0; i < gains.size(); i++) {
+      gains[i] = tree.fRoot.fSpeakerGains[i] + gains[i];
+    }
+    return tree.fRoot.fCount;
+  }
+
+  int found = 0;
+  if (low <= tree.fRoot.fThetaIndex && tree.fLeftVirtualSources) {
+    found +=
+        ReferenceAverageGainsOverRange(*tree.fLeftVirtualSources, low, high,
+                                       min, tree.fRoot.fThetaIndex, gains);
+  }
+  if (high > tree.fRoot.fThetaIndex && tree.fRightVirtualSources) {
+    found +=
+        ReferenceAverageGainsOverRange(*tree.fRightVirtualSources, low, high,
+                                       tree.fRoot.fThetaIndex, max, gains);
+  }
+  return found;
+}
+
+// Every query range over trees of 1 to 70 sources with uneven gains, added onto
+// a buffer that already holds gains: the same count as the walk over the linked
+// nodes, and gains within 1e-6 of the magnitudes summed.
+class VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test {
+public:
+  void TestBody();
+  void Run() { TestBody(); }
+};
+void VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test::TestBody() {
+  int const gainCount = 13;
+  long mismatches = 0;
+  double worst = 0.0;
+
+  for (int n = 1; n <= 70; n++) {
+    std::vector<VirtualSource> sources(static_cast<size_t>(n));
+    for (int j = 0; j < n; j++) {
+      sources[static_cast<size_t>(j)].fThetaIndex = j;
+      sources[static_cast<size_t>(j)].fTheta = 0.1f * static_cast<float>(j);
+      sources[static_cast<size_t>(j)].fSpeakerGains.resize(
+          static_cast<size_t>(gainCount));
+      for (int g = 0; g < gainCount; g++) {
+        sources[static_cast<size_t>(j)].fSpeakerGains[static_cast<size_t>(g)] =
+            std::sin(0.37f * static_cast<float>(j * gainCount + g + n)) / 3.0f;
+      }
+    }
+
+    VirtualSourceTree tree(gainCount);
+    tree.build(sources.begin(), sources.end());
+
+    for (int low = -2; low <= n + 1; low++) {
+      for (int high = low - 1; high <= n + 1; high++) {
+        std::vector<float> flat(static_cast<size_t>(gainCount)),
+            linked(static_cast<size_t>(gainCount));
+        for (int g = 0; g < gainCount; g++) {
+          flat[static_cast<size_t>(g)] = linked[static_cast<size_t>(g)] =
+              0.01f * static_cast<float>(g);
         }
-        return tree.fRoot.fCount;
-    }
 
-    int found = 0;
-    if (low <= tree.fRoot.fThetaIndex && tree.fLeftVirtualSources)
-    {
-        found += ReferenceAverageGainsOverRange(*tree.fLeftVirtualSources, low, high, min, tree.fRoot.fThetaIndex, gains);
-    }
-    if (high > tree.fRoot.fThetaIndex && tree.fRightVirtualSources)
-    {
-        found += ReferenceAverageGainsOverRange(*tree.fRightVirtualSources, low, high, tree.fRoot.fThetaIndex, max, gains);
-    }
-    return found;
-}
+        int const flatCount =
+            tree.averageGainsOverRange(low, high, 0, n - 1, flat);
+        int const linkedCount =
+            ReferenceAverageGainsOverRange(tree, low, high, 0, n - 1, linked);
 
-// Every query range over trees of 1 to 70 sources with uneven gains, added onto a buffer that already holds gains:
-// the same count as the walk over the linked nodes, and gains within 1e-6 of the magnitudes summed.
-class VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test { public: void TestBody(); void Run() { TestBody(); } };
-void VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test::TestBody()
-{
-    int const gainCount = 13;
-    long mismatches = 0;
-    double worst = 0.0;
+        mismatches += (flatCount != linkedCount);
+        for (int g = 0; g < gainCount; g++) {
+          double magnitude = std::fabs(0.01 * g);
+          for (int j = std::max(low, 0); j <= std::min(high, n - 1); j++) {
+            magnitude += std::fabs(sources[static_cast<size_t>(j)]
+                                       .fSpeakerGains[static_cast<size_t>(g)]);
+          }
 
-    for (int n = 1; n <= 70; n++)
-    {
-        std::vector<VirtualSource> sources(n);
-        for (int j = 0; j < n; j++)
-        {
-            sources[j].fThetaIndex = j;
-            sources[j].fTheta = 0.1f * j;
-            sources[j].fSpeakerGains.resize(gainCount);
-            for (int g = 0; g < gainCount; g++)
-            {
-                sources[j].fSpeakerGains[g] = std::sin(0.37f * (j * gainCount + g + n)) / 3.0f;
-            }
+          double const error =
+              std::fabs(double(flat[static_cast<size_t>(g)]) -
+                        double(linked[static_cast<size_t>(g)]));
+          worst = std::max(worst, error / (magnitude + 1e-30));
+          mismatches += (error > 1e-6 * magnitude);
         }
-
-        VirtualSourceTree tree(gainCount);
-        tree.build(sources.begin(), sources.end());
-
-        for (int low = -2; low <= n + 1; low++)
-        {
-            for (int high = low - 1; high <= n + 1; high++)
-            {
-                std::vector<float> flat(gainCount), linked(gainCount);
-                for (int g = 0; g < gainCount; g++)
-                {
-                    flat[g] = linked[g] = 0.01f * g;
-                }
-
-                int const flatCount = tree.averageGainsOverRange(low, high, 0, n - 1, flat);
-                int const linkedCount = ReferenceAverageGainsOverRange(tree, low, high, 0, n - 1, linked);
-
-                mismatches += (flatCount != linkedCount);
-                for (int g = 0; g < gainCount; g++)
-                {
-                    double magnitude = std::fabs(0.01 * g);
-                    for (int j = std::max(low, 0); j <= std::min(high, n - 1); j++)
-                    {
-                        magnitude += std::fabs(sources[j].fSpeakerGains[g]);
-                    }
-
-                    double const error = std::fabs(double(flat[g]) - double(linked[g]));
-                    worst = std::max(worst, error / (magnitude + 1e-30));
-                    mismatches += (error > 1e-6 * magnitude);
-                }
-            }
-        }
+      }
     }
+  }
 
-    std::cout << "worst error relative to the magnitudes summed: " << worst << std::endl;
-    XCTAssertEqual(0, mismatches);
+  std::cout << "worst error relative to the magnitudes summed: " << worst
+            << std::endl;
+  XCTAssertEqual(0, mismatches);
 }
 
 @interface VirtualSourceTree_Test_VirtualSourcesTreeTest : XCTestCase
 @end
 @implementation VirtualSourceTree_Test_VirtualSourcesTreeTest
-- (void)test_AverageGainsOverRangeAll { VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test aTest; aTest.Run(); }
-- (void)test_AverageGainsOverRangeOneTop { VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test aTest; aTest.Run(); }
-- (void)test_AverageGainsOverRangeOneBottom { VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test aTest; aTest.Run(); }
+- (void)test_AverageGainsOverRangeAll {
+  VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test aTest;
+  aTest.Run();
+}
+- (void)test_AverageGainsOverRangeOneTop {
+  VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test aTest;
+  aTest.Run();
+}
+- (void)test_AverageGainsOverRangeOneBottom {
+  VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test aTest;
+  aTest.Run();
+}
 @end
 
 @interface VirtualSourceTree_Test_VirtualSourceTreePrefix : XCTestCase
 @end
 @implementation VirtualSourceTree_Test_VirtualSourceTreePrefix
-- (void)test_SameGainsAsTheLinkedWalk { VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test aTest; aTest.Run(); }
+- (void)test_SameGainsAsTheLinkedWalk {
+  VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test aTest;
+  aTest.Run();
+}
 @end

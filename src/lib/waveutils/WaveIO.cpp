@@ -1,30 +1,30 @@
 /*======================================================================*
     Copyright (c) 2015-2023 DTS, Inc. and its affiliates.
 
-    Redistribution and use in source and binary forms, with or without modification,
-    are permitted provided that the following conditions are met:
+    Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
 
-    1. Redistributions of source code must retain the above copyright notice, this
-    list of conditions and the following disclaimer.
+    1. Redistributions of source code must retain the above copyright notice,
+ this list of conditions and the following disclaimer.
 
     2. Redistributions in binary form must reproduce the above copyright notice,
     this list of conditions and the following disclaimer in the documentation
     and/or other materials provided with the distribution.
 
-    3. Neither the name of the copyright holder nor the names of its contributors
-    may be used to endorse or promote products derived from this software without
-    specific prior written permission.
+    3. Neither the name of the copyright holder nor the names of its
+ contributors may be used to endorse or promote products derived from this
+ software without specific prior written permission.
 
-    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-    ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-    WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
-    ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-    LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
-    ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
 #include <fstream>
@@ -40,325 +40,304 @@
 // Write a 4-byte integer value to file
 void WAVFile::writeIntValue(unsigned int nValue) {
 
-	unsigned char buffer[WAV_HEADER_TAG_SIZE+1];
+  unsigned char buffer[WAV_HEADER_TAG_SIZE + 1];
 
-	buffer[0] = (unsigned char)(nValue & 0xFF);
-	buffer[1] = (unsigned char)((nValue >> 8) & 0xFF);
-	buffer[2] = (unsigned char)((nValue >> 16) & 0xFF);
-	buffer[3] = (unsigned char)((nValue >> 24) & 0xFF);
-	pFile->write((const char *) &buffer[0], 4);
-
+  buffer[0] = (unsigned char)(nValue & 0xFF);
+  buffer[1] = (unsigned char)((nValue >> 8) & 0xFF);
+  buffer[2] = (unsigned char)((nValue >> 16) & 0xFF);
+  buffer[3] = (unsigned char)((nValue >> 24) & 0xFF);
+  pFile->write((const char *)&buffer[0], 4);
 }
 
 // write 2-byte integer value to file
 void WAVFile::writeShortValue(unsigned int nValue) {
 
-	unsigned char buffer[2];
+  unsigned char buffer[2];
 
-	buffer[0] = (unsigned char)(nValue & 0xFF);
-	buffer[1] = (unsigned char)((nValue >> 8) & 0xFF);
-	pFile->write((const char *) &buffer[0], 2);
-
+  buffer[0] = (unsigned char)(nValue & 0xFF);
+  buffer[1] = (unsigned char)((nValue >> 8) & 0xFF);
+  pFile->write((const char *)&buffer[0], 2);
 }
 
 // write 8-byte 64-bit integer value to file
 void WAVFile::writeInt64Value(long long value) {
 
-	unsigned char buffer[8];
+  unsigned char buffer[8];
 
-	// lower 4 bytes
-	buffer[0] = (unsigned char)(value & 0xFF);
-	buffer[1] = (unsigned char)((value >> 8) & 0xFF);
-	buffer[2] = (unsigned char)((value >> 16) & 0xFF);
-	buffer[3] = (unsigned char)((value >> 24) & 0xFF);
+  // lower 4 bytes
+  buffer[0] = (unsigned char)(value & 0xFF);
+  buffer[1] = (unsigned char)((value >> 8) & 0xFF);
+  buffer[2] = (unsigned char)((value >> 16) & 0xFF);
+  buffer[3] = (unsigned char)((value >> 24) & 0xFF);
 
-	// higher 4 bytes
-	buffer[4] = (unsigned char)((value >> 32) & 0xFF);
-	buffer[5] = (unsigned char)((value >> 40) & 0xFF);
-	buffer[6] = (unsigned char)((value >> 48) & 0xFF);
-	buffer[7] = (unsigned char)((value >> 56) & 0xFF);
-	pFile->write((const char *) &buffer[0], 8);
-
+  // higher 4 bytes
+  buffer[4] = (unsigned char)((value >> 32) & 0xFF);
+  buffer[5] = (unsigned char)((value >> 40) & 0xFF);
+  buffer[6] = (unsigned char)((value >> 48) & 0xFF);
+  buffer[7] = (unsigned char)((value >> 56) & 0xFF);
+  pFile->write((const char *)&buffer[0], 8);
 }
 
 // wave header writer, supports wave extensible format only, RIFF & RF64
 void WAVFile::writeWavHeader() {
 
-	unsigned char tmpData[28] = {
-		0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-		0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-		0x00,0x00,0x00,0x00,0x00,0x00,0x00,
-		0x00,0x00,0x00,0x00,0x00,0x00,0x00
-	};
+  unsigned char tmpData[28] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                               0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                               0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                               0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
-	pFile->seekp(0, std::ios::beg);
+  pFile->seekp(0, std::ios::beg);
 
-	if (!is_RF64)
-	{
-		// ckID
-		pFile->write("RIFF", WAV_HEADER_TAG_SIZE);
+  if (!is_RF64) {
+    // ckID
+    pFile->write("RIFF", WAV_HEADER_TAG_SIZE);
 
-		// chunk size (total bytes)
-		writeIntValue(header.fileSize);
+    // chunk size (total bytes)
+    writeIntValue(header.fileSize);
 
-		// WAVE tag
-		pFile->write("WAVE", WAV_HEADER_TAG_SIZE);	
+    // WAVE tag
+    pFile->write("WAVE", WAV_HEADER_TAG_SIZE);
 
-		// JUNK tag
-//		pFile->write("JUNK", WAV_HEADER_TAG_SIZE);
+    // JUNK tag
+    //		pFile->write("JUNK", WAV_HEADER_TAG_SIZE);
 
-		// junk chunk size = 28
-//		writeIntValue(28);
-//		pFile->write((const char *) &tmpData[0], 28);
+    // junk chunk size = 28
+    //		writeIntValue(28);
+    //		pFile->write((const char *) &tmpData[0], 28);
 
 #if defined(BROADCAST_WAVE)
 
-		// bext chunk ID
-		pFile->write("bext", WAV_HEADER_TAG_SIZE);
+    // bext chunk ID
+    pFile->write("bext", WAV_HEADER_TAG_SIZE);
 
-		// bext chunk size
-		writeIntValue(WAV_BEXT_CHUNKSIZE);
+    // bext chunk size
+    writeIntValue(WAV_BEXT_CHUNKSIZE);
 
-		// Init 4 fields of broadcast extension chunk data
-		initBextData();
+    // Init 4 fields of broadcast extension chunk data
+    initBextData();
 
-		// Write broadcast extension chunk data
-		writeBextChunk();
+    // Write broadcast extension chunk data
+    writeBextChunk();
 
-#endif						// if defined(BROADCAST_WAVE)
+#endif // if defined(BROADCAST_WAVE)
 
-	}
-	else
-	{
-		// ckID
-		pFile->write("RF64", WAV_HEADER_TAG_SIZE);
+  } else {
+    // ckID
+    pFile->write("RF64", WAV_HEADER_TAG_SIZE);
 
-		// chunksize = -1
-		writeIntValue(-1);
+    // chunksize = -1
+    writeIntValue(0xFFFFFFFFu);
 
-		// WAVE tag
-		pFile->write("WAVE", WAV_HEADER_TAG_SIZE);	
+    // WAVE tag
+    pFile->write("WAVE", WAV_HEADER_TAG_SIZE);
 
-		// JUNK tag
-		pFile->write("ds64", WAV_HEADER_TAG_SIZE);
+    // JUNK tag
+    pFile->write("ds64", WAV_HEADER_TAG_SIZE);
 
-		// ds64 chunk size = 28
-		writeIntValue(28);
-		writeInt64Value(fileSize);
-		writeInt64Value(dataSize);
-		pFile->write((const char *) &tmpData[0], 12);
-	}
+    // ds64 chunk size = 28
+    writeIntValue(28);
+    writeInt64Value(fileSize);
+    writeInt64Value(dataSize);
+    pFile->write((const char *)&tmpData[0], 12);
+  }
 
-	// chunk ID
-	pFile->write("fmt ", WAV_HEADER_TAG_SIZE);	// chunk ID
+  // chunk ID
+  pFile->write("fmt ", WAV_HEADER_TAG_SIZE); // chunk ID
 
-	// fmt chunk size
-	writeIntValue(header.fmtChunkSize);		// for wave extensible	
+  // fmt chunk size
+  writeIntValue(header.fmtChunkSize); // for wave extensible
 
-	// format tag
-	writeShortValue(header.wFormatTag);		// format tag
+  // format tag
+  writeShortValue(header.wFormatTag); // format tag
 
-	// number of interleave channels
-	writeShortValue(header.nChannels);			
+  // number of interleave channels
+  writeShortValue(header.nChannels);
 
-	// sample per sec
-	writeIntValue(header.nSamplePerSec);		
+  // sample per sec
+  writeIntValue(header.nSamplePerSec);
 
-	// bytes per sec
-	writeIntValue(header.nAvgBytesPerSec);		
+  // bytes per sec
+  writeIntValue(header.nAvgBytesPerSec);
 
-	// block align
-	writeShortValue(header.nBlockAlign);		
+  // block align
+  writeShortValue(header.nBlockAlign);
 
-	// bit per sample
-	writeShortValue(header.nBitsPerSample);		
+  // bit per sample
+  writeShortValue(header.nBitsPerSample);
 
-	// cbSize
-//	writeShortValue(header.cbSize);		
+  // cbSize
+  //	writeShortValue(header.cbSize);
 
-	// valid bit per sample
-//	writeShortValue(header.wValidBitsPerSample);		
+  // valid bit per sample
+  //	writeShortValue(header.wValidBitsPerSample);
 
-	// channel mask
-//	writeIntValue(header.dwChannelMask);		
+  // channel mask
+  //	writeIntValue(header.dwChannelMask);
 
-	// GUID
-//	pFile->write((const char *) &GUID[0], 16);
+  // GUID
+  //	pFile->write((const char *) &GUID[0], 16);
 
-	/*
-	// fact chunk
-	pFile->write("fact", WAV_HEADER_TAG_SIZE);	
+  /*
+  // fact chunk
+  pFile->write("fact", WAV_HEADER_TAG_SIZE);
 
-	// fact chunk size = 4 (minimum)
-	writeIntValue(4);
+  // fact chunk size = 4 (minimum)
+  writeIntValue(4);
 
-	int numSamples = (int) (dataSize/(header.nChannels * (header.nBitsPerSample/8)));
-	writeIntValue(numSamples);
+  int numSamples = (int) (dataSize/(header.nChannels *
+  (header.nBitsPerSample/8))); writeIntValue(numSamples);
 
-	*/
+  */
 
-	// data chunk
-	pFile->write("data", WAV_HEADER_TAG_SIZE);	
+  // data chunk
+  pFile->write("data", WAV_HEADER_TAG_SIZE);
 
-	if (!is_RF64)
-	{
+  if (!is_RF64) {
 
-	// data chunk size
-		writeIntValue(header.dataChunkSize);		
-	}
-	else
-	{
-		writeIntValue(-1);		
-	}
-
-	
+    // data chunk size
+    writeIntValue(header.dataChunkSize);
+  } else {
+    writeIntValue(0xFFFFFFFFu);
+  }
 };
 
 // Update RIFF file size & data sixe fields only
 void WAVFile::updateRIFFHeader() {
 
-		pFile->seekp(WAV_FILE_CHUNKSIZE_OFFSET, std::ios::beg);
-		writeIntValue(header.fileSize);		
+  pFile->seekp(WAV_FILE_CHUNKSIZE_OFFSET, std::ios::beg);
+  writeIntValue(header.fileSize);
 
-		pFile->seekp(WAV_DATA_CHUNKSIZE_OFFSET, std::ios::beg);
-		writeIntValue(header.dataChunkSize);		
+  pFile->seekp(WAV_DATA_CHUNKSIZE_OFFSET, std::ios::beg);
+  writeIntValue(header.dataChunkSize);
 }
 
 // update ds64 file size & data size fields only
 void WAVFile::updateRF64Header() {
 
-		pFile->seekp(WAV_DS64_FILESIZE_OFFSET, std::ios::beg);
-		writeInt64Value(fileSize);		
+  pFile->seekp(WAV_DS64_FILESIZE_OFFSET, std::ios::beg);
+  writeInt64Value(fileSize);
 
-		pFile->seekp(WAV_DS64_DATACHUNK_OFFSET, std::ios::beg);
-		writeInt64Value(dataSize);		
+  pFile->seekp(WAV_DS64_DATACHUNK_OFFSET, std::ios::beg);
+  writeInt64Value(dataSize);
 }
 
 // write multi-channel samples to wave file
-int WAVFile::writeSamplesToFile(int numChannels, int *sampleBuffer[], int numSamples) {
+int WAVFile::writeSamplesToFile(int numChannels, int *sampleBuffer[],
+                                int numSamples) {
 
-	int bytesPerSample;
-	
-	int * ptrCh;
-	char *tempBuf;
+  int bytesPerSample;
 
-	tempBuf = new char[numChannels * numSamples * 4];
+  int *ptrCh;
+  char *tempBuf;
 
-	int nVal;
+  tempBuf = new char[static_cast<size_t>(numChannels * numSamples * 4)];
 
-	char *ptrDest = tempBuf;
-	char temp1, temp2, temp3;
+  int nVal;
 
-	if (header.nBitsPerSample == 24)
-	{
-		bytesPerSample = 3;
-	}
-	else if (header.nBitsPerSample == 32)
-	{
-		bytesPerSample = 4;
-	} else	// 16-bit sample
-	{
-		bytesPerSample = 2;
-	}
+  char *ptrDest = tempBuf;
+  char temp1, temp2, temp3;
 
-	// interleave channels
-	for (int j = 0; j < numSamples; j++)	
-	{
-		for (int k = 0; k < numChannels; k++)	// channel
-		{
-			ptrCh = sampleBuffer[k];
+  if (header.nBitsPerSample == 24) {
+    bytesPerSample = 3;
+  } else if (header.nBitsPerSample == 32) {
+    bytesPerSample = 4;
+  } else // 16-bit sample
+  {
+    bytesPerSample = 2;
+  }
 
-			nVal = *ptrCh++;
-			sampleBuffer[k] = ptrCh;
+  // interleave channels
+  for (int j = 0; j < numSamples; j++) {
+    for (int k = 0; k < numChannels; k++) // channel
+    {
+      ptrCh = sampleBuffer[k];
 
-			temp1 = (nVal >> 24) & 0xFF;
-			temp2 = (nVal >> 16) & 0xFF;
+      nVal = *ptrCh++;
+      sampleBuffer[k] = ptrCh;
 
-			if (bytesPerSample == 3)
-			{
-				*ptrDest++ = (nVal >> 8) & 0xFF;;
-			}
-			else if (bytesPerSample == 4)
-			{
-				temp3 = (nVal >> 8) & 0xFF;;
-				*ptrDest++ = nVal & 0xFF;;
-				*ptrDest++ = temp3;
-			}
-			*ptrDest++ = temp2;
-			*ptrDest++ = temp1;
-		}
-	}
-	
-	int nBytes = numChannels * numSamples * bytesPerSample;
+      temp1 = (nVal >> 24) & 0xFF;
+      temp2 = (nVal >> 16) & 0xFF;
 
-		// write samples to file
-	pFile->seekp(0, std::ios::end);
-	pFile->write((const char *) &tempBuf[0], nBytes);
-	pFile->flush();
+      if (bytesPerSample == 3) {
+        *ptrDest++ = (nVal >> 8) & 0xFF;
+        ;
+      } else if (bytesPerSample == 4) {
+        temp3 = (nVal >> 8) & 0xFF;
+        ;
+        *ptrDest++ = nVal & 0xFF;
+        ;
+        *ptrDest++ = temp3;
+      }
+      *ptrDest++ = temp2;
+      *ptrDest++ = temp1;
+    }
+  }
 
-	delete[] tempBuf;
+  int nBytes = numChannels * numSamples * bytesPerSample;
 
-	if(pFile->fail() == true)
-		return 1;
+  // write samples to file
+  pFile->seekp(0, std::ios::end);
+  pFile->write((const char *)&tempBuf[0], nBytes);
+  pFile->flush();
 
-	return 0;
+  delete[] tempBuf;
+
+  if (pFile->fail() == true)
+    return 1;
+
+  return 0;
 }
 
 // write zero-samples to wave file
 int WAVFile::writeZeroSamplesToFile(int numChannels, int numSamples) {
 
-	int bytesPerSample;
-	
-	char *tempBuf;
+  int bytesPerSample;
 
-	tempBuf = new char[numChannels * numSamples * 4]();
+  char *tempBuf;
 
-	if (header.nBitsPerSample == 24)
-	{
-		bytesPerSample = 3;
-	}
-	else if (header.nBitsPerSample == 32)
-	{
-		bytesPerSample = 4;
-	} else	// 16-bit sample
-	{
-		bytesPerSample = 2;
-	}
+  tempBuf = new char[static_cast<size_t>(numChannels * numSamples * 4)]();
 
-	int nBytes = numChannels * numSamples * bytesPerSample;
+  if (header.nBitsPerSample == 24) {
+    bytesPerSample = 3;
+  } else if (header.nBitsPerSample == 32) {
+    bytesPerSample = 4;
+  } else // 16-bit sample
+  {
+    bytesPerSample = 2;
+  }
 
-		// write samples to file
-	pFile->seekp(0, std::ios::end);
-	pFile->write((const char *) &tempBuf[0], nBytes);
-	pFile->flush();
+  int nBytes = numChannels * numSamples * bytesPerSample;
 
-	delete[] tempBuf;
+  // write samples to file
+  pFile->seekp(0, std::ios::end);
+  pFile->write((const char *)&tempBuf[0], nBytes);
+  pFile->flush();
 
-	if(pFile->fail() == true)
-		return 1;
+  delete[] tempBuf;
 
-	return 0;
+  if (pFile->fail() == true)
+    return 1;
 
+  return 0;
 }
 
 /// Traits supplied by a wav file header
 ///
-struct wavFileTraits
-{
-    wavFileTraits() {
-        audioBegin_ = 0;
-        audioEnd_ = 0;
-        sampleRate_ = 0;
-        channels_ = 0;
-        bits_ = 0;
-        isFloat_ = false;
-    }
-    int32_t  audioBegin_;
-    int32_t  audioEnd_;
-    uint32_t sampleRate_;
-    uint32_t channels_;
-    uint32_t bits_;
-    bool     isFloat_;
+struct wavFileTraits {
+  wavFileTraits() {
+    audioBegin_ = 0;
+    audioEnd_ = 0;
+    sampleRate_ = 0;
+    channels_ = 0;
+    bits_ = 0;
+    isFloat_ = false;
+  }
+  int32_t audioBegin_;
+  int32_t audioEnd_;
+  uint32_t sampleRate_;
+  uint32_t channels_;
+  uint32_t bits_;
+  bool isFloat_;
 };
 
 // ============================================================================
@@ -368,268 +347,267 @@ struct wavFileTraits
 // !!! This probably should be replaced with WaveIO implementation in the
 // !!! MDA tools folder
 //
-typedef struct tagIFFHEAD
-{
-    int32_t group;
-    int32_t chksize;
-    int32_t riff;
-    
+typedef struct tagIFFHEAD {
+  int32_t group;
+  int32_t chksize;
+  int32_t riff;
+
 } IFFHEAD; // 12 bytes
 
-#pragma pack(push,2)
-typedef struct tagWAVHEAD
-{
-    int32_t  chunkID;
-    int32_t  chunkSize;
-    
-    int16_t  wFormatTag;
-    uint16_t wChannels;
-    uint32_t dwSamplesPerSec;
-    uint32_t dwAvgBytesPerSec;
-    uint16_t wBlockAlign;
-    uint16_t wBitsPerSample;
-    
+#pragma pack(push, 2)
+typedef struct tagWAVHEAD {
+  int32_t chunkID;
+  int32_t chunkSize;
+
+  int16_t wFormatTag;
+  uint16_t wChannels;
+  uint32_t dwSamplesPerSec;
+  uint32_t dwAvgBytesPerSec;
+  uint16_t wBlockAlign;
+  uint16_t wBitsPerSample;
+
 } WAVHEAD; // 28 bytes
 #pragma pack(pop)
 
-typedef struct tagSNDHEAD
-{
-    int32_t           chunkID;
-    int32_t           chunkSize;
-    
+typedef struct tagSNDHEAD {
+  int32_t chunkID;
+  int32_t chunkSize;
+
 } SNDHEAD; // 8 bytes
 /// \endcond
 
-#define wavhelp_groupID  'FFIR'
+#define wavhelp_groupID 'FFIR'
 #define wavhelp_riffType 'EVAW'
 #define wavhelp_formatID ' tmf'
-#define wavhelp_dataID   'atad'
+#define wavhelp_dataID 'atad'
 
-// This is a _very_ simple parser that works best with the standard 44-byte header
-bool ParseBasicWAVHeader(std::fstream& file, wavFileTraits& traits)
-{
-    // file must already be opened and good
-    if (!file.is_open() && !file.bad()) {
-        return false;
+// This is a _very_ simple parser that works best with the standard 44-byte
+// header
+bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
+  // file must already be opened and good
+  if (!file.is_open() && !file.bad()) {
+    return false;
+  }
+
+  file.seekg(0);
+
+  const size_t chunkheadsize = 8;
+  size_t bytesRead = 0;
+  WAVHEAD wavHead;
+  SNDHEAD sndHead;
+  IFFHEAD iffHead;
+  size_t headsize = 0;
+  size_t wavsize = 0;
+  size_t offsettowavehead = 0;
+  size_t sndsize = 0, offsettosndhead = 0;
+  traits.audioBegin_ = 0;
+  traits.audioEnd_ = 0;
+
+  headsize = static_cast<size_t>(
+      file.read(reinterpret_cast<char *>(&iffHead), sizeof(IFFHEAD)).gcount());
+
+  if (iffHead.group != wavhelp_groupID)
+    return 0;
+
+  if (iffHead.riff != wavhelp_riffType)
+    return 0;
+
+  // Hunt down the wave header
+
+  while ((wavsize = static_cast<size_t>(
+              file.read(reinterpret_cast<char *>(&wavHead), chunkheadsize)
+                  .gcount())) > 0) {
+    if (wavHead.chunkID == wavhelp_formatID && (wavsize == chunkheadsize)) {
+      // We found it!  Already read the chunk header, now we
+      // need the rest
+      bytesRead = static_cast<size_t>(
+          file.read(reinterpret_cast<char *>(&wavHead) + chunkheadsize,
+                    sizeof(WAVHEAD) - chunkheadsize)
+              .gcount());
+      wavsize += bytesRead;
+      break;
+    } else {
+      // This wasn't it, need to move on
+      offsettowavehead += wavsize + static_cast<size_t>(wavHead.chunkSize);
+      file.seekg(static_cast<std::streamoff>(offsettowavehead + headsize),
+                 std::fstream::beg);
     }
-    
-    file.seekg(0);
-    
-    const size_t chunkheadsize = 8;
-    size_t bytesRead = 0;
-    WAVHEAD wavHead;
-    SNDHEAD sndHead;
-    IFFHEAD iffHead;
-    size_t headsize = 0;
-    size_t wavsize = 0;
-    size_t offsettowavehead = 0;
-    size_t sndsize = 0, offsettosndhead = 0;
-    traits.audioBegin_ = 0;
-    traits.audioEnd_ = 0;
-    
-    headsize = file.read(reinterpret_cast<char*>(&iffHead), sizeof(IFFHEAD)).gcount();
-    
-    if ( iffHead.group != wavhelp_groupID )
-        return 0;
-    
-    if ( iffHead.riff != wavhelp_riffType )
-        return 0;
-    
-    // Hunt down the wave header
-    
-    while ( (wavsize = file.read(reinterpret_cast<char*>(&wavHead), chunkheadsize).gcount()) > 0)
-    {
-        if ( wavHead.chunkID == wavhelp_formatID && (wavsize == chunkheadsize) )
-        {
-            // We found it!  Already read the chunk header, now we
-            // need the rest
-            bytesRead = file.read(reinterpret_cast<char*>(&wavHead) + chunkheadsize, sizeof(WAVHEAD)-chunkheadsize).gcount();
-            wavsize += bytesRead;
-            break;
-        }
-        else
-        {
-            // This wasn't it, need to move on
-            offsettowavehead += wavsize + wavHead.chunkSize;
-            file.seekg(offsettowavehead + headsize,std::fstream::beg);
-        }
+  }
+
+  if (wavHead.chunkID != wavhelp_formatID)
+    return 0;
+
+  // Hrm, is the file too short to contain any data
+
+  if (headsize < sizeof(IFFHEAD) || wavsize < sizeof(WAVHEAD))
+    return 0;
+
+  // Is it bigger than we expected?
+
+  if (wavsize < ((unsigned)wavHead.chunkSize + chunkheadsize)) {
+    file.seekg(static_cast<std::streamoff>(
+                   headsize + offsettowavehead +
+                   static_cast<size_t>(wavHead.chunkSize) + chunkheadsize),
+               std::fstream::beg);
+    wavsize += (static_cast<size_t>(wavHead.chunkSize) - sizeof(WAVHEAD) + 8);
+  }
+
+  // Hunt down the sound header
+
+  while ((sndsize = static_cast<size_t>(
+              file.read(reinterpret_cast<char *>(&sndHead), chunkheadsize)
+                  .gcount())) > 0) {
+    if (sndHead.chunkID == wavhelp_dataID) {
+      // We found it!  Already read the chunk header, now we
+      // need the rest
+      bytesRead = static_cast<size_t>(
+          file.read(reinterpret_cast<char *>(&sndHead) + chunkheadsize,
+                    sizeof(SNDHEAD) - chunkheadsize)
+              .gcount());
+      sndsize += bytesRead;
+
+      break;
+    } else {
+      // This wasn't it, need to move on
+      offsettosndhead += sndsize + static_cast<size_t>(sndHead.chunkSize);
+      file.seekg(static_cast<std::streamoff>(
+                     offsettosndhead + offsettowavehead + wavsize + headsize),
+                 std::fstream::beg);
     }
-    
-    if ( wavHead.chunkID != wavhelp_formatID )
-        return 0;
-    
-    // Hrm, is the file too short to contain any data
-    
-    if ( headsize < sizeof(IFFHEAD) || wavsize < sizeof(WAVHEAD) )
-        return 0;
-    
-    // Is it bigger than we expected?
-    
-    if ( wavsize < ((unsigned)wavHead.chunkSize+chunkheadsize) )
-    {
-        file.seekg(headsize + offsettowavehead + wavHead.chunkSize + chunkheadsize, std::fstream::beg);
-        wavsize += (wavHead.chunkSize-sizeof(WAVHEAD)+8);
-    }
-    
-    // Hunt down the sound header
-    
-    while ( (sndsize = file.read(reinterpret_cast<char*>(&sndHead), chunkheadsize).gcount()) > 0)
-    {
-        if ( sndHead.chunkID == wavhelp_dataID )
-        {
-            // We found it!  Already read the chunk header, now we
-            // need the rest
-            bytesRead = file.read(reinterpret_cast<char*>(&sndHead) + chunkheadsize, sizeof(SNDHEAD)-chunkheadsize).gcount();
-            sndsize += bytesRead;
-            
-            break;
-        }
-        else
-        {
-            // This wasn't it, need to move on
-            offsettosndhead += sndsize + sndHead.chunkSize;
-            file.seekg(offsettosndhead + offsettowavehead + wavsize + headsize, std::fstream::beg);
-        }
-    }
-    
-    if ( sndHead.chunkID != wavhelp_dataID )
-        return 0;
-    
-    traits.audioBegin_ = (unsigned int)(headsize+wavsize+sndsize+offsettowavehead + offsettosndhead);
-    
-    // Where does the audio data end
-    
-    if ( sndHead.chunkSize == 0 )
-    {
-        // Assume there is SOME data based on the file length
-        file.seekg(0, std::fstream::end);
-        traits.audioEnd_ = static_cast<int32_t>(file.tellg()) - traits.audioBegin_;
-    }
-    else
-    {
-        traits.audioEnd_ = traits.audioBegin_ + static_cast<int32_t>(sndHead.chunkSize);
-    }
-    
-    // go to sample 0
-    file.seekg(traits.audioBegin_,std::fstream::beg);
-    
-    traits.sampleRate_ = static_cast<uint32_t>(wavHead.dwSamplesPerSec);
-    traits.channels_   = wavHead.wChannels;
-    traits.bits_       = wavHead.wBitsPerSample;
-    traits.isFloat_    = wavHead.wFormatTag == 0x3 ? true : false; // i.e. WAVE_FORMAT_IEEE_FLOAT;
-    
-    return (traits.audioEnd_-traits.audioBegin_) >= 0 ? true : false;
+  }
+
+  if (sndHead.chunkID != wavhelp_dataID)
+    return 0;
+
+  traits.audioBegin_ =
+      static_cast<int32_t>((unsigned int)(headsize + wavsize + sndsize +
+                                          offsettowavehead + offsettosndhead));
+
+  // Where does the audio data end
+
+  if (sndHead.chunkSize == 0) {
+    // Assume there is SOME data based on the file length
+    file.seekg(0, std::fstream::end);
+    traits.audioEnd_ = static_cast<int32_t>(file.tellg()) - traits.audioBegin_;
+  } else {
+    traits.audioEnd_ =
+        traits.audioBegin_ + static_cast<int32_t>(sndHead.chunkSize);
+  }
+
+  // go to sample 0
+  file.seekg(traits.audioBegin_, std::fstream::beg);
+
+  traits.sampleRate_ = static_cast<uint32_t>(wavHead.dwSamplesPerSec);
+  traits.channels_ = wavHead.wChannels;
+  traits.bits_ = wavHead.wBitsPerSample;
+  traits.isFloat_ =
+      wavHead.wFormatTag == 0x3 ? true : false; // i.e. WAVE_FORMAT_IEEE_FLOAT;
+
+  return (traits.audioEnd_ - traits.audioBegin_) >= 0 ? true : false;
 }
 
 int WAVFile::readWavHeader() {
 
-    int totalSamplesPerChannel = 0;
+  int totalSamplesPerChannel = 0;
 
-    wavFileTraits traits;
-    if (ParseBasicWAVHeader(*pFile, traits))
-    {
-        if (!traits.isFloat_ && (traits.channels_ == 1) && (traits.bits_ == 24))
-        {
-            totalSamplesPerChannel = (traits.audioEnd_ - traits.audioBegin_)/3;
-        }
+  wavFileTraits traits;
+  if (ParseBasicWAVHeader(*pFile, traits)) {
+    if (!traits.isFloat_ && (traits.channels_ == 1) && (traits.bits_ == 24)) {
+      totalSamplesPerChannel = (traits.audioEnd_ - traits.audioBegin_) / 3;
     }
-    else
-    {
-        std::cout << "readWavHeader fail over using original implementation" << std::endl;
-        pFile->seekg((WAV_DATA_CHUNKSIZE_OFFSET + 4), std::ios::beg);
-    }
-    
-    return totalSamplesPerChannel;
+  } else {
+    std::cout << "readWavHeader fail over using original implementation"
+              << std::endl;
+    pFile->seekg((WAV_DATA_CHUNKSIZE_OFFSET + 4), std::ios::beg);
+  }
+
+  return totalSamplesPerChannel;
 }
 
 void mdaPCM24BEToInt32_LE(int *pDest, char *pSrc, unsigned int pCount) {
-    
-    unsigned int i;
-    
-    unsigned char *lSrc = (unsigned char *) pSrc;
-    
-    for(i = 0; i < pCount; i++)
-    {
-        
-        *pDest  = *(lSrc++) << 8;
-        *pDest |= *(lSrc++) << 16;
-        *pDest |= *(lSrc++) << 24;
-        
-        pDest++;
-        
-    }
+
+  unsigned int i;
+
+  unsigned char *lSrc = (unsigned char *)pSrc;
+
+  for (i = 0; i < pCount; i++) {
+
+    *pDest = *(lSrc++) << 8;
+    *pDest |= *(lSrc++) << 16;
+    *pDest |= *(lSrc++) << 24;
+
+    pDest++;
+  }
 }
 
 static const double div_2147483648_ = 1.0 / 2147483648.0;
 
-static void Int24_To_Float32(void *destinationBuffer,
-                             const void *sourceBuffer,
-                             unsigned int count )
-{
-    unsigned char *src = (unsigned char*)sourceBuffer;
-    float *dest = (float*)destinationBuffer;
-    int temp = 0;
-    
-    while( count-- )
-    {
-        temp = (((unsigned int)src[0]) << 8);
-        temp = temp | (((unsigned int)src[1]) << 16);
-        temp = temp | (((unsigned int)src[2]) << 24);
-        
-        *dest = (float) ((double)temp * div_2147483648_);
-        
-        src += 3;
-        dest += 1;
-    }
+static void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
+                             unsigned int count) {
+  unsigned char *src = (unsigned char *)sourceBuffer;
+  float *dest = (float *)destinationBuffer;
+  int temp = 0;
+
+  while (count--) {
+    temp = static_cast<int>(((unsigned int)src[0]) << 8);
+    temp = static_cast<int>(static_cast<unsigned int>(temp) |
+                            (((unsigned int)src[1]) << 16));
+    temp = static_cast<int>(static_cast<unsigned int>(temp) |
+                            (((unsigned int)src[2]) << 24));
+
+    *dest = (float)((double)temp * div_2147483648_);
+
+    src += 3;
+    dest += 1;
+  }
 }
 
+int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
+                                    int numSamples) {
+  int nTotalBytes = numChannels * numSamples * 3;
+  char *tempBuf;
 
-int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer, int numSamples)
-{
-    int nTotalBytes = numChannels * numSamples * 3;
-    char *tempBuf;
-    
-    tempBuf = new char[nTotalBytes];
-    
-    std::streamsize br;
-    
-    pFile->read(tempBuf, nTotalBytes);
-    
-    br = pFile->gcount();
-    
-    int nSamplesRead = ((int) br)/3;
-    
-    Int24_To_Float32(sampleBuffer, tempBuf, nSamplesRead);
-    
-    delete[] tempBuf;
-    
-    return nSamplesRead;
-    
+  tempBuf = new char[static_cast<size_t>(nTotalBytes)];
+
+  std::streamsize br;
+
+  pFile->read(tempBuf, nTotalBytes);
+
+  br = pFile->gcount();
+
+  int nSamplesRead = ((int)br) / 3;
+
+  Int24_To_Float32(sampleBuffer, tempBuf,
+                   static_cast<unsigned int>(nSamplesRead));
+
+  delete[] tempBuf;
+
+  return nSamplesRead;
 }
 
 // write multi-channel samples to wave file
-int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer, int numSamples) {
+int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer,
+                                    int numSamples) {
 
+  int nTotalBytes = numChannels * numSamples * 3;
+  char *tempBuf;
 
-	int nTotalBytes = numChannels * numSamples * 3;
-	char *tempBuf;
+  tempBuf = new char[static_cast<size_t>(nTotalBytes)];
 
-	tempBuf = new char[nTotalBytes];
+  std::streamsize br;
 
-	std::streamsize br;
+  pFile->read(tempBuf, nTotalBytes);
 
-	pFile->read(tempBuf, nTotalBytes);
+  br = pFile->gcount();
 
-	br = pFile->gcount();
+  int nSamplesRead = ((int)br) / 3;
 
-	int nSamplesRead = ((int) br)/3;
+  mdaPCM24BEToInt32_LE(sampleBuffer, tempBuf,
+                       static_cast<unsigned int>(nSamplesRead));
 
-	mdaPCM24BEToInt32_LE(sampleBuffer,tempBuf, nSamplesRead);
+  delete[] tempBuf;
 
-	delete[] tempBuf;
-
-	return nSamplesRead;
-
+  return nSamplesRead;
 }
 
 #if defined(BROADCAST_WAVE)
@@ -637,9 +615,9 @@ int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer, int numS
 // initBextData() implementation
 void WAVFile::initBextData() {
 
-	// get current time and date
-	time_t now = time(0);
-	struct tm* timeInfo = localtime(&now);
+  // get current time and date
+  time_t now = time(0);
+  struct tm *timeInfo = localtime(&now);
 
 #if 0
 
@@ -658,113 +636,122 @@ void WAVFile::initBextData() {
 	std::cout << std::endl << std::endl << std::endl << std::endl;
 #endif
 
-//	std::string originatorString;
-//	originatorString = "DTS MDAExporter";
-//
-//	strncpy(bext_data.Originator, originatorString.c_str(), sizeof(bext_data.Originator));
-//
-//	std::string originatorRefString;
-//	originatorRefString = "DTS MDAExporter";
-//
-//	strncpy(bext_data.OriginatorReference, originatorRefString.c_str(), sizeof(bext_data.OriginatorReference));
+  //	std::string originatorString;
+  //	originatorString = "DTS MDAExporter";
+  //
+  //	strncpy(bext_data.Originator, originatorString.c_str(),
+  // sizeof(bext_data.Originator));
+  //
+  //	std::string originatorRefString;
+  //	originatorRefString = "DTS MDAExporter";
+  //
+  //	strncpy(bext_data.OriginatorReference, originatorRefString.c_str(),
+  // sizeof(bext_data.OriginatorReference));
 
-	std::string timeString;
-	std::ostringstream timeStringStream;
+  std::string timeString;
+  std::ostringstream timeStringStream;
 
-//	timeString = std::to_string(static_cast<long long>(timeInfo->tm_hour))
-//		+ ":" + std::to_string(static_cast<long long>(timeInfo->tm_min))
-//		+ ":" + std::to_string(static_cast<long long>(timeInfo->tm_sec));
+  //	timeString = std::to_string(static_cast<long long>(timeInfo->tm_hour))
+  //		+ ":" + std::to_string(static_cast<long long>(timeInfo->tm_min))
+  //		+ ":" + std::to_string(static_cast<long
+  // long>(timeInfo->tm_sec));
 
-    timeStringStream << std::setw(2) << std::setfill('0') << timeInfo->tm_hour << ":" 
-		<< std::setw(2) << std::setfill('0') << timeInfo->tm_min << ":" 
-		<< std::setw(2) << std::setfill('0') << timeInfo->tm_sec;
+  timeStringStream << std::setw(2) << std::setfill('0') << timeInfo->tm_hour
+                   << ":" << std::setw(2) << std::setfill('0')
+                   << timeInfo->tm_min << ":" << std::setw(2)
+                   << std::setfill('0') << timeInfo->tm_sec;
 
-	timeString = timeStringStream.str();
+  timeString = timeStringStream.str();
 
-	std::strncpy(bext_data.OriginationTime, timeString.c_str(), sizeof(bext_data.OriginationTime));
-//	bext_data.OriginationTime[sizeof(bext_data.OriginationTime) - 1] = 0;						// full 8 char needed to represent time
+  std::strncpy(bext_data.OriginationTime, timeString.c_str(),
+               sizeof(bext_data.OriginationTime));
+  //	bext_data.OriginationTime[sizeof(bext_data.OriginationTime) - 1] = 0;
+  //// full 8 char needed to represent time
 
-	std::string dateString;
-	std::ostringstream dateStringStream;
+  std::string dateString;
+  std::ostringstream dateStringStream;
 
-//	dateString = std::to_string(static_cast<long long>(timeInfo->tm_year + 1900))
-//		+ "-" + std::to_string(static_cast<long long>(timeInfo->tm_mon + 1))
-//		+ "-" + std::to_string(static_cast<long long>(timeInfo->tm_mday));
+  //	dateString = std::to_string(static_cast<long long>(timeInfo->tm_year +
+  // 1900))
+  //		+ "-" + std::to_string(static_cast<long long>(timeInfo->tm_mon +
+  // 1))
+  //		+ "-" + std::to_string(static_cast<long
+  // long>(timeInfo->tm_mday));
 
-    dateStringStream << std::setw(4) << (timeInfo->tm_year + 1900) << "-" 
-		<< std::setw(2) << std::setfill('0') << (timeInfo->tm_mon + 1) << "-" 
-		<< std::setw(2) << std::setfill('0') << timeInfo->tm_mday;
+  dateStringStream << std::setw(4) << (timeInfo->tm_year + 1900) << "-"
+                   << std::setw(2) << std::setfill('0')
+                   << (timeInfo->tm_mon + 1) << "-" << std::setw(2)
+                   << std::setfill('0') << timeInfo->tm_mday;
 
-	dateString = dateStringStream.str();
+  dateString = dateStringStream.str();
 
-	std::strncpy(bext_data.OriginationDate, dateString.c_str(), sizeof(bext_data.OriginationDate));
-//	bext_data.OriginationDate[sizeof(bext_data.OriginationDate) - 1] = 0;						// full 10 char needed to represent date
+  std::strncpy(bext_data.OriginationDate, dateString.c_str(),
+               sizeof(bext_data.OriginationDate));
+  //	bext_data.OriginationDate[sizeof(bext_data.OriginationDate) - 1] = 0;
+  //// full 10 char needed to represent date
 
-//	std::cout << bext_data.Originator << std::endl;
-//	std::cout << bext_data.OriginatorReference << std::endl;
-//	std::cout << bext_data.OriginationTime << std::endl;
-//	std::cout << bext_data.OriginationDate << std::endl;
+  //	std::cout << bext_data.Originator << std::endl;
+  //	std::cout << bext_data.OriginatorReference << std::endl;
+  //	std::cout << bext_data.OriginationTime << std::endl;
+  //	std::cout << bext_data.OriginationDate << std::endl;
 
-	return;
-
+  return;
 }
 
 // writeBextChunk() implementation
 void WAVFile::writeBextChunk() {
 
-	// Write "Description"
-	pFile->write((const char *)bext_data.Description, sizeof(bext_data.Description));
+  // Write "Description"
+  pFile->write((const char *)bext_data.Description,
+               sizeof(bext_data.Description));
 
-	// Write "Originator"
-	pFile->write((const char *)bext_data.Originator, sizeof(bext_data.Originator));
+  // Write "Originator"
+  pFile->write((const char *)bext_data.Originator,
+               sizeof(bext_data.Originator));
 
-	// Write "OriginatorReference"
-	pFile->write((const char *)bext_data.OriginatorReference, sizeof(bext_data.OriginatorReference));
+  // Write "OriginatorReference"
+  pFile->write((const char *)bext_data.OriginatorReference,
+               sizeof(bext_data.OriginatorReference));
 
-	// Write "OriginationDate"
-	pFile->write((const char *)bext_data.OriginationDate, sizeof(bext_data.OriginationDate));
+  // Write "OriginationDate"
+  pFile->write((const char *)bext_data.OriginationDate,
+               sizeof(bext_data.OriginationDate));
 
-	// Write "OriginationTime"
-	pFile->write((const char *)bext_data.OriginationTime, sizeof(bext_data.OriginationTime));
+  // Write "OriginationTime"
+  pFile->write((const char *)bext_data.OriginationTime,
+               sizeof(bext_data.OriginationTime));
 
-	// Write "TimeReferenceLow"
-	writeIntValue(bext_data.TimeReferenceLow);
+  // Write "TimeReferenceLow"
+  writeIntValue(bext_data.TimeReferenceLow);
 
-	// Write "TimeReferenceHigh"
-	writeIntValue(bext_data.TimeReferenceHigh);
+  // Write "TimeReferenceHigh"
+  writeIntValue(bext_data.TimeReferenceHigh);
 
-	// Write "Version"
-	writeShortValue(bext_data.Version);
+  // Write "Version"
+  writeShortValue(bext_data.Version);
 
-	// Write "UMID"
-	pFile->write((const char *)bext_data.UMID, sizeof(bext_data.UMID));
+  // Write "UMID"
+  pFile->write((const char *)bext_data.UMID, sizeof(bext_data.UMID));
 
-	// Write "LoudnessValue"
-	writeShortValue(bext_data.LoudnessValue);
+  // Write "LoudnessValue"
+  writeShortValue(bext_data.LoudnessValue);
 
-	// Write "LoudnessRange"
-	writeShortValue(bext_data.LoudnessRange);
+  // Write "LoudnessRange"
+  writeShortValue(bext_data.LoudnessRange);
 
-	// Write "MaxTruePeakLevel"
-	writeShortValue(bext_data.MaxTruePeakLevel);
+  // Write "MaxTruePeakLevel"
+  writeShortValue(bext_data.MaxTruePeakLevel);
 
-	// Write "MaxMomentaryLoudness"
-	writeShortValue(bext_data.MaxMomentaryLoudness);
+  // Write "MaxMomentaryLoudness"
+  writeShortValue(bext_data.MaxMomentaryLoudness);
 
-	// Write "MaxShortTermLoudness"
-	writeShortValue(bext_data.MaxShortTermLoudness);
+  // Write "MaxShortTermLoudness"
+  writeShortValue(bext_data.MaxShortTermLoudness);
 
-	// Write "Reserved"
-	pFile->write((const char *)bext_data.Reserved, sizeof(bext_data.Reserved));
+  // Write "Reserved"
+  pFile->write((const char *)bext_data.Reserved, sizeof(bext_data.Reserved));
 
-	return;
-
+  return;
 }
 
-#endif						// if defined(BROADCAST_WAVE)
-
-
-
-
-
-
+#endif // if defined(BROADCAST_WAVE)

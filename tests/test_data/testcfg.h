@@ -1,30 +1,30 @@
 /*======================================================================*
     Copyright (c) 2015-2023 DTS, Inc. and its affiliates.
 
-    Redistribution and use in source and binary forms, with or without modification,
-    are permitted provided that the following conditions are met:
+    Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
 
-    1. Redistributions of source code must retain the above copyright notice, this
-    list of conditions and the following disclaimer.
+    1. Redistributions of source code must retain the above copyright notice,
+ this list of conditions and the following disclaimer.
 
     2. Redistributions in binary form must reproduce the above copyright notice,
     this list of conditions and the following disclaimer in the documentation
     and/or other materials provided with the distribution.
 
-    3. Neither the name of the copyright holder nor the names of its contributors
-    may be used to endorse or promote products derived from this software without
-    specific prior written permission.
+    3. Neither the name of the copyright holder nor the names of its
+ contributors may be used to endorse or promote products derived from this
+ software without specific prior written permission.
 
-    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-    ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-    WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
-    ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-    LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
-    ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 //
 //  testcfg.h
@@ -35,41 +35,48 @@
 #define TESTCFG_H_
 
 const int c20cfgChannelCount = 2;
-const std::string c20cfg =
-    "v	3\n"
-    "c	smooth	1\n"
-    "c	decorr	0\n"
-    "s	L	0	-25	0	urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s	R	1	25	0	urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s	C	*	0	0\n"
-    "s	LS	*	-110	0\n"
-    "s	RS	*	110	0\n"
-    "s	T	*	0	90\n"
-    "m T   L   0.5     R       0.5\n"
-    "m C   L   0.5     R       0.5\n"
-    "m LS  L   0.66    R       0.34\n"
-    "m RS  L   0.34    R       0.66\n"
-    "p	L	C	T\n"
-    "p	L	LS	T\n"
-    "p	R	C	T\n"
-    "p	R	RS	T\n"
-    "p	LS	RS	T\n";
+const std::string c20cfg = "v	3\n"
+                           "c	smooth	1\n"
+                           "c	decorr	0\n"
+                           "s	L	0	-25	0	"
+                           "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+                           "s	R	1	25	0	"
+                           "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+                           "s	C	*	0	0\n"
+                           "s	LS	*	-110	0\n"
+                           "s	RS	*	110	0\n"
+                           "s	T	*	0	90\n"
+                           "m T   L   0.5     R       0.5\n"
+                           "m C   L   0.5     R       0.5\n"
+                           "m LS  L   0.66    R       0.34\n"
+                           "m RS  L   0.34    R       0.66\n"
+                           "p	L	C	T\n"
+                           "p	L	LS	T\n"
+                           "p	R	C	T\n"
+                           "p	R	RS	T\n"
+                           "p	LS	RS	T\n";
 
 // 5.1 standard cfg
 const int c51cfgChannelCount = 6;
-const std::string c51cfg=
+const std::string c51cfg =
     "v	3\n"
     "k authtool tag:dts.com,2016:mda:authtool:dtsx\n"
     "k authtoolversion 1.5\n"
     "c	smooth	1\n"
     "c	decorr	0\n"
     "e	urn:smpte:ul:060E2B34.0401010D.03020201.00000000\n"
-    "s	L	0	-30	0	urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s	C	1	0	0	urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s	R	2	30	0	urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s	LS	3	-110	0	urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
-    "s	RS	4	110	0	urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
-    "s	LFE	5	0	0	urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s	L	0	-30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s	C	1	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s	R	2	30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s	LS	3	-110	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
+    "s	RS	4	110	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
+    "s	LFE	5	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s	T	*	0	90\n"
     "w	LFE\n"
     "m	T	L	0.25	R	0.25	LS	0.25	RS	0.25\n"
@@ -80,23 +87,30 @@ const std::string c51cfg=
     "p	LS	RS	T\n";
 
 // "c51_ns_cfg" is a version of 5.1 standard cfg, with smoothing disabled.
-// This cfg is part of configurations specified in renderer conformance CTP unit tests.
+// This cfg is part of configurations specified in renderer conformance CTP unit
+// tests.
 // "_ns": smoothing disabled (no smoothing).
 //
 const int c51_ns_cfgChannelCount = 6;
-const std::string c51_ns_cfg=
+const std::string c51_ns_cfg =
     "v	3\n"
     "k authtool tag:dts.com,2016:mda:authtool:dtsx\n"
     "k authtoolversion 1.5\n"
     "c	smooth	0\n"
     "c	decorr	0\n"
     "e	urn:smpte:ul:060E2B34.0401010D.03020201.00000000\n"
-    "s	L	0	-30	0	urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s	C	1	0	0	urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s	R	2	30	0	urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s	LS	3	-110	0	urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
-    "s	RS	4	110	0	urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
-    "s	LFE	5	0	0	urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s	L	0	-30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s	C	1	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s	R	2	30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s	LS	3	-110	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
+    "s	RS	4	110	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
+    "s	LFE	5	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s	T	*	0	90\n"
     "w	LFE\n"
     "m	T	L	0.25	R	0.25	LS	0.25	RS	0.25\n"
@@ -107,23 +121,29 @@ const std::string c51_ns_cfg=
     "p	LS	RS	T\n";
 
 // A 5.1 cfg, but with no sundfield specified, and also smoothing disabled.
-// This cfg is part of configurations specified in renderer conformance CTP unit tests.
-// This configuration is renamed to "c6_ns_cfg" per CTP naming.
+// This cfg is part of configurations specified in renderer conformance CTP unit
+// tests. This configuration is renamed to "c6_ns_cfg" per CTP naming.
 // "_ns": smoothing disabled (no smoothing).
 //
 const int c6_ns_cfgChannelCount = 6;
-const std::string c6_ns_cfg=
+const std::string c6_ns_cfg =
     "v	3\n"
     "k authtool tag:dts.com,2016:mda:authtool:dtsx\n"
     "k authtoolversion 1.5\n"
     "c	smooth	0\n"
     "c	decorr	0\n"
-    "s	L	0	-30	0	urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s	C	1	0	0	urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s	R	2	30	0	urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s	LS	3	-110	0	urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
-    "s	RS	4	110	0	urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
-    "s	LFE	5	0	0	urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s	L	0	-30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s	C	1	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s	R	2	30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s	LS	3	-110	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
+    "s	RS	4	110	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
+    "s	LFE	5	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s	T	*	0	90\n"
     "w	LFE\n"
     "m	T	L	0.25	R	0.25	LS	0.25	RS	0.25\n"
@@ -135,21 +155,29 @@ const std::string c6_ns_cfg=
 
 // 7.1 standard cfg
 const int c71cfgChannelCount = 8;
-const std::string c71cfg=
+const std::string c71cfg =
     "v	3\n"
     "k authtool tag:dts.com,2016:mda:authtool:dtsx\n"
     "k authtoolversion 1.5\n"
     "c	smooth	1\n"
     "c	decorr	0\n"
     "e	urn:smpte:ul:060E2B34.0401010D.03020202.00000000\n"
-    "s	L	0	-30	0	urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s	C	1	0	0	urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s	R	2	30	0	urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s	LSS	3	-90	0	urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s	RSS	4	90	0	urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s	LSR	5	-150	0	urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s	RSR	6	150	0	urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s	LFE	7	0	0	urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s	L	0	-30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s	C	1	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s	R	2	30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s	LSS	3	-90	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s	RSS	4	90	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s	LSR	5	-150	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s	RSR	6	150	0	"
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s	LFE	7	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s	T	*	0	90\n"
     "w	LFE\n"
     "m	T	LSS	1	RSS	1\n"
@@ -162,25 +190,34 @@ const std::string c71cfg=
     "p	LSR	RSR	T\n";
 
 // "c71_ns_cfg" is a version of 7.1 standard cfg, with smoothing disabled.
-// This cfg is part of configurations specified in renderer conformance CTP unit tests.
+// This cfg is part of configurations specified in renderer conformance CTP unit
+// tests.
 // "_ns": smoothing disabled (no smoothing).
 //
 const int c71_ns_cfgChannelCount = 8;
-const std::string c71_ns_cfg=
+const std::string c71_ns_cfg =
     "v	3\n"
     "k authtool tag:dts.com,2016:mda:authtool:dtsx\n"
     "k authtoolversion 1.5\n"
     "c	smooth	0\n"
     "c	decorr	0\n"
     "e	urn:smpte:ul:060E2B34.0401010D.03020202.00000000\n"
-    "s	L	0	-30	0	urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s	C	1	0	0	urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s	R	2	30	0	urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s	LSS	3	-90	0	urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s	RSS	4	90	0	urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s	LSR	5	-150	0	urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s	RSR	6	150	0	urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s	LFE	7	0	0	urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s	L	0	-30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s	C	1	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s	R	2	30	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s	LSS	3	-90	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s	RSS	4	90	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s	LSR	5	-150	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s	RSR	6	150	0	"
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s	LFE	7	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s	T	*	0	90\n"
     "w	LFE\n"
     "m	T	LSS	1	RSS	1\n"
@@ -193,65 +230,74 @@ const std::string c71_ns_cfg=
     "p	LSR	RSR	T\n";
 
 // "c151_ns_cfg" is a 15.1 configuration, with smoothing disabled.
-// This cfg is part of configurations specified in renderer conformance CTP unit tests.
+// This cfg is part of configurations specified in renderer conformance CTP unit
+// tests.
 // "_ns": smoothing disabled (no smoothing).
 //
 const int c151_ns_cfgChannelCount = 16;
 const std::string c151_ns_cfg =
-	"v 3\n"
-	"k   authtoolversion   3ffe9c0\n"
-	"k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
-	"c   smooth   0\n"
-	"c   decorr   0\n"
-	"e   tag:dts.com,2017:mda:ctp:9.1\n"
-	"s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-	"s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-	"s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-	"s   LSS      3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-	"s   RSS      4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-	"s   LRS      5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-	"s   RRS      6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-	"s   LFE      7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
-	"s   TSL     10   -90.00   60.00   http://dts.com/mda/channels#TSL\n"
-	"s   TSR     13    90.00   60.00   http://dts.com/mda/channels#TSR\n"
-	"s   LSS1     8   -45.00    0.00\n"
-	"s   RSS1     9    45.00    0.00\n"
-	"s   TSL1    11   -24.79   35.99\n"
-	"s   TSL2    12  -155.21   35.99\n"
-	"s   TSR1    14    24.79   35.99\n"
-	"s   TSR2    15   155.21   35.99\n"
-	"s   CH       *     0.00   23.89   http://dts.com/mda/channels#CH\n"
-	"s   LH       *   -30.00   20.99   http://dts.com/mda/channels#LH\n"
-	"s   RH       *    30.00   20.99   http://dts.com/mda/channels#RH\n"
-	"w   LFE\n"
-	"m   CH     C      1.00\n"
-	"m   RH     R      1.00\n"
-	"m   LH     L      1.00\n"
-	"p   TSL2   TSL1   LSS\n"
-	"p   TSL2   TSL1   TSR2\n"
-	"p   TSL2   TSL1   TSR1\n"
-	"p   TSL2   LRS    LSS\n"
-	"p   TSL2   LRS    RRS\n"
-	"p   TSL2   LRS    TSR2\n"
-	"p   TSL2   RRS    TSR2\n"
-	"p   TSL2   TSR2   TSR1\n"
-	"p   C      CH     RH\n"
-	"p   C      CH     LH\n"
-	"p   C      L      LH\n"
-	"p   C      R      RH\n"
-	"p   TSL1   CH     TSR1\n"
-	"p   TSL1   CH     LH\n"
-	"p   TSL1   LSS    LH\n"
-	"p   TSL1   TSR2   TSR1\n"
-	"p   CH     RH     TSR1\n"
-	"p   LSS1   L      LH\n"
-	"p   LSS1   LSS    LH\n"
-	"p   LRS    RRS    TSR2\n"
-	"p   R      RH     RSS1\n"
-	"p   RRS    RSS    TSR2\n"
-	"p   RSS    RH     RSS1\n"
-	"p   RSS    RH     TSR1\n"
-	"p   RSS    TSR2   TSR1\n";
+    "v 3\n"
+    "k   authtoolversion   3ffe9c0\n"
+    "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
+    "c   smooth   0\n"
+    "c   decorr   0\n"
+    "e   tag:dts.com,2017:mda:ctp:9.1\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS      3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS      4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS      5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS      6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE      7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   TSL     10   -90.00   60.00   http://dts.com/mda/channels#TSL\n"
+    "s   TSR     13    90.00   60.00   http://dts.com/mda/channels#TSR\n"
+    "s   LSS1     8   -45.00    0.00\n"
+    "s   RSS1     9    45.00    0.00\n"
+    "s   TSL1    11   -24.79   35.99\n"
+    "s   TSL2    12  -155.21   35.99\n"
+    "s   TSR1    14    24.79   35.99\n"
+    "s   TSR2    15   155.21   35.99\n"
+    "s   CH       *     0.00   23.89   http://dts.com/mda/channels#CH\n"
+    "s   LH       *   -30.00   20.99   http://dts.com/mda/channels#LH\n"
+    "s   RH       *    30.00   20.99   http://dts.com/mda/channels#RH\n"
+    "w   LFE\n"
+    "m   CH     C      1.00\n"
+    "m   RH     R      1.00\n"
+    "m   LH     L      1.00\n"
+    "p   TSL2   TSL1   LSS\n"
+    "p   TSL2   TSL1   TSR2\n"
+    "p   TSL2   TSL1   TSR1\n"
+    "p   TSL2   LRS    LSS\n"
+    "p   TSL2   LRS    RRS\n"
+    "p   TSL2   LRS    TSR2\n"
+    "p   TSL2   RRS    TSR2\n"
+    "p   TSL2   TSR2   TSR1\n"
+    "p   C      CH     RH\n"
+    "p   C      CH     LH\n"
+    "p   C      L      LH\n"
+    "p   C      R      RH\n"
+    "p   TSL1   CH     TSR1\n"
+    "p   TSL1   CH     LH\n"
+    "p   TSL1   LSS    LH\n"
+    "p   TSL1   TSR2   TSR1\n"
+    "p   CH     RH     TSR1\n"
+    "p   LSS1   L      LH\n"
+    "p   LSS1   LSS    LH\n"
+    "p   LRS    RRS    TSR2\n"
+    "p   R      RH     RSS1\n"
+    "p   RRS    RSS    TSR2\n"
+    "p   RSS    RH     RSS1\n"
+    "p   RSS    RH     TSR1\n"
+    "p   RSS    TSR2   TSR1\n";
 
 const int c14_1_TSL_cfgChannelCount = 14;
 const std::string c14_1_TSL_cfg =
@@ -261,14 +307,22 @@ const std::string c14_1_TSL_cfg =
     "c   smooth   1\n"
     "c   decorr   0\n"
     "e   tag:dts.com,2017:fake-config\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LSS      3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s   RSS      4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s   LRS      5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s   RRS      6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s   LFE      7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS      3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS      4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS      5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS      6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE      7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   TSL      8   -90.00   60.00   http://dts.com/mda/channels#TSL\n"
     "s   TSR      9    90.00   60.00   http://dts.com/mda/channels#TSR\n"
     "s   TSL1    10   -24.79   35.99\n"
@@ -312,14 +366,22 @@ const std::string c181spherecfg =
     "c	smooth	1\n"
     "c	decorr	0\n"
     "e	urn:smpte:ul:060E2B34.0401010D.03020202.00000000\n"
-    "s	L	0	-25	0	urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s	R	1	25	0	urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s	C	2	0	0	urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s	LFE	3	0	0	urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
-    "s	LSS	4	-90	0	urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s	RSS	5	90	0	urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s	LSR	6	-150	0	urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s	RSR	7	150	0	urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s	L	0	-25	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s	R	1	25	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s	C	2	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s	LFE	3	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s	LSS	4	-90	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s	RSS	5	90	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s	LSR	6	-150	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s	RSR	7	150	0	"
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
     "s	LH	8	-45	45\n"
     "s	RH	9	45	45\n"
     "s	LRH	10	-135	45\n"
@@ -367,22 +429,29 @@ const std::string c181spherecfg =
     "p	LRB	RRB	B\n";
 
 const int c23domecfgChannelCount = 24;
-const std::string c23domecfg=
+const std::string c23domecfg =
     "v	3 \n"
     "c	smooth	1\n"
     "c	decorr	0\n"
     "e	urn:smpte:ul:060E2B34.0401010D.03020202.00000000\n"
-    "s	L4	0	-150	0	urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s	L4	0	-150	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
     "s	L3	1	-120	0\n"
-    "s	L2	2	-90	0	urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s	L2	2	-90	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
     "s	L1	3	-57	0\n"
-    "s	L	4	-25	0	urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s	C	5	0	0	urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s	R	6	25	0	urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s	L	4	-25	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s	C	5	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s	R	6	25	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
     "s	R1	7	57	0\n"
-    "s	R2	8	90	0	urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s	R2	8	90	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
     "s	R3	9	120	0\n"
-    "s	R4	10	150	0	urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s	R4	10	150	0	"
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
     "s	LH2	11	-150	30\n"
     "s	LH1	12	-90	30\n"
     "s	LH	13	-25	30\n"
@@ -395,7 +464,8 @@ const std::string c23domecfg=
     "s	RHH	20	45	60\n"
     "s	RRH	21	135	60\n"
     "s	T	22	0	90\n"
-    "s	LFE	23	0	0	urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s	LFE	23	0	0	"
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "w	23\n"
     "p	L4	L3	LH2\n"
     "p	L4	R4	LH2\n"
@@ -444,7 +514,8 @@ const std::string c23domecfg=
 # Auditorium:    9-1-6
 # Created  on:   2019-02-13 17:32:34
 # Last Modified: 2019-02-13 17:32:34
-# Info URL:      http://ec2-52-4-194-104.compute-1.amazonaws.com/conf/4073091b-63e4-4a2b-910c-57d77e3ed8a9/file
+# Info URL:
+http://ec2-52-4-194-104.compute-1.amazonaws.com/conf/4073091b-63e4-4a2b-910c-57d77e3ed8a9/file
 # Created by Configurator version 03d9e90
 ######################################################
 # This is a configuration file for
@@ -453,21 +524,29 @@ const std::string c23domecfg=
 # Parameters are separated by space characters.
 ######################################################*/
 
-const std::string c916cfg=
+const std::string c916cfg =
     "v 3\n"
     "k   rpversion   2.1\n"
     "k   authtoolversion   03d9e90\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   urn:smpte:ul:060E2B34.0401010D.03020202.00000000\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LSS      3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s   RSS      4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s   LRS      5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s   RRS      6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s   LFE      7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS      3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS      4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS      5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS      6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE      7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   TSL      8   -90.00   60.00   http://dts.com/mda/channels#TSL\n"
     "s   TSR      9    90.00   60.00   http://dts.com/mda/channels#TSR\n"
     "s   LSS1    10   -45.00    0.00\n"
@@ -505,21 +584,26 @@ const std::string c916cfg=
     "p   RSS    TSR2   RSS1\n"
     "p   TSR2   RSS1   TSR1\n";
 
-
 const int IAB51cfgChannelCount = 7;
-const std::string IAB51cfg=
+const std::string IAB51cfg =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   3cc5cdb582\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   urn:smpte:ul:060E2B34.0401010D.03020201.00000000\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LS       3  -110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
-    "s   RS       4   110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
-    "s   LFE      5     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LS       3  -110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
+    "s   RS       4   110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
+    "s   LFE      5     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   TSC1     6     0.00   90.00\n"
     "w   LFE\n"
     "p   RS     R      TSC1\n"
@@ -529,21 +613,29 @@ const std::string IAB51cfg=
     "p   LS     TSC1   L\n";
 
 const int IAB71DScfgChannelCount = 9;
-const std::string IAB71DScfg=
+const std::string IAB71DScfg =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   3cc5cdb582\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   urn:smpte:ul:060E2B34.0401010D.03020202.00000000\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LSS      3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s   RSS      4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s   LRS      5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s   RRS      6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s   LFE      7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS      3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS      4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS      5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS      6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE      7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   TSC1     8     0.00   90.00\n"
     "w   LFE\n"
     "p   R      C      TSC1\n"
@@ -555,21 +647,29 @@ const std::string IAB71DScfg=
     "p   TSC1   LRS    LSS\n";
 
 const int IAB71SDScfgChannelCount = 9;
-const std::string IAB71SDScfg=
+const std::string IAB71SDScfg =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   3cc5cdb582\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   urn:smpte:ul:060E2B34.0401010D.03020203.00000000\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LS       3  -110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
-    "s   RS       4   110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
-    "s   LFE      7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
-    "s   LC       8   -16.10    0.00   urn:smpte:ul:060E2B34.0401010D.0302010B.00000000\n"
-    "s   RC       9    16.10    0.00   urn:smpte:ul:060E2B34.0401010D.0302010C.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LS       3  -110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
+    "s   RS       4   110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
+    "s   LFE      7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   LC       8   -16.10    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010B.00000000\n"
+    "s   RC       9    16.10    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010C.00000000\n"
     "s   TSC1    10     0.00   90.00\n"
     "w   LFE\n"
     "p   RC     R      TSC1\n"
@@ -581,21 +681,29 @@ const std::string IAB71SDScfg=
     "p   LS     TSC1   L\n";
 
 const int IABAtmos91OHcfgChannelCount = 10;
-const std::string IAB91OHcfg=
+const std::string IAB91OHcfg =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   3cc5cdb582\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   http://dts.com/mda/soundfield#91OH\n"
-    "s   L       0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C       1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R       2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LSS     3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s   RSS     4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s   LRS     5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s   RRS     6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s   LFE     7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L       0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C       1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R       2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS     3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS     4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS     5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS     6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE     7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   TSL     8   -90.00   60.00   http://dts.com/mda/channels#TSL\n"
     "s   TSR     9    90.00   60.00   http://dts.com/mda/channels#TSR\n"
     "w   LFE\n"
@@ -612,19 +720,25 @@ const std::string IAB91OHcfg=
     "p   LRS   TSL   LSS\n";
 
 const int IABAuro11_1HTcfgChannelCount = 12;
-const std::string IABAuro11_1HTcfg=
+const std::string IABAuro11_1HTcfg =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   3cc5cdb582\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   http://dts.com/mda/soundfield#111HT\n"
-    "s   L       0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C       1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R       2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LS      3  -110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
-    "s   RS      8   110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
-    "s   LFE     7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L       0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C       1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R       2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LS      3  -110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
+    "s   RS      8   110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
+    "s   LFE     7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   CH      5     0.00   23.89   http://dts.com/mda/channels#CH\n"
     "s   LH      4   -30.00   20.99   http://dts.com/mda/channels#LH\n"
     "s   LHS     9  -110.00   30.00   http://dts.com/mda/channels#LHS\n"
@@ -651,21 +765,29 @@ const std::string IABAuro11_1HTcfg=
     "p   LS    L     LH\n";
 
 const int IABAuro13_1HTcfgChannelCount = 15;
-const std::string IABAuro13_1HTcfg=
+const std::string IABAuro13_1HTcfg =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   3cc5cdb582\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   http://dts.com/mda/soundfield#131HT\n"
-    "s   L       0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C       1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R       2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LSS     3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s   RSS     4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s   LRS     5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s   RRS     6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s   LFE     7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L       0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C       1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R       2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS     3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS     4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS     5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS     6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE     7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   CH      8     0.00   23.89   http://dts.com/mda/channels#CH\n"
     "s   LH      9   -30.00   20.99   http://dts.com/mda/channels#LH\n"
     "s   LHS    10  -110.00   30.00   http://dts.com/mda/channels#LHS\n"
@@ -691,7 +813,6 @@ const std::string IABAuro13_1HTcfg=
     "p   RH    RHS   TS\n"
     "p   LHS   LH    TS\n";
 
-
 /*######################################################
 # Location Name: PACL-616
 # Auditorium:    OLC_IAB_5-1sds
@@ -706,21 +827,29 @@ const std::string IABAuro13_1HTcfg=
 ######################################################*/
 
 const int IABConfigWithUseCase51ChannelCount = 28;
-const std::string IABConfigWithUseCase51=
+const std::string IABConfigWithUseCase51 =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   dc67654de6\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   urn:smpte:ul:060E2B34.0401010D.03020201.00000000\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LS       3  -110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
-    "s   RS       4   110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
-    "s   LFE      5     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
-    "s   LC       6   -16.10    0.00   urn:smpte:ul:060E2B34.0401010D.0302010B.00000000\n"
-    "s   RC       7    16.10    0.00   urn:smpte:ul:060E2B34.0401010D.0302010C.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LS       3  -110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
+    "s   RS       4   110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
+    "s   LFE      5     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   LC       6   -16.10    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010B.00000000\n"
+    "s   RC       7    16.10    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010C.00000000\n"
     "s   LRS1     8  -150.00    0.00\n"
     "s   LRS2     9  -169.11    0.00\n"
     "s   LSS1    10   -45.00    0.00\n"
@@ -800,21 +929,29 @@ const std::string IABConfigWithUseCase51=
 ######################################################*/
 
 const int IABConfigWithUseCase71DSChannelCount = 28;
-const std::string IABConfigWithUseCase71DS=
+const std::string IABConfigWithUseCase71DS =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   dc67654de6\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   urn:smpte:ul:060E2B34.0401010D.03020202.00000000\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LSS      3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s   RSS      4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s   LRS      5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s   RRS      6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s   LFE      7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS      3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS      4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS      5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS      6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE      7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   LRS1     8  -150.00    0.00\n"
     "s   LRS2     9  -169.11    0.00\n"
     "s   LSS1    10   -45.00    0.00\n"
@@ -892,21 +1029,29 @@ const std::string IABConfigWithUseCase71DS=
 ######################################################*/
 
 const int IABConfigWithUseCase71SDSChannelCount = 28;
-const std::string IABConfigWithUseCase71SDS=
+const std::string IABConfigWithUseCase71SDS =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   dc67654de6\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   urn:smpte:ul:060E2B34.0401010D.03020203.00000000\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LS       3  -110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
-    "s   RS       4   110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
-    "s   LFE      5     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
-    "s   LC       6   -16.10    0.00   urn:smpte:ul:060E2B34.0401010D.0302010B.00000000\n"
-    "s   RC       7    16.10    0.00   urn:smpte:ul:060E2B34.0401010D.0302010C.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LS       3  -110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
+    "s   RS       4   110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
+    "s   LFE      5     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   LC       6   -16.10    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010B.00000000\n"
+    "s   RC       7    16.10    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010C.00000000\n"
     "s   LRS1     8  -150.00    0.00\n"
     "s   LRS2     9  -169.11    0.00\n"
     "s   LSS1    10   -45.00    0.00\n"
@@ -986,21 +1131,29 @@ const std::string IABConfigWithUseCase71SDS=
 ######################################################*/
 
 const int IABConfigWithUseCase91ChannelCount = 30;
-const std::string IABConfigWithUseCase91=
+const std::string IABConfigWithUseCase91 =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   dc67654de6\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   http://dts.com/mda/soundfield#91OH\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LSS      3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s   RSS      4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s   LRS      5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s   RRS      6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s   LFE      7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS      3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS      4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS      5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS      6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE      7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   TSL      8   -90.00   60.00   http://dts.com/mda/channels#TSL\n"
     "s   TSR      9    90.00   60.00   http://dts.com/mda/channels#TSR\n"
     "s   LRS1    10  -150.00    0.00\n"
@@ -1080,19 +1233,25 @@ const std::string IABConfigWithUseCase91=
  ######################################################*/
 
 const int IABConfigWithUseCase111ChannelCount = 40;
-const std::string IABConfigWithUseCase111=
+const std::string IABConfigWithUseCase111 =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   dc67654de6\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   http://dts.com/mda/soundfield#111HT\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LS       3  -110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
-    "s   RS       4   110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
-    "s   LFE      5     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LS       3  -110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020105.00000000\n"
+    "s   RS       4   110.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020106.00000000\n"
+    "s   LFE      5     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   CH       6     0.00   23.89   http://dts.com/mda/channels#CH\n"
     "s   LH       7   -30.00   20.99   http://dts.com/mda/channels#LH\n"
     "s   LHS      8  -110.00   30.00   http://dts.com/mda/channels#LHS\n"
@@ -1205,21 +1364,29 @@ const std::string IABConfigWithUseCase111=
  ######################################################*/
 
 const int IABConfigWithUseCase131ChannelCount = 42;
-const std::string IABConfigWithUseCase131=
+const std::string IABConfigWithUseCase131 =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   dc67654de6\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   http://dts.com/mda/soundfield#131HT\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LSS      3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s   RSS      4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s   LRS      5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s   RRS      6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s   LFE      7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS      3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS      4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS      5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS      6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE      7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   CH       8     0.00   23.89   http://dts.com/mda/channels#CH\n"
     "s   LH       9   -30.00   20.99   http://dts.com/mda/channels#LH\n"
     "s   LHS     10  -110.00   30.00   http://dts.com/mda/channels#LHS\n"

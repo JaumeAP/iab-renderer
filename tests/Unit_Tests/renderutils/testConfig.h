@@ -1,30 +1,30 @@
 /*======================================================================*
     Copyright (c) 2015-2023 DTS, Inc. and its affiliates.
 
-    Redistribution and use in source and binary forms, with or without modification,
-    are permitted provided that the following conditions are met:
+    Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
 
-    1. Redistributions of source code must retain the above copyright notice, this
-    list of conditions and the following disclaimer.
+    1. Redistributions of source code must retain the above copyright notice,
+ this list of conditions and the following disclaimer.
 
     2. Redistributions in binary form must reproduce the above copyright notice,
     this list of conditions and the following disclaimer in the documentation
     and/or other materials provided with the distribution.
 
-    3. Neither the name of the copyright holder nor the names of its contributors
-    may be used to endorse or promote products derived from this software without
-    specific prior written permission.
+    3. Neither the name of the copyright holder nor the names of its
+ contributors may be used to endorse or promote products derived from this
+ software without specific prior written permission.
 
-    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-    ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-    WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
-    ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-    LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
-    ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
 //
@@ -39,21 +39,29 @@
  Unit test configuration with 9.1 OH soundfield
 ######################################################*/
 
-const std::string IABConfigWith91OHSoundfield=
+const std::string IABConfigWith91OHSoundfield =
     "v 3\n"
     "k   rpversion   2.2\n"
     "k   authtoolversion   dc67654de6\n"
     "k   authtool   tag:dts.com,2016:mda:authtool:olc\n"
     "c   smooth   1\n"
     "e   http://dts.com/mda/soundfield#91OH\n"
-    "s   L        0   -30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
-    "s   C        1     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
-    "s   R        2    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
-    "s   LSS      3   -90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
-    "s   RSS      4    90.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
-    "s   LRS      5  -150.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
-    "s   RRS      6   150.00    0.00   urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
-    "s   LFE      7     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
+    "s   L        0   -30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020101.00000000\n"
+    "s   C        1     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020103.00000000\n"
+    "s   R        2    30.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020102.00000000\n"
+    "s   LSS      3   -90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020107.00000000\n"
+    "s   RSS      4    90.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020108.00000000\n"
+    "s   LRS      5  -150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020109.00000000\n"
+    "s   RRS      6   150.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.0302010A.00000000\n"
+    "s   LFE      7     0.00    0.00   "
+    "urn:smpte:ul:060E2B34.0401010D.03020104.00000000\n"
     "s   TSL      8   -90.00   60.00   http://dts.com/mda/channels#TSL\n"
     "s   TSR      9    90.00   60.00   http://dts.com/mda/channels#TSR\n"
     "s   LRS1    10  -150.00    0.00\n"
@@ -118,6 +126,5 @@ const std::string IABConfigWith91OHSoundfield=
     "p   RSS3   TSR3   TSR2\n"
     "p   R      RSS1   TSR1\n"
     "p   TSR2   RSS1   TSR1\n";
-
 
 #endif /* TESTCONFIFG_H_ */

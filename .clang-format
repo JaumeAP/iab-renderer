@@ -1,0 +1,7 @@
+# The one formatter configuration of this repository, for every C and C++ source
+# (.h, .cpp, .mm). tools/format_check.py checks every tracked source against it
+# with clang-format --dry-run --Werror: no source may change.
+BasedOnStyle: LLVM
+# Include order is significant: several headers depend on the order in which the
+# library includes them (for example IABRendererAPI.h needs IABElementsAPI.h first).
+SortIncludes: Never
