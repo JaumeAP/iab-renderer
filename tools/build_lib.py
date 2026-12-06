@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Incremental build of the library (src/lib) into <scratch>/<mode>/lib.
 
-Usage: build_lib.py <scratch-dir> [--sanitize]
+Usage: build_lib.py <scratch-dir> [--mode {release,asan,tsan}]
 
 Prints how many objects were compiled and whether the archive was relinked.
 Other tools import build_library() to get the object list.
 """
+
+from __future__ import annotations
 
 import argparse
 import os
@@ -15,23 +17,23 @@ import sys
 import incremental as inc
 
 
-def build_library(scratch, sanitize=False):
+def build_library(scratch: str, mode: str = "release") -> list[str]:
     """Bring the library objects and archive up to date. Return the object paths; exit on a compile error."""
-    outdir = os.path.join(scratch, inc.mode_name(sanitize), "lib")
+    outdir = os.path.join(scratch, mode, "lib")
     flags = [
-        *inc.LANGUAGE_FLAGS, "-isysroot", inc.SDK, *inc.mode_flags(sanitize),
+        *inc.LANGUAGE_FLAGS, "-isysroot", inc.SDK, *inc.mode_flags(mode),
         *inc.INCLUDE_FLAGS, *inc.WARNING_FLAGS,
     ]
     force = inc.write_stamp(os.path.join(outdir, "flags.txt"), " ".join(flags) + "\n")
 
     sources = inc.find_sources("src/lib", (".cpp", ".mm"))
-    jobs = []
+    jobs: list[tuple[str, str, str, bool]] = []
     for src in sources:
         obj = os.path.join(outdir, "obj", src + ".o")
         dep = obj + ".d"
         jobs.append((src, obj, dep, inc.is_stale(obj, os.path.join(inc.REPO, src), dep, force)))
 
-    def work(job):
+    def work(job: tuple[str, str, str, bool]) -> tuple[str, str | None] | None:
         src, obj, dep, stale = job
         if not stale:
             return None
@@ -55,19 +57,19 @@ def build_library(scratch, sanitize=False):
             check=True,
         )
     print(
-        f"library ({inc.mode_name(sanitize)}): {len(sources)} sources, "
+        f"library ({mode}): {len(sources)} sources, "
         f"compiled {len(results)}, up to date {len(sources) - len(results)}, "
         f"archive {'relinked' if relink else 'up to date'}"
     )
     return objects
 
 
-def main(argv):
+def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("scratch", help="scratch directory for all build outputs")
-    parser.add_argument("--sanitize", action="store_true", help="ASan and UBSan build")
+    parser.add_argument("--mode", choices=sorted(inc.MODES), default="release", help="build mode")
     args = parser.parse_args(argv)
-    build_library(os.path.abspath(args.scratch), args.sanitize)
+    build_library(os.path.abspath(args.scratch), args.mode)
 
 
 if __name__ == "__main__":

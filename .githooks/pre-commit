@@ -1,5 +1,5 @@
 #!/bin/sh
-# Full check before every commit: tools/check.sh --full.
+# Full check before every commit: tools/check.sh full.
 # The scratch directory is IAB_CHECK_SCRATCH, or iab-renderer-check under the
 # temporary folder. Install this hook once per clone with tools/setup-hooks.sh.
 
@@ -7,4 +7,4 @@ set -eu
 
 root=$(git rev-parse --show-toplevel)
 scratch=${IAB_CHECK_SCRATCH:-${TMPDIR:-/tmp}/iab-renderer-check}
-exec "$root/tools/check.sh" --full "$scratch"
+exec "$root/tools/check.sh" full "$scratch"

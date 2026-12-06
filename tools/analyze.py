@@ -8,6 +8,8 @@ finding or analyzer error fails the run. A source is analysed again only when it
 or a header in its release dependency file, is newer than its result file.
 """
 
+from __future__ import annotations
+
 import argparse
 import os
 import subprocess
@@ -16,7 +18,7 @@ import sys
 import incremental as inc
 
 
-def analyze_one(job):
+def analyze_one(job: tuple[str, str, list[str], str]) -> tuple[str, str | None]:
     """Analyse one source, or reuse its result when nothing it depends on changed. Return (src, findings text or None)."""
     src, result, flags, dep = job
     if os.path.exists(result) and not inc.is_stale(result, os.path.join(inc.REPO, src), dep, False):
@@ -27,7 +29,7 @@ def analyze_one(job):
     run = subprocess.run(
         ["xcrun", "clang++", *flags, "--analyze", "-Xanalyzer", "-analyzer-output=text",
          "-o", os.devnull, os.path.join(inc.REPO, src)],
-        capture_output=True, text=True,
+        check=False, capture_output=True, text=True,
     )
     text = run.stdout + run.stderr
     findings = run.returncode != 0 or "warning:" in text or "error:" in text
@@ -37,7 +39,7 @@ def analyze_one(job):
     return src, text if findings else None
 
 
-def main(argv):
+def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("scratch", help="scratch directory for all build outputs")
     args = parser.parse_args(argv)
@@ -45,7 +47,7 @@ def main(argv):
 
     flags = [*inc.LANGUAGE_FLAGS, "-isysroot", inc.SDK, *inc.INCLUDE_FLAGS, *inc.WARNING_FLAGS]
     sources = inc.find_sources("src/lib", (".cpp", ".mm"))
-    jobs = []
+    jobs: list[tuple[str, str, list[str], str]] = []
     for src in sources:
         dep = os.path.join(scratch, "release", "lib", "obj", src + ".o.d")
         result = os.path.join(scratch, "analyze", src + ".txt")
