@@ -869,11 +869,20 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   pthread_attr_set_qos_class_np(&workerAttributes, QOS_CLASS_USER_INTERACTIVE,
                                 0);
 #endif
+  uint32_t started = 0;
   for (uint32_t i = 0; i < threadPoolSize_; i++) {
-    pthread_create(&(threads_[i]), &workerAttributes, MTRenderThreadWorker,
-                   (void *)threadFunctionParameters_[i]);
+    if (0 != pthread_create(&(threads_[i]), &workerAttributes,
+                            MTRenderThreadWorker,
+                            (void *)threadFunctionParameters_[i])) {
+      break;
+    }
+    started++;
   }
   pthread_attr_destroy(&workerAttributes);
+  // Keep only the threads that exist: the destructor joins threads_, and the
+  // frame loops must not count a worker that was never created.
+  threadPoolSize_ = started;
+  threads_.resize(started);
 }
 
 // IABRendererMT::GetOutputChannelCount() implementation
@@ -931,6 +940,15 @@ iabError IABRendererMT::RenderFrame(
   bool hasDecorrObjects = false;
   iabError ec = kIABNoError;  // Copy of error code from threaded job
   warningCode_ = kIABNoError; // Initialize warning for every frame
+  // A job error ends its frame only: the previous frame waited for every job,
+  // so no worker writes errorCode_ here.
+  errorCode_ = kIABNoError;
+
+  // Without a worker thread, a queued job would never complete
+  // (no speaker configured, or no thread created by SetUp).
+  if (threads_.empty()) {
+    return kIABRendererNotInitialisedError;
+  }
 
   // For collecting frame parameters that are necessary for setting up
   // ObjectRenderer objects, etc.
@@ -1243,6 +1261,8 @@ iabError IABRendererMT::RenderFrame(
         floatElement->GetAudioDataID(floatAudioDataID);
         if (floatAudioDataID != 0) {
           if (floatElement->GetSampleCount() != frameSampleCount_) {
+            // Drop the asset jobs queued so far: no worker has taken them
+            std::queue<QueueJobParam>().swap(renderJobQueue_);
             jobQueueMutex.unlock();
             return kIABRendererSampleCountMismatchError;
           }
@@ -1259,6 +1279,8 @@ iabError IABRendererMT::RenderFrame(
         // Check if kIABMaxAudioDataElementsInFrame48000Hz (128) has been
         // reached ...
         if (assetCount == kIABMaxAudioDataElementsInFrame48000Hz) {
+          // Drop the asset jobs queued so far: no worker has taken them
+          std::queue<QueueJobParam>().swap(renderJobQueue_);
           // unlock before exit
           jobQueueMutex.unlock();
 
@@ -1390,6 +1412,12 @@ iabError IABRendererMT::RenderFrame(
 
       // Check decorr coefficient in the 1st pan block objectPanSubBlocks[0]
       //
+      if (objectPanSubBlocks.empty()) {
+        // Drop the object and bed jobs queued so far: no worker has taken them
+        std::queue<QueueJobParam>().swap(renderJobQueue_);
+        jobQueueMutex.unlock();
+        return kIABRendererObjectDefinitionError;
+      }
       IABDecorCoeff decorCoeff1stPanBlock;
       objectPanSubBlocks[0]->GetDecorCoef(decorCoeff1stPanBlock);
 

@@ -1535,6 +1535,9 @@ private:
   // from audioData_
   // Intialized to nullptr, allocated upon DecodeDLCToMonoPCM() call
   int32_t *decodedPCM_;
+  // Number of samples decodedPCM_ holds. A later decode at a larger size
+  // (96k after 48k) reallocates it.
+  uint32_t decodedPCMCount_;
 
   // Identifies the instance of a mono audio essence
   IABAudioDataIDType audioDataID_; // plex(8) (with range set to uint32_t)

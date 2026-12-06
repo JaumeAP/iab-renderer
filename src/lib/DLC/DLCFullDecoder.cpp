@@ -98,6 +98,11 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
   //
   int32_t *curSample = oSamples;
 
+  // Every write below must stay inside the caller's buffer: a stream whose
+  // sub-blocks or predictor regions need more samples than iSampleCount is
+  // rejected, not written past the end.
+  int32_t *const endSample = oSamples + iSampleCount;
+
   for (uint8_t i = 0; i < iDLCData.getNumDLCSubBlocks(); i++) {
     const ResidualSubBlock *rsb = iDLCData.getDLCSubBlock48(i);
 
@@ -116,6 +121,9 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
       const int32_t *endRes = curRes + pcmr->getSize();
 
       while (curRes < endRes) {
+        if (curSample >= endSample) {
+          throw std::runtime_error("DLC sub-blocks exceed the sample count.");
+        }
         *curSample = *curRes;
         curRes++;
         curSample += stride48;
@@ -128,6 +136,9 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
       const RiceResidual *endRes = curRes + res->getSize();
 
       while (curRes < endRes) {
+        if (curSample >= endSample) {
+          throw std::runtime_error("DLC sub-blocks exceed the sample count.");
+        }
         *curSample = curRes->getSign() *
                      ((curRes->getQuotient() << res->getRiceRemBits()) +
                       curRes->getRemainder());
@@ -193,8 +204,13 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
           throw std::runtime_error(
               "At least one 48 kHz DLC Subblock is undefined.");
         }
+        // Each region of a predictor takes the next sub-block
+        curBlock++;
 
         for (uint32_t k = 0; k < rsb->getSize(); k++) {
+          if (curSample >= endSample) {
+            throw std::runtime_error("DLC sub-blocks exceed the sample count.");
+          }
           int32_t index2 = index1;
           int64_t accum64 = 0;
 
@@ -241,6 +257,11 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
         const PCMResidualsSubBlock *pcmr =
             static_cast<const PCMResidualsSubBlock *>(rsb);
 
+        if (curResidual96 - residuals96.begin() + pcmr->getSize() >
+            static_cast<std::ptrdiff_t>(residuals96.size())) {
+          throw std::runtime_error(
+              "96 kHz DLC sub-blocks exceed the sample count.");
+        }
         std::copy(pcmr->getResiduals(), pcmr->getResiduals() + pcmr->getSize(),
                   curResidual96);
 
@@ -253,6 +274,10 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
         const RiceResidual *endRes = res->getResiduals() + res->getSize();
 
         while (curRes < endRes) {
+          if (curResidual96 == residuals96.end()) {
+            throw std::runtime_error(
+                "96 kHz DLC sub-blocks exceed the sample count.");
+          }
           *(curResidual96++) = curRes->getSign() * ((curRes->getQuotient()
                                                      << res->getRiceRemBits()) +
                                                     curRes->getRemainder());
@@ -271,7 +296,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
 
       aCoeffs96[n].c_[0] = 1048576;
 
-      const PredRegion &pr = iDLCData.getPredRegion48(n);
+      const PredRegion &pr = iDLCData.getPredRegion96(n);
 
       for (int32_t j = 1; j <= pr.getOrder(); j++) {
         int32_t kCoeff96_nj = pr.getKCoeff()[j];
@@ -318,8 +343,14 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
             throw std::runtime_error(
                 "At least one 96 kHz DLC Subblock is undefined.");
           }
+          // Each region of a predictor takes the next sub-block
+          curBlock++;
 
           for (uint16_t k = 0; k < rsb->getSize(); k++) {
+            if (curResidual96 == residuals96.end()) {
+              throw std::runtime_error(
+                  "96 kHz DLC sub-blocks exceed the sample count.");
+            }
             int32_t index2 = index1;
             int64_t accum64 = 0;
 

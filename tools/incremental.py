@@ -92,6 +92,14 @@ def write_stamp(path: str, text: str) -> bool:
     return True
 
 
+def stamp_differs(path: str, text: str) -> bool:
+    """Return True when a stamp is missing or holds other text. Writes nothing."""
+    if not os.path.exists(path):
+        return True
+    with open(path, encoding="utf-8") as f:
+        return f.read() != text
+
+
 def touch_stamp(path: str) -> None:
     """Write a pass stamp always, so its time is the time of the last pass even when its text is unchanged."""
     os.makedirs(os.path.dirname(path), exist_ok=True)

@@ -132,7 +132,10 @@ def main(argv: list[str]) -> None:
         *inc.FRAMEWORK_FLAGS, *inc.XCTEST_FLAGS, "-F", inc.PLATFORM_FRAMEWORKS,
     ]
     test_root = os.path.join(scratch, mode, "tests")
-    force = inc.write_stamp(os.path.join(test_root, "flags.txt"), " ".join(flags) + "\n")
+    # Written after the last compile succeeds (see build_lib.py)
+    flags_text = " ".join(flags) + "\n"
+    flags_path = os.path.join(test_root, "flags.txt")
+    force = inc.stamp_differs(flags_path, flags_text)
 
     lib_objects = build_library(scratch, mode)
     lib_defined = {obj: symbol_list("-gUj", obj) for obj in lib_objects}
@@ -189,6 +192,8 @@ def main(argv: list[str]) -> None:
             failures.append(src)
             sys.stderr.write(f"\n--- {src} ---\n{text[-4000:]}\n")
 
+    # Every object compiled (a compile failure exits before this line)
+    inc.write_stamp(flags_path, flags_text)
     print(
         f"unit tests ({mode}): {len(sources)} sources, run {bundles_run}, up to date {bundles_up_to_date}; "
         f"passed {passed_tests}, failed {failed_tests}, expected failures 0, skipped 0, "
