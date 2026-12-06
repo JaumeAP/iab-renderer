@@ -49,7 +49,7 @@
 using namespace CommonStream;
 
 TEST(ReadWriteBuffer, ReadWriteBuffer_Case1) {
-  int32_t bufferSize = 256;
+  constexpr int32_t bufferSize = 256;
   int8_t *dataBuffer = new int8_t[bufferSize];
   memset(dataBuffer, 0, bufferSize);
 
@@ -84,7 +84,7 @@ TEST(ReadWriteBuffer, ReadWriteBuffer_Case1) {
 }
 
 TEST(ReadWriteBuffer, ReadWriteBuffer_Case2) {
-  int bufsize = 10;
+  constexpr int bufsize = 10;
   char *buf = new char[bufsize];
 
   OStreamBufWrapper<char> ost(buf, bufsize);
@@ -112,7 +112,7 @@ TEST(ReadWriteBuffer, ReadWriteBuffer_Case2) {
 }
 
 TEST(ReadWriteBuffer, ReadWriteBuffer_Case3) {
-  int32_t bufferSize = 256;
+  constexpr int32_t bufferSize = 256;
   char *dataBuffer = new char[bufferSize];
   memset(dataBuffer, 0, bufferSize);
 

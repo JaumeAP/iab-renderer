@@ -104,8 +104,8 @@ TEST(VectDSP, VectDSPCase_Add) {
   float resultsBuffer[TESTBUFFERSIZE];
 
   for (int32_t i = 0; i < TESTBUFFERSIZE; i++) {
-    vectorA[i] = i * 0.25f;
-    vectorB[i] = i * 0.5f;
+    vectorA[i] = static_cast<float>(i) * 0.25f;
+    vectorB[i] = static_cast<float>(i) * 0.5f;
     resultsBuffer[i] =
         (float)i; // Pre-set value, expect this to be over-written by add
   }
@@ -193,8 +193,8 @@ TEST(VectDSP, VectDSPCase_Mult) {
   float resultsBuffer[TESTBUFFERSIZE];
 
   for (int32_t i = 0; i < TESTBUFFERSIZE; i++) {
-    vectorA[i] = i * 0.25f;
-    vectorB[i] = i * 0.5f;
+    vectorA[i] = static_cast<float>(i) * 0.25f;
+    vectorB[i] = static_cast<float>(i) * 0.5f;
     resultsBuffer[i] = (float)i;
   }
 
@@ -492,7 +492,7 @@ TEST(VectDSP, VectDSPCase_Fill) {
  */
 
 TEST(VectDSP, VectDSPCase_Add_Compare) {
-  int32_t maxVectorSize = 32767;
+  constexpr int32_t maxVectorSize = 32767;
 
   VectDSPInterface *nonAccelerated = new VectDSP();
   VectDSPInterface *macAcceleratedDouble =
@@ -556,7 +556,7 @@ TEST(VectDSP, VectDSPCase_Add_Compare) {
  */
 
 TEST(VectDSP, VectDSPCase_Mult_Compare) {
-  int32_t maxVectorSize = 32767;
+  constexpr int32_t maxVectorSize = 32767;
 
   VectDSPInterface *nonAccelerated = new VectDSP();
   VectDSPInterface *macAcceleratedDouble =
@@ -620,7 +620,7 @@ TEST(VectDSP, VectDSPCase_Mult_Compare) {
  */
 
 TEST(VectDSP, VectDSPCase_Ramp_Compare) {
-  int32_t maxVectorSize = 32767;
+  constexpr int32_t maxVectorSize = 32767;
 
   VectDSPInterface *nonAccelerated = new VectDSP();
   VectDSPInterface *macAcceleratedDouble =
@@ -673,7 +673,7 @@ TEST(VectDSP, VectDSPCase_Ramp_Compare) {
  */
 
 TEST(VectDSP, VectDSPCase_Fill_Compare) {
-  int32_t maxVectorSize = 32767;
+  constexpr int32_t maxVectorSize = 32767;
 
   VectDSPInterface *nonAccelerated = new VectDSP();
   VectDSPInterface *macAcceleratedDouble =

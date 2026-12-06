@@ -74,7 +74,7 @@ protected:
       uint64_t len = test1.length();
 
       while (count < len) {
-        uint8_t testChar = test1[count];
+        uint8_t testChar = static_cast<uint8_t>(test1[count]);
         bsw->write(testChar);
         count++;
       }
@@ -89,7 +89,7 @@ protected:
       std::string hashTestResult;
       std::stringstream sstream;
 
-      for (int32_t i = 0; i < hashSize; i++) {
+      for (uint64_t i = 0; i < hashSize; i++) {
         uint32_t testChar = hashVal[i];
         sstream << std::hex << std::setw(2) << std::setfill('0') << testChar;
       }
@@ -132,7 +132,7 @@ protected:
       while (count < len) {
         uint8_t testChar;
         bsr->read(testChar);
-        stringRead += testChar;
+        stringRead += static_cast<char>(testChar);
         count++;
       }
 
@@ -148,7 +148,7 @@ protected:
       std::string hashTestResult;
       std::stringstream sstream;
 
-      for (int32_t i = 0; i < hashSize; i++) {
+      for (uint64_t i = 0; i < hashSize; i++) {
         uint32_t testChar = hashVal[i];
         sstream << std::hex << std::setw(2) << std::setfill('0') << testChar;
       }

@@ -94,7 +94,8 @@ double ReferenceSmoothedChannel(double current, double target,
   uint32_t const initRamp =
       samples < MAX_RAMP_SAMPLES ? samples : MAX_RAMP_SAMPLES;
   float const slopeF =
-      (static_cast<float>(target) - static_cast<float>(current)) / initRamp;
+      (static_cast<float>(target) - static_cast<float>(current)) /
+      static_cast<float>(initRamp);
   uint32_t ramp = initRamp;
   float slope = slopeF;
   if (slopeF > MAX_SLOPE) {
@@ -144,7 +145,7 @@ TEST(ChannelGainsProcessorMT, SmoothingMatchesTheReference) {
     state.channelGains_ = starts;
     state.gainsValid_ = true;
 
-    for (int block = 0; block < 3; ++block) {
+    for (uint32_t block = 0; block < 3; ++block) {
       for (uint32_t s = 0; s < samples; ++s) {
         input[s] =
             std::sin(0.01f * static_cast<float>(s + block * samples)) * 0.8f;

@@ -185,9 +185,8 @@ protected:
   // set that violates IAB specification.
   IABAudioDataDLC *createDLCDefinitionElement(IABFrameRateType frameRate,
                                               uint32_t frameSampleCount) {
-    IABAudioDataDLC *dlcAudioElement =
-        dynamic_cast<IABAudioDataDLC *>(IABAudioDataDLCInterface::Create(
-            kIABFrameRate_24FPS, kIABSampleRate_48000Hz));
+    IABAudioDataDLC *dlcAudioElement = dynamic_cast<IABAudioDataDLC *>(
+        IABAudioDataDLCInterface::Create(frameRate, kIABSampleRate_48000Hz));
     dlcAudioElement->SetAudioDataID(0);
     dlcAudioElement->SetDLCSampleRate(kIABSampleRate_48000Hz);
 
@@ -210,7 +209,7 @@ protected:
   IABAudioDataPCM *createPCMDefinitionElement(IABSampleRateType iSampleRate,
                                               IABFrameRateType iFrameRate,
                                               IABBitDepthType iBitDepth,
-                                              int32_t iFrameSampleCount) {
+                                              uint32_t iFrameSampleCount) {
     IABAudioDataPCM *pcmAudioElement = dynamic_cast<IABAudioDataPCM *>(
         IABAudioDataPCMInterface::Create(iFrameRate, iSampleRate, iBitDepth));
     pcmAudioElement->SetAudioDataID(0);
@@ -948,7 +947,7 @@ protected:
 
     // Add some data bytes to user data
     for (uint32_t i = 0; i < 32; i++) {
-      userData.push_back(i);
+      userData.push_back(static_cast<uint8_t>(i));
     }
 
     uint8_t userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,

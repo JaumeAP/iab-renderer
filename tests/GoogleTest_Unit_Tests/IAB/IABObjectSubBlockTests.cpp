@@ -61,7 +61,7 @@ protected:
 
     // Set prefix to gain in stream. Set gain to different values
     for (uint32_t i = 0; i < kIABObjectZoneCount9; i++) {
-      zoneGain_.zoneGains_[i].setIABZoneGain(static_cast<float>(0.1f * i));
+      zoneGain_.zoneGains_[i].setIABZoneGain(0.1f * static_cast<float>(i));
     }
 
     objectSpread_.setIABObjectSpread(kIABSpreadMode_HighResolution_3D, 0.1f,
@@ -273,8 +273,8 @@ protected:
     // Set prefix to gain in stream. Set gain to different values
     objectZoneGains9.objectZoneControl_ = 1;
     for (uint32_t i = 0; i < kIABObjectZoneCount9; i++) {
-      objectZoneGains9.zoneGains_[i].setIABZoneGain(
-          static_cast<float>(0.1f * i));
+      objectZoneGains9.zoneGains_[i].setIABZoneGain(0.1f *
+                                                    static_cast<float>(i));
     }
 
     EXPECT_EQ(objectSubBlockInterface->SetObjectZoneGains9(objectZoneGains9),
@@ -283,7 +283,7 @@ protected:
     EXPECT_EQ(objectZoneGains9Get.objectZoneControl_, 1);
     for (uint32_t i = 0; i < kIABObjectZoneCount9; i++) {
       zoneGain = objectZoneGains9Get.zoneGains_[i].getIABZoneGain();
-      EXPECT_LT(std::fabs(zoneGain - 0.1f * i),
+      EXPECT_LT(std::fabs(zoneGain - 0.1f * static_cast<float>(i)),
                 0.001f); // Quatization to be less than 0.2%
       if (i == 0) {
         EXPECT_EQ(objectZoneGains9Get.zoneGains_[i].getIABZoneGainPrefix(),
@@ -486,7 +486,7 @@ protected:
               kIABNoError);
         } else {
           ASSERT_EQ(zoneGain_.zoneGains_[i].setIABZoneGain(
-                        static_cast<float>(0.1f * i)),
+                        0.1f * static_cast<float>(i)),
                     kIABNoError);
         }
       }

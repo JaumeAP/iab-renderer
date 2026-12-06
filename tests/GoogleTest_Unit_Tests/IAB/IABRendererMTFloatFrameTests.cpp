@@ -36,10 +36,11 @@ uint32_t const kObjects = 12;
 IABFloatPan Pan(uint32_t iFrame, uint32_t iObject, uint32_t iSub) {
   IABFloatPan pan;
   float const t = 0.01f * static_cast<float>(iFrame * 8 + iSub);
-  pan.x = std::fmod(0.07f * iObject + t, 1.0f);
-  pan.y = std::fmod(0.11f * iObject + 0.5f * t, 1.0f);
+  float const object = static_cast<float>(iObject);
+  pan.x = std::fmod(0.07f * object + t, 1.0f);
+  pan.y = std::fmod(0.11f * object + 0.5f * t, 1.0f);
   pan.z = (iObject % 3) * 0.5f;
-  pan.gain = 0.4f + 0.05f * iObject;
+  pan.gain = 0.4f + 0.05f * object;
   pan.spreadX = pan.spreadY = pan.spreadZ = iObject == 1 ? 0.3f : 0.0f;
   pan.snap = iObject == 2;
   pan.snapTolerance = iObject == 2 ? 0.1f : 0.0f;
@@ -102,7 +103,7 @@ Renders RenderBoth(IABFrameRateType iFrameRate, uint32_t iFrameSamples) {
       IABRendererMTInterface::Create(*config, 1, false);
   IABRendererMTInterface *floatRenderer =
       IABRendererMTInterface::Create(*config, 1, false);
-  uint32_t const outputs = iabRenderer->GetOutputChannelCount();
+  auto const outputs = iabRenderer->GetOutputChannelCount();
   std::vector<std::vector<float>> buffers(outputs,
                                           std::vector<float>(iFrameSamples));
   std::vector<float *> pointers(outputs);
@@ -237,7 +238,7 @@ TEST(IABRendererMTFloatFrame, WrongPanCount) {
           (char *)c916cfg.c_str()));
   IABRendererMTInterface *renderer =
       IABRendererMTInterface::Create(*config, 1, false);
-  uint32_t const outputs = renderer->GetOutputChannelCount();
+  auto const outputs = renderer->GetOutputChannelCount();
   std::vector<std::vector<float>> buffers(outputs, std::vector<float>(2000));
   std::vector<float *> pointers(outputs);
   for (uint32_t c = 0; c < outputs; ++c) {

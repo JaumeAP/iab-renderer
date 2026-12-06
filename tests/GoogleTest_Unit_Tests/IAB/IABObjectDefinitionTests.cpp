@@ -616,9 +616,9 @@ protected:
       EXPECT_EQ(metaID, 1234);
 
       // Check audio data ID
-      IABAudioDataIDType audioDataID = 1;
-      subElement_object->GetAudioDataID(audioDataID);
-      EXPECT_EQ(audioDataID, 5678);
+      IABAudioDataIDType objectAudioDataID = 1;
+      subElement_object->GetAudioDataID(objectAudioDataID);
+      EXPECT_EQ(objectAudioDataID, 5678);
     }
 
     IABObjectZoneDefinition19 *subElement_zoneDefinition19 =
@@ -639,18 +639,18 @@ protected:
 
       for (iterz19 = zone19SubBlocks.begin(); iterz19 != zone19SubBlocks.end();
            iterz19++) {
-        IABObjectZoneGain19 objectZoneGains19;
+        IABObjectZoneGain19 blockZoneGains19;
 
-        (*iterz19)->GetObjectZoneGains19(objectZoneGains19);
-        EXPECT_EQ(objectZoneGains19.objectZone19InfoExists_, 1);
+        (*iterz19)->GetObjectZoneGains19(blockZoneGains19);
+        EXPECT_EQ(blockZoneGains19.objectZone19InfoExists_, 1);
         for (uint32_t i = 0; i < kIABObjectZoneCount19; i++) {
-          zoneGain = objectZoneGains19.zoneGains_[i].getIABZoneGain();
+          zoneGain = blockZoneGains19.zoneGains_[i].getIABZoneGain();
           EXPECT_LT(std::fabs(zoneGain - 0.5f),
                     0.001f); // Quatization to be less than 0.2%
-          EXPECT_EQ(objectZoneGains19.zoneGains_[i].getIABZoneGainPrefix(),
+          EXPECT_EQ(blockZoneGains19.zoneGains_[i].getIABZoneGainPrefix(),
                     kIABZoneGainPrefix_InStream);
           EXPECT_EQ(
-              objectZoneGains19.zoneGains_[i].getIABZoneGainInStreamValue(),
+              blockZoneGains19.zoneGains_[i].getIABZoneGainInStreamValue(),
               512); // coded value for gain = 0.5
         }
       }

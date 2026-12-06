@@ -372,7 +372,8 @@ protected:
 
     // Compare PCM sample values
     for (uint32_t i = 0; i < frameSampleCount_; i++) {
-      EXPECT_EQ((*inputSample++ & byteMask), (*outputSample++ & byteMask));
+      EXPECT_EQ((static_cast<uint32_t>(*inputSample++) & byteMask),
+                (static_cast<uint32_t>(*outputSample++) & byteMask));
     }
 
     delete[] sourceAudioSamples;

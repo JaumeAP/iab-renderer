@@ -309,8 +309,8 @@ ReturnCode readToNull(ByteStreamReaderT<StreamType> &bsr, std::string &oVal) {
 }
 
 template <typename StreamType>
-ReturnCode sizeOf(ByteStreamWriterT<StreamType> &bsw, const std::string &iVal,
-                  int32_t &oSize) {
+ReturnCode sizeOf([[maybe_unused]] ByteStreamWriterT<StreamType> &bsw,
+                  const std::string &iVal, int32_t &oSize) {
   ReturnCode rc = CMNSTRM_OK;
 
   oSize = 0;

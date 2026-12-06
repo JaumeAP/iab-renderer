@@ -71,7 +71,7 @@ protected:
       uint64_t len = test1.length();
 
       while (count < len) {
-        uint8_t testChar = test1[count];
+        uint8_t testChar = static_cast<uint8_t>(test1[count]);
         bsw->write(testChar, 8);
 
         count++;
@@ -125,7 +125,7 @@ protected:
       while (count < len) {
         uint8_t testChar;
         bsr->read(testChar);
-        stringRead += testChar;
+        stringRead += static_cast<char>(testChar);
         count++;
       }
 

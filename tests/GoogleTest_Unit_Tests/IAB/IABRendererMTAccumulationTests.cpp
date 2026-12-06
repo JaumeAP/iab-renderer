@@ -184,7 +184,7 @@ std::vector<float> Render(uint32_t iThreads, bool iBeds, bool iObjects,
   IABRendererMTInterface *renderer =
       IABRendererMTInterface::Create(*config, iThreads, false);
   EXPECT_TRUE(renderer != nullptr);
-  uint32_t const outputs = renderer->GetOutputChannelCount();
+  auto const outputs = renderer->GetOutputChannelCount();
   std::vector<std::vector<float>> buffers(outputs,
                                           std::vector<float>(iFrameSamples));
   std::vector<float *> pointers(outputs);

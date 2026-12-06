@@ -110,7 +110,7 @@ protected:
         } else {
 
           unsigned char randval;
-          randval = rand();
+          randval = static_cast<unsigned char>(rand());
           randval = randval % 256;
           outputStream.write((char *)&randval, 1);
         }

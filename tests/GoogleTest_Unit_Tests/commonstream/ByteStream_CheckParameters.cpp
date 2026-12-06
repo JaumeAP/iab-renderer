@@ -48,7 +48,9 @@ void TestPeekAndRead(ByteStreamReaderT<std::ifstream> *iBSR) {
   ReturnCode rc = 0;
 
   rc = iBSR->peek(peekVal);
+  ASSERT_EQ(rc, CMNSTRM_OK);
   rc = iBSR->read(readVal);
+  ASSERT_EQ(rc, CMNSTRM_OK);
 
   ASSERT_EQ(peekVal, readVal);
 }

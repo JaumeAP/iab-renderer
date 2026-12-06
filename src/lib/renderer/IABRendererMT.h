@@ -1584,21 +1584,6 @@ private:
   // function.
   std::vector<BedRendererMTWorkerParam *> bedWorkerParams_;
 
-  // Flag on indicates init completion. Init once only, and complete at first
-  // frame. This assumes that all frames of the same programe have identical
-  // frame parameters.
-  bool objectRenderersAreInited_;
-
-  // Flag on indicates init completion. Init once only, and complete at first
-  // frame. This assumes that all frames of the same programe have identical
-  // frame parameters.
-  bool bedRenderersAreInited_;
-
-  // Flag on indicates init completion. Init once only, and complete at first
-  // frame. This assumes that all frames of the same programe have identical
-  // asset FR&SR parameters.
-  bool assetDecodersAreInited_;
-
   // Renderer and all of its threads should terminate
   bool doTerminate_;
 

@@ -219,6 +219,13 @@ std::string Comparison(const char *expressionA, const char *expressionB,
          expressionB + "), actual: " + PrintValue(a) + " vs " + PrintValue(b);
 }
 
+// As GoogleTest does, the comparison helpers accept signed and unsigned
+// operands: a test that compares them is written against the upstream library,
+// which accepts the same comparisons. The warning is silenced here, at the
+// helpers only.
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wsign-compare"
 #define GTEST_SHIM_DEFINE_COMPARISON_(helper, op)                              \
   template <typename A, typename B>                                            \
   AssertionResult helper(const char *expressionA, const char *expressionB,     \
@@ -237,6 +244,8 @@ GTEST_SHIM_DEFINE_COMPARISON_(CmpHelperGT, >)
 GTEST_SHIM_DEFINE_COMPARISON_(CmpHelperGE, >=)
 
 #undef GTEST_SHIM_DEFINE_COMPARISON_
+#pragma clang diagnostic pop
+#endif
 
 // EXPECT_EQ(NULL, pointer) and EXPECT_NE(NULL, pointer): NULL is an integer on
 // this platform.
