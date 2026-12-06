@@ -163,8 +163,12 @@ namespace CommonStream
 #ifndef __clang_analyzer__
             if ( !bs2.stream_ )
             {
-                // this should probably throw an exception
+                // The source has no stream (default constructed): become empty as well.
+                // Its state cannot be read without a stream.
                 delete stream_;
+                stream_ = nullptr;
+                Init();
+                return *this;
             }
             else
             {

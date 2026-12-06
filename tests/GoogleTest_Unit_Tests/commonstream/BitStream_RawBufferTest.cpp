@@ -212,6 +212,23 @@ TEST(BitStream_RawBufferTest, WriterAssignment)
     EXPECT_EQ(8u, reused.getBitCount());
 }
 
+TEST(BitStream_RawBufferTest, WriterAssignedFromAnEmptyWriterBecomesEmpty)
+{
+    char buf[2] = {0};
+    BufferBitWriter writer(buf, sizeof(buf));
+    ASSERT_EQ(CMNSTRM_OK, writer.write(static_cast<uint8_t>(0x3), 2));
+
+    BufferBitWriter empty;
+    writer = empty;
+    EXPECT_TRUE(writer.buffer() == nullptr);
+    EXPECT_EQ(0u, writer.getBitCount());
+
+    // Usable again after a new Init.
+    EXPECT_EQ(CMNSTRM_OK, writer.Init(buf, sizeof(buf)));
+    EXPECT_EQ(CMNSTRM_OK, writer.write(static_cast<uint8_t>(0x7E)));
+    EXPECT_EQ(0x7E, buf[0]);
+}
+
 TEST(BitStream_RawBufferTest, WriterDumpBufferAscii)
 {
     char buf[4] = {0};
@@ -382,6 +399,39 @@ TEST(BitStream_RawBufferTest, ReaderCopyAndAssignmentKeepPartialBits)
     BufferBitReader &alias = smaller;
     smaller = alias;
     EXPECT_EQ(8u, smaller.getBitCount());
+}
+
+TEST(BitStream_RawBufferTest, ReaderSkipAlignedAlignsThenSkipsWholeBytes)
+{
+    const unsigned char data[4] = {0xA0, 0x11, 0x22, 0x33};
+    BufferBitReader reader(data, sizeof(data));
+
+    uint8_t u8 = 0;
+    ASSERT_EQ(CMNSTRM_OK, reader.read(u8, 3));
+    EXPECT_EQ(CMNSTRM_OK, reader.skipAligned(2));
+    EXPECT_EQ(24u, reader.getBitCount());
+    ASSERT_EQ(CMNSTRM_OK, reader.read(u8));
+    EXPECT_EQ(0x33, u8);
+
+    // Already aligned: only the bytes are skipped.
+    BufferBitReader aligned(data, sizeof(data));
+    EXPECT_EQ(CMNSTRM_OK, aligned.skipAligned(1));
+    EXPECT_EQ(8u, aligned.getBitCount());
+    ASSERT_EQ(CMNSTRM_OK, aligned.read(u8));
+    EXPECT_EQ(0x11, u8);
+}
+
+TEST(BitStream_RawBufferTest, ReaderAssignedFromAnEmptyReaderBecomesEmpty)
+{
+    const char data[2] = {5, 6};
+    BufferBitReader reader(data, sizeof(data));
+    uint8_t u8 = 0;
+    ASSERT_EQ(CMNSTRM_OK, reader.read(u8, 4));
+
+    BufferBitReader empty;
+    reader = empty;
+    EXPECT_TRUE(reader.buffer() == nullptr);
+    EXPECT_EQ(0u, reader.getBitCount());
 }
 
 // ---- std::ostream and std::istream specializations

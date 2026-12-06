@@ -162,6 +162,23 @@ TEST(ByteStream_RawBufferTest, WriterAssignment)
     EXPECT_EQ(2u, reused.getByteCount());
 }
 
+TEST(ByteStream_RawBufferTest, WriterAssignedFromAnEmptyWriterBecomesEmpty)
+{
+    char buf[4] = {0};
+    BufferWriter writer(buf, sizeof(buf));
+    ASSERT_EQ(CMNSTRM_OK, writer.write(static_cast<uint8_t>(1)));
+
+    BufferWriter empty;
+    writer = empty;
+    EXPECT_TRUE(writer.buffer() == nullptr);
+    EXPECT_EQ(0u, writer.getByteCount());
+
+    // Usable again after a new Init.
+    EXPECT_EQ(CMNSTRM_OK, writer.Init(buf, sizeof(buf)));
+    EXPECT_EQ(CMNSTRM_OK, writer.write(static_cast<uint8_t>(2)));
+    EXPECT_EQ(2, buf[0]);
+}
+
 TEST(ByteStream_RawBufferTest, WriterDumpBufferAscii)
 {
     char buf[16] = {0};
@@ -298,6 +315,19 @@ TEST(ByteStream_RawBufferTest, ReaderCopyAndAssignment)
     BufferReader &alias = smaller;
     smaller = alias;
     EXPECT_EQ(2u, smaller.getByteCount());
+}
+
+TEST(ByteStream_RawBufferTest, ReaderAssignedFromAnEmptyReaderBecomesEmpty)
+{
+    const char data[2] = {5, 6};
+    BufferReader reader(data, sizeof(data));
+    uint8_t u8 = 0;
+    ASSERT_EQ(CMNSTRM_OK, reader.read(u8));
+
+    BufferReader empty;
+    reader = empty;
+    EXPECT_TRUE(reader.buffer() == nullptr);
+    EXPECT_EQ(0u, reader.getByteCount());
 }
 
 // ---- std::ostream and std::istream specializations

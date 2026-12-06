@@ -1489,7 +1489,7 @@ namespace CommonStream
 
         this->align();
 
-        return 0;
+        return skip(static_cast<BitCount_t>(iNumbytes) * 8);
     }
 
 #ifdef CMNSTRM_USE_CHECK_SUM
