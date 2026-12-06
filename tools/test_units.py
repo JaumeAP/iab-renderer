@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Incremental XCTest runner for tests/Unit_Tests.
 
-Usage: test_units.py <scratch-dir> [--sanitize] [--all] [--only PATH ...]
+Usage: test_units.py <scratch-dir> [--mode {release,asan,tsan}] [--all] [--only PATH ...]
 
 Each test source (*.mm) is built into its own XCTest bundle, linked with only the
 library objects its undefined symbols reach. A bundle is run only when its test
@@ -11,6 +11,8 @@ object, one of its library objects or its link changed since its last pass, unle
 The GoogleTest sources (tests/GoogleTest_Unit_Tests) are not built here yet; they
 are counted as not implemented.
 """
+
+from __future__ import annotations
 
 import argparse
 import os
@@ -23,6 +25,8 @@ import incremental as inc
 from build_lib import build_library
 
 EXECUTED = re.compile(r"Executed (\d+) tests?, with (\d+) failures? \((\d+) unexpected\)")
+# A sanitizer report fails the bundle even when XCTest reports every test as passed.
+SANITIZER_REPORT = re.compile(r"ThreadSanitizer:|AddressSanitizer:|runtime error:")
 UNIT_ROOT = "tests/Unit_Tests"
 GTEST_ROOT = "tests/GoogleTest_Unit_Tests"
 # Known gaps: sources that cannot be built from this repository. Reported as not
@@ -32,34 +36,40 @@ KNOWN_GAPS = {
 }
 
 
-def symbol_list(flag, obj):
+def symbol_list(flag: str, obj: str) -> set[str]:
     """Return the names of the external symbols selected by an nm flag, such as -gUj or -uj."""
     out = subprocess.run(["xcrun", "nm", flag, obj], capture_output=True, text=True, check=True)
     return {line.strip() for line in out.stdout.splitlines() if line.strip()}
 
 
-def closure(test_obj, lib_objects, lib_defined, lib_undefined):
+def closure(
+    test_obj: str,
+    lib_objects: list[str],
+    lib_defined: dict[str, set[str]],
+    lib_undefined: dict[str, set[str]],
+) -> list[str]:
     """Return the library objects that the test object reaches through undefined symbols."""
-    owner = {}
+    owner: dict[str, str] = {}
     for obj in lib_objects:
         for sym in lib_defined[obj]:
             owner.setdefault(sym, obj)
-    needed, seen = set(), set()
+    needed: set[str] = set()
+    seen: set[str] = set()
     queue = list(symbol_list("-uj", test_obj))
     while queue:
         sym = queue.pop()
         if sym in seen:
             continue
         seen.add(sym)
-        obj = owner.get(sym)
-        if obj is None or obj in needed:
+        owner_obj = owner.get(sym)
+        if owner_obj is None or owner_obj in needed:
             continue
-        needed.add(obj)
-        queue.extend(lib_undefined[obj])
+        needed.add(owner_obj)
+        queue.extend(lib_undefined[owner_obj])
     return [obj for obj in lib_objects if obj in needed]
 
 
-def selected_sources(only):
+def selected_sources(only: list[str] | None) -> list[str]:
     """Return the test sources to run, after the --only filter."""
     sources = inc.find_sources(UNIT_ROOT, (".mm",))
     if not sources:
@@ -71,63 +81,67 @@ def selected_sources(only):
     return [s for s in sources if s not in KNOWN_GAPS]
 
 
-def sanitizer_environment():
-    """Return the environment for an ASan run: the xctest host is not instrumented, so the ASan runtime is injected.
+def sanitizer_environment(mode: str) -> dict[str, str]:
+    """Return the environment of a sanitizer run: the xctest host is not instrumented, so the runtime is injected.
 
     Leak detection is off: it needs developer mode on this Mac and is not a required check.
     """
-    runtime = subprocess.run(
-        ["xcrun", "clang++", "-print-file-name=lib/darwin/libclang_rt.asan_osx_dynamic.dylib"],
-        capture_output=True, text=True, check=True,
-    ).stdout.strip()
+    runtime = inc.sanitizer_runtime(mode)
+    if runtime is None:
+        raise ValueError(f"mode {mode} has no sanitizer runtime")
     env = dict(os.environ)
     env["DYLD_INSERT_LIBRARIES"] = runtime
     env["ASAN_OPTIONS"] = "detect_leaks=0:halt_on_error=1"
     env["UBSAN_OPTIONS"] = "halt_on_error=1:print_stacktrace=1"
+    env["TSAN_OPTIONS"] = "halt_on_error=1:second_deadlock_stack=1"
     return env
 
 
-def run_bundle(bundle, env):
+def run_bundle(bundle: str, env: dict[str, str] | None) -> tuple[int, int, bool, str]:
     """Run one XCTest bundle directory with xctest. Return (passed, failed, ok, output)."""
-    result = subprocess.run([inc.XCTEST_HOST, bundle], capture_output=True, text=True, env=env)
+    result = subprocess.run(
+        [inc.XCTEST_HOST, bundle], check=False, capture_output=True, text=True, env=env
+    )
     text = result.stdout + result.stderr
+    reported = SANITIZER_REPORT.search(text) is not None
     found = EXECUTED.findall(text)
     if not found:
         return 0, 0, False, text
     executed, failed, _unexpected = (int(v) for v in found[-1])
-    return executed - failed, failed, result.returncode == 0 and failed == 0, text
+    ok = result.returncode == 0 and failed == 0 and not reported
+    return executed - failed, failed, ok, text
 
 
-def main(argv):
+def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("scratch", help="scratch directory for all build outputs")
-    parser.add_argument("--sanitize", action="store_true", help="ASan and UBSan build and run")
+    parser.add_argument("--mode", choices=sorted(inc.MODES), default="release", help="build mode")
     parser.add_argument("--all", action="store_true", help="run every bundle, not only the stale ones")
     parser.add_argument("--only", nargs="+", metavar="PATH", help="test sources whose path contains one of these")
     args = parser.parse_args(argv)
 
     scratch = os.path.abspath(args.scratch)
-    mode = inc.mode_name(args.sanitize)
+    mode = args.mode
     flags = [
-        *inc.LANGUAGE_FLAGS, "-isysroot", inc.SDK, *inc.mode_flags(args.sanitize),
+        *inc.LANGUAGE_FLAGS, "-isysroot", inc.SDK, *inc.mode_flags(mode),
         *inc.TEST_INCLUDE_FLAGS, *inc.WARNING_FLAGS, *inc.OBJC_FLAGS,
         "-F", inc.PLATFORM_FRAMEWORKS,
     ]
     link_flags = [
-        "-bundle", *inc.LANGUAGE_FLAGS, *inc.mode_flags(args.sanitize),
+        "-bundle", *inc.LANGUAGE_FLAGS, *inc.mode_flags(mode),
         *inc.FRAMEWORK_FLAGS, *inc.XCTEST_FLAGS, "-F", inc.PLATFORM_FRAMEWORKS,
     ]
     test_root = os.path.join(scratch, mode, "tests")
     force = inc.write_stamp(os.path.join(test_root, "flags.txt"), " ".join(flags) + "\n")
 
-    lib_objects = build_library(scratch, args.sanitize)
+    lib_objects = build_library(scratch, mode)
     lib_defined = {obj: symbol_list("-gUj", obj) for obj in lib_objects}
     lib_undefined = {obj: symbol_list("-uj", obj) for obj in lib_objects}
 
-    run_env = sanitizer_environment() if args.sanitize else None
+    run_env = sanitizer_environment(mode) if inc.MODES[mode][1] else None
     sources = selected_sources(args.only)
-    gaps =[s for s in KNOWN_GAPS if s in inc.find_sources(UNIT_ROOT, (".mm",))]
-    failures = []
+    gaps = [s for s in KNOWN_GAPS if s in inc.find_sources(UNIT_ROOT, (".mm",))]
+    failures: list[str] = []
     passed_tests = failed_tests = bundles_run = bundles_up_to_date = 0
 
     for src in sources:
@@ -170,7 +184,7 @@ def main(argv):
         passed_tests += passed
         failed_tests += failed
         if ok:
-            inc.write_stamp(stamp, "passed\n")
+            inc.touch_stamp(stamp)
         else:
             failures.append(src)
             sys.stderr.write(f"\n--- {src} ---\n{text[-4000:]}\n")

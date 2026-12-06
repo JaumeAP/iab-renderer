@@ -24,15 +24,21 @@ The tools need the Xcode command-line tools only (`xcrun`, `clang++`, `nm`, `lib
 argument; nothing is written into the repository.
 
 1. Run `tools/setup-hooks.sh` once per clone. It sets `core.hooksPath` to `.githooks`, so
-   the pre-commit hook runs `tools/check.sh --full`.
-2. `tools/check.sh <scratch-dir>`: quick check while working. It runs the formatting check
-   (`.clang-format`), the incremental library build, and the unit tests whose inputs changed.
-3. `tools/check.sh --full <scratch-dir>`: full check, also run by the pre-commit hook. It adds
-   every unit test, the static analyzer, the ASan and UBSan build and tests, and the audit of
-   the git index.
+   the pre-commit hook runs `tools/check.sh full`.
+2. `tools/check.sh [quick] <scratch-dir>`: quick check while working. It runs the formatting
+   check (`.clang-format`), codespell, ruff, the incremental release library build, and the
+   unit tests whose inputs changed.
+3. `tools/check.sh full <scratch-dir>`: pre-commit check. It adds every unit test, the static
+   analyzer, mypy `--strict`, shellcheck (skipped when not installed), and the audit of the git
+   index.
+4. `tools/check.sh deep <scratch-dir>`: manual. It adds the ASan and UBSan build and every unit
+   test, then semgrep (`p/c`, `p/security-audit`, needs network).
+5. `tools/check.sh weekly <scratch-dir>`: manual, scheduled. It adds the TSan build and every
+   unit test.
 
-Each step is one script: `tools/build_lib.py`, `tools/test_units.py` (`--all`, `--only PATH`,
-`--sanitize`), `tools/analyze.py`, `tools/format_check.py`, `tools/audit.py`. Shared
+Each tier runs everything of the tiers before it. Each step is one script: `tools/build_lib.py`
+and `tools/test_units.py` (`--mode {release,asan,tsan}`, `--all`, `--only PATH`), `tools/analyze.py`,
+`tools/format_check.py`, `tools/audit.py`. Shared
 incremental helpers are in `tools/incremental.py`. The pre-commit hook uses the directory in
 `IAB_CHECK_SCRATCH`, or `iab-renderer-check` under the temporary folder.
 

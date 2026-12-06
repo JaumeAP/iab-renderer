@@ -16,7 +16,7 @@ import incremental as inc
 SUFFIXES = (".h", ".cpp", ".mm")
 
 
-def main(_argv):
+def main(_argv: list[str]) -> None:
     clang_format = shutil.which("clang-format")
     if clang_format is None:
         sys.exit("error: clang-format is not installed; the formatting check cannot run")
@@ -29,11 +29,11 @@ def main(_argv):
     version = subprocess.run(
         [clang_format, "--version"], capture_output=True, text=True, check=True
     ).stdout.strip()
-    failing = []
+    failing: list[str] = []
     for src in sources:
         result = subprocess.run(
             [clang_format, "--style=file", "--dry-run", "--Werror", src],
-            cwd=inc.REPO, capture_output=True, text=True,
+            cwd=inc.REPO, check=False, capture_output=True, text=True,
         )
         if result.returncode != 0:
             failing.append(src)

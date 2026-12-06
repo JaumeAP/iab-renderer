@@ -20,37 +20,37 @@ import sys
 import incremental as inc
 
 SIZE_LIMIT = 1024 * 1024  # bytes
-EXCLUDED = [
+EXCLUDED: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\.bin$"), "test vector"),
     (re.compile(r"\.(wav|raw|dtsx|aiff|mp3|mov|mp4)$"), "media"),
     (re.compile(r"\.(a|dylib|zip|tar|gz|tgz|dmg|7z)$"), "archive or binary"),
     (re.compile(r"\.(pem|key|p12|keychain|keychain-db)$"), "key material"),
     (re.compile(r"(^|/)(build|DerivedData)/"), "build folder"),
 ]
-CREDENTIALS = [
+CREDENTIALS: list[tuple[re.Pattern[bytes], str]] = [
     (re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "private key"),
     (re.compile(rb"gh[pousr]_[A-Za-z0-9]{36,}"), "GitHub token"),
     (re.compile(rb"github_pat_[A-Za-z0-9_]{22,}"), "GitHub token"),
 ]
 
 
-def index_files():
-    """Return the repository paths in the git index, with the staged content of each."""
+def index_files() -> list[str]:
+    """Return the repository paths in the git index."""
     listed = subprocess.run(
         ["git", "-C", inc.REPO, "ls-files", "-z"], capture_output=True, text=True, check=True
     ).stdout.split("\0")
     return [p for p in listed if p]
 
 
-def staged_content(path):
+def staged_content(path: str) -> bytes:
     """Return the bytes of a file as staged in the git index."""
     return subprocess.run(
         ["git", "-C", inc.REPO, "show", ":" + path], capture_output=True, check=True
     ).stdout
 
 
-def main(_argv):
-    problems = []
+def main(_argv: list[str]) -> None:
+    problems: list[str] = []
     files = index_files()
     for path in files:
         for pattern, label in EXCLUDED:
@@ -59,8 +59,8 @@ def main(_argv):
         content = staged_content(path)
         if len(content) > SIZE_LIMIT:
             problems.append(f"{path}: {len(content)} bytes, above the {SIZE_LIMIT}-byte limit")
-        for pattern, label in CREDENTIALS:
-            for match in pattern.finditer(content):
+        for credential, label in CREDENTIALS:
+            for match in credential.finditer(content):
                 line = content.count(b"\n", 0, match.start()) + 1
                 problems.append(f"{path}:{line}: {label} pattern")
 

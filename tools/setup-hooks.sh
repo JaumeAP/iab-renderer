@@ -7,4 +7,4 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 git -C "$root" config core.hooksPath .githooks
 chmod +x "$root/.githooks/pre-commit" "$root/tools/check.sh"
-echo "core.hooksPath set to .githooks; pre-commit runs tools/check.sh --full"
+echo "core.hooksPath set to .githooks; pre-commit runs tools/check.sh full"
