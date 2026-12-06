@@ -39,6 +39,7 @@
 
 #if __linux__ || __APPLE__
 
+#include <cassert>
 #include <queue>
 #include <pthread.h>
 
