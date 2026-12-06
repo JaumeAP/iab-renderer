@@ -7146,26 +7146,24 @@ iabError IABUserData::DeSerialize(StreamReader &streamReader) {
     return kIABParserIABUserDataError;
   }
 
-  // Calculating length of user data bytes (in byte) from parsed "elementSize_"
-  uint32_t userDataBytesLength = static_cast<uint32_t>(
-      elementSize_ - 16); // length = element size - 16, latter being userID_
+  // Calculating length of user data bytes (in byte) from parsed "elementSize_".
+  // The element size must cover the 16-byte userID_, and the length must fit
+  // the 32-bit count: an untrusted header must not wrap around.
+  if (elementSize_ < 16 || elementSize_ - 16 > UINT32_MAX) {
+    return kIABParserIABUserDataError;
+  }
+  uint32_t userDataBytesLength = static_cast<uint32_t>(elementSize_ - 16);
 
   userDataBytes_.clear(); // clear buffer first
-  userDataBytes_.reserve(
-      userDataBytesLength); // pre-allocate expected number of bytes
 
-  // Read user data bytes
-  uint8_t *parsedUserDataBytes = new uint8_t[userDataBytesLength];
+  // Read user data bytes into a buffer that frees itself on every return
+  std::vector<uint8_t> parsedUserDataBytes(userDataBytesLength);
   if (CMNSTRM_OK !=
-      streamReader.read(parsedUserDataBytes, userDataBytesLength)) {
+      streamReader.read(parsedUserDataBytes.data(), userDataBytesLength)) {
     return kIABParserIABUserDataError;
   }
 
-  userDataBytes_.assign(parsedUserDataBytes,
-                        (parsedUserDataBytes + userDataBytesLength));
-
-  // Delete temp buffer
-  delete[] parsedUserDataBytes;
+  userDataBytes_.assign(parsedUserDataBytes.begin(), parsedUserDataBytes.end());
 
   if (streamReader.good()) {
     return kIABNoError;
@@ -7234,6 +7232,7 @@ IABAudioDataDLC::IABAudioDataDLC(IABFrameRateType iFrameRateCode,
   frameRateCode_ = iFrameRateCode;
   DLCSampleRate_ = dlc::eSampleRate_48000;
   decodedPCM_ = nullptr;
+  decodedPCMCount_ = 0;
 
   // Set frame sample count per specification
   sampleCount_ = GetIABNumFrameSamples(iFrameRateCode, kIABSampleRate_48000Hz);
@@ -7262,6 +7261,7 @@ IABAudioDataDLC::IABAudioDataDLC(IABFrameRateType iFrameRateCode,
   DLCSize_ = 0;
   frameRateCode_ = iFrameRateCode;
   decodedPCM_ = nullptr;
+  decodedPCMCount_ = 0;
 
   // Set frame sample count per specification
   sampleCount_ = GetIABNumFrameSamples(iFrameRateCode, iSampleRate);
@@ -7651,10 +7651,12 @@ iabError IABAudioDataDLC::DecodeDLCToMonoPCMInternal(
     return kIABArgumentIncorrectDLCSampleCount;
   }
 
-  // Allocate memory to hold decoded PCM samples, if not already
-  if (!decodedPCM_) {
-    // Allocate
+  // Allocate memory to hold decoded PCM samples. A buffer from an earlier,
+  // smaller decode (48k before 96k) is too small: reallocate it.
+  if (!decodedPCM_ || decodedPCMCount_ < dlcNumPCMSamples) {
+    delete[] decodedPCM_;
     decodedPCM_ = new int32_t[dlcNumPCMSamples];
+    decodedPCMCount_ = dlcNumPCMSamples;
   }
 
   // decode to decodedPCM_

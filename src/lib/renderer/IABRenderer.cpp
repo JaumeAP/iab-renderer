@@ -580,6 +580,9 @@ iabError IABRenderer::RenderIABFrame(
 
       // Check decorr coefficient in the 1st pan block objectPanSubBlocks[0]
       //
+      if (objectPanSubBlocks.empty()) {
+        return kIABRendererObjectDefinitionError;
+      }
       IABDecorCoeff decorCoeff1stPanBlock;
       objectPanSubBlocks[0]->GetDecorCoef(decorCoeff1stPanBlock);
 
@@ -864,9 +867,13 @@ iabError IABRenderer::RenderIABObject(
     const IABObjectSubBlock *subblockToRender =
         dynamic_cast<const IABObjectSubBlock *>(objectPanSubBlocks[i]);
 
-    RenderIABObjectSubBlock(*subblockToRender, vbapObject_, inputAssetSamples,
-                            outputBufferPointers_, iOutputChannelCount,
-                            subBlockSampleCount, returnedSampleCount);
+    iabError subBlockError = RenderIABObjectSubBlock(
+        *subblockToRender, vbapObject_, inputAssetSamples,
+        outputBufferPointers_, iOutputChannelCount, subBlockSampleCount,
+        returnedSampleCount);
+    if (kIABNoError != subBlockError) {
+      return subBlockError;
+    }
 
     oRenderedOutputSampleCount += returnedSampleCount;
   }

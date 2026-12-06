@@ -24,7 +24,11 @@ def build_library(scratch: str, mode: str = "release") -> list[str]:
         *inc.LANGUAGE_FLAGS, "-isysroot", inc.SDK, *inc.mode_flags(mode),
         *inc.INCLUDE_FLAGS, *inc.WARNING_FLAGS,
     ]
-    force = inc.write_stamp(os.path.join(outdir, "flags.txt"), " ".join(flags) + "\n")
+    # The flags stamp is written only after every object compiled: a failed run
+    # must not leave old objects looking current under the new flags.
+    flags_text = " ".join(flags) + "\n"
+    flags_path = os.path.join(outdir, "flags.txt")
+    force = inc.stamp_differs(flags_path, flags_text)
 
     sources = inc.find_sources("src/lib", (".cpp", ".mm"))
     jobs: list[tuple[str, str, str, bool]] = []
@@ -46,6 +50,7 @@ def build_library(scratch: str, mode: str = "release") -> list[str]:
             sys.stderr.write(f"compile failed: {src}\n{error}\n")
     if any(error for _src, error in results):
         sys.exit(1)
+    inc.write_stamp(flags_path, flags_text)
 
     objects = [obj for _src, obj, _dep, _stale in jobs]
     archive = os.path.join(outdir, "libIABLib.a")
