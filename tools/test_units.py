@@ -29,6 +29,8 @@ EXECUTED = re.compile(r"Executed (\d+) tests?, with (\d+) failures? \((\d+) unex
 SANITIZER_REPORT = re.compile(r"ThreadSanitizer:|AddressSanitizer:|runtime error:")
 UNIT_ROOT = "tests/Unit_Tests"
 GTEST_ROOT = "tests/GoogleTest_Unit_Tests"
+# One bundle that hangs must not block the check forever.
+BUNDLE_TIMEOUT_SECONDS = 600
 # Known gaps: sources that cannot be built from this repository. Reported as not
 # implemented, never as passed.
 KNOWN_GAPS = {
@@ -70,7 +72,7 @@ def closure(
 
 
 def selected_sources(only: list[str] | None) -> list[str]:
-    """Return the test sources to run, after the --only filter."""
+    """Return the test sources to run, after the --only filter and the known gaps."""
     sources = inc.find_sources(UNIT_ROOT, (".mm",))
     if not sources:
         sys.exit(f"error: no test source under {UNIT_ROOT}")
@@ -78,7 +80,10 @@ def selected_sources(only: list[str] | None) -> list[str]:
         sources = [s for s in sources if any(p in s for p in only)]
         if not sources:
             sys.exit(f"error: --only matched no test source: {' '.join(only)}")
-    return [s for s in sources if s not in KNOWN_GAPS]
+    runnable = [s for s in sources if s not in KNOWN_GAPS]
+    if only and not runnable:
+        sys.exit(f"error: --only matched only known gaps, nothing to run: {' '.join(only)}")
+    return runnable
 
 
 def sanitizer_environment(mode: str) -> dict[str, str]:
@@ -98,17 +103,24 @@ def sanitizer_environment(mode: str) -> dict[str, str]:
 
 
 def run_bundle(bundle: str, env: dict[str, str] | None) -> tuple[int, int, bool, str]:
-    """Run one XCTest bundle directory with xctest. Return (passed, failed, ok, output)."""
-    result = subprocess.run(
-        [inc.XCTEST_HOST, bundle], check=False, capture_output=True, text=True, env=env
-    )
+    """Run one XCTest bundle directory with xctest. Return (passed, failed, ok, output).
+
+    A bundle that executes no test fails: a gate must not pass on an empty run.
+    """
+    try:
+        result = subprocess.run(
+            [inc.XCTEST_HOST, bundle], check=False, capture_output=True, text=True, env=env,
+            timeout=BUNDLE_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        return 0, 0, False, f"timed out after {BUNDLE_TIMEOUT_SECONDS} seconds: {bundle}\n"
     text = result.stdout + result.stderr
     reported = SANITIZER_REPORT.search(text) is not None
     found = EXECUTED.findall(text)
     if not found:
         return 0, 0, False, text
     executed, failed, _unexpected = (int(v) for v in found[-1])
-    ok = result.returncode == 0 and failed == 0 and not reported
+    ok = result.returncode == 0 and failed == 0 and not reported and executed > 0
     return executed - failed, failed, ok, text
 
 
@@ -132,8 +144,9 @@ def main(argv: list[str]) -> None:
         *inc.FRAMEWORK_FLAGS, *inc.XCTEST_FLAGS, "-F", inc.PLATFORM_FRAMEWORKS,
     ]
     test_root = os.path.join(scratch, mode, "tests")
+    # Compile and link flags both go in the stamp; a change forces recompile and relink.
     # Written after the last compile succeeds (see build_lib.py)
-    flags_text = " ".join(flags) + "\n"
+    flags_text = " ".join(flags) + "\nlink: " + " ".join(link_flags) + "\n"
     flags_path = os.path.join(test_root, "flags.txt")
     force = inc.stamp_differs(flags_path, flags_text)
 
@@ -168,7 +181,7 @@ def main(argv: list[str]) -> None:
             "CFBundleName": name,
         }).decode("utf-8")
         plist_changed = inc.write_stamp(os.path.join(bundle, "Contents", "Info.plist"), plist)
-        linked = plist_changed or not os.path.exists(binary) or any(
+        linked = force or plist_changed or not os.path.exists(binary) or any(
             inc.newer_than(obj, binary) for obj in objects
         )
         if linked:
@@ -196,7 +209,7 @@ def main(argv: list[str]) -> None:
     inc.write_stamp(flags_path, flags_text)
     print(
         f"unit tests ({mode}): {len(sources)} sources, run {bundles_run}, up to date {bundles_up_to_date}; "
-        f"passed {passed_tests}, failed {failed_tests}, expected failures 0, skipped 0, "
+        f"passed {passed_tests}, failed {failed_tests}, "
         f"not implemented {len(inc.find_sources(GTEST_ROOT, ('.cpp',)))} GoogleTest sources "
         f"and {len(gaps)} Unit_Tests sources"
     )

@@ -28,10 +28,22 @@ if [ $# -ne 1 ]; then
     echo "usage: tools/check.sh [quick|full|deep|weekly] <scratch-dir>" >&2
     exit 2
 fi
-scratch=$1
+mkdir -p "$1"
+# Absolute before the cd below, so a relative argument stays where the caller meant it.
+scratch=$(cd "$1" && pwd)
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
+# A scratch directory belongs to one repository root: objects and stamps hold relative paths,
+# so another tree would reuse them. Refuse instead of mixing trees.
+if [ ! -e "$scratch/root.txt" ]; then
+    printf '%s\n' "$root" > "$scratch/root.txt"
+fi
+owner=$(head -n 1 "$scratch/root.txt")
+if [ "$owner" != "$root" ]; then
+    echo "error: scratch $scratch belongs to $owner, not $root; use another scratch directory" >&2
+    exit 2
+fi
 python=/usr/bin/python3
 tools=$root/tools
 

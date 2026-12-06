@@ -54,13 +54,19 @@ def build_library(scratch: str, mode: str = "release") -> list[str]:
 
     objects = [obj for _src, obj, _dep, _stale in jobs]
     archive = os.path.join(outdir, "libIABLib.a")
-    relink = bool(results) or any(inc.newer_than(obj, archive) for obj in objects)
+    # The member list is stamped, so a removed source drops out of the archive. The stamp is
+    # written after libtool succeeds, so a failed link is retried on the next run.
+    members_text = "".join(obj + "\n" for obj in objects)
+    members_path = os.path.join(outdir, "members.txt")
+    members_changed = inc.stamp_differs(members_path, members_text)
+    relink = bool(results) or members_changed or any(inc.newer_than(obj, archive) for obj in objects)
     if relink:
         os.makedirs(outdir, exist_ok=True)
         subprocess.run(
             ["xcrun", "libtool", "-static", "-no_warning_for_no_symbols", "-o", archive, *objects],
             check=True,
         )
+        inc.write_stamp(members_path, members_text)
     print(
         f"library ({mode}): {len(sources)} sources, "
         f"compiled {len(results)}, up to date {len(sources) - len(results)}, "

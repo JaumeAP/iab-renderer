@@ -6,5 +6,22 @@
 set -eu
 
 root=$(git rev-parse --show-toplevel)
-scratch=${IAB_CHECK_SCRATCH:-${TMPDIR:-/tmp}/iab-renderer-check}
+
+# The check reads the working tree, so it must match the index for the checked paths.
+# Otherwise an unstaged fix passes and the broken staged file is committed.
+if ! git diff --quiet -- src include tests tools .githooks README.md; then
+    echo "pre-commit: unstaged changes under src, include, tests, tools, .githooks or README.md." >&2
+    echo "pre-commit: stage them (or stash them) so the check reads what is committed." >&2
+    exit 1
+fi
+untracked=$(git ls-files --others --exclude-standard -- src include tests tools .githooks README.md)
+if [ -n "$untracked" ]; then
+    echo "pre-commit: untracked files would be checked but not committed:" >&2
+    echo "$untracked" >&2
+    exit 1
+fi
+
+# The scratch directory is per repository root: a second clone or worktree gets its own.
+key=$(printf '%s' "$root" | shasum | cut -c1-12)
+scratch=${IAB_CHECK_SCRATCH:-${TMPDIR:-/tmp}/iab-renderer-check-$key}
 exec "$root/tools/check.sh" full "$scratch"

@@ -19,8 +19,8 @@ illustrate the use of the library.
 
 # Build and checks
 
-The build and test tools need the Xcode command-line tools (`xcrun`, `clang++`, `nm`, `libtool`,
-`xctest`) and `/usr/bin/python3`. The checks also need these tools on the `PATH`: `codespell`,
+The build and test tools need Xcode, not only the command-line tools: `xctest` is found only in
+`Xcode.app`. They also need `xcrun`, `clang++`, `nm`, `libtool` and `/usr/bin/python3`. The checks also need these tools on the `PATH`: `codespell`,
 `ruff`, `mypy` and `clang-format` for every tier that runs them, `semgrep` for `deep` and
 `weekly`. `shellcheck` is optional: `full` reports it as skipped when it is missing. Every output
 goes into a scratch directory given as the argument; nothing is written into the repository.

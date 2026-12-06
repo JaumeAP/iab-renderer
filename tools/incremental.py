@@ -45,8 +45,14 @@ MODES: dict[str, tuple[list[str], str | None]] = {
         "libclang_rt.tsan_osx_dynamic.dylib",
     ),
 }
-INCLUDE_FLAGS: list[str] = ["-Iinclude", "-Isrc/lib"]
-TEST_INCLUDE_FLAGS: list[str] = ["-Iinclude", "-Isrc/lib", "-Itests/Unit_Tests", "-Itests/test_data"]
+# Absolute paths: a relative -I is resolved against the working directory, so a run started
+# outside the repository root fails every header.
+INCLUDE_FLAGS: list[str] = [f"-I{os.path.join(REPO, 'include')}", f"-I{os.path.join(REPO, 'src', 'lib')}"]
+TEST_INCLUDE_FLAGS: list[str] = [
+    *INCLUDE_FLAGS,
+    f"-I{os.path.join(REPO, 'tests', 'Unit_Tests')}",
+    f"-I{os.path.join(REPO, 'tests', 'test_data')}",
+]
 OBJC_FLAGS: list[str] = ["-x", "objective-c++", "-fobjc-arc", "-fobjc-exceptions"]
 FRAMEWORK_FLAGS: list[str] = ["-framework", "Accelerate", "-framework", "Foundation", "-lpthread"]
 XCTEST_FLAGS: list[str] = ["-framework", "XCTest"]
