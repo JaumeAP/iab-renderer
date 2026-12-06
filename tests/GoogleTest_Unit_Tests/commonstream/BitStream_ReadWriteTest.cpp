@@ -56,7 +56,7 @@ protected:
       BitStreamWriterT<std::ofstream> *bsw =
           new BitStreamWriterT<std::ofstream>(outputStream);
 
-      int64_t bitCount = 0;
+      uint64_t bitCount = 0;
 
       bsw->write((uint32_t)1, 8);
 
@@ -310,7 +310,7 @@ protected:
     if (inputStream.good()) {
       BitStreamReaderT<std::ifstream> bsr(inputStream);
 
-      int64_t bitCount = 0;
+      uint64_t bitCount = 0;
       uint32_t readBits = 0;
 
       bsr.read(readBits, 8);
@@ -613,7 +613,7 @@ protected:
       BitStreamWriterT<std::ofstream> *bsw =
           new BitStreamWriterT<std::ofstream>(outputStream);
 
-      int64_t bitCount = 0;
+      uint64_t bitCount = 0;
 
       bsw->write(true);
 
@@ -671,7 +671,7 @@ protected:
     if (inputStream.good()) {
       BitStreamReaderT<std::ifstream> bsr(inputStream);
 
-      int64_t bitCount = 0;
+      uint64_t bitCount = 0;
       bool readBool = false;
       uint8_t read8 = 0;
       uint32_t read32 = 0;
@@ -749,7 +749,7 @@ protected:
         bsw->writeAligned((uint8_t *)&max, 8);
       }
 
-      int64_t bitCount = 0;
+      uint64_t bitCount = 0;
       bitCount = bsw->getBitCount();
       ASSERT_EQ(count * 128, bitCount);
 
@@ -769,7 +769,7 @@ protected:
     if (inputStream.good()) {
       BitStreamReaderT<std::ifstream> bsr(inputStream);
 
-      int64_t bitCount = 0;
+      uint64_t bitCount = 0;
       uint64_t read64 = 0;
 
       int32_t count = 100;

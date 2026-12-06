@@ -56,7 +56,7 @@ protected:
       ByteStreamWriterT<std::ofstream> *bsw =
           new ByteStreamWriterT<std::ofstream>(outputStream);
 
-      int64_t byteCount = 0;
+      uint64_t byteCount = 0;
 
       bsw->write((uint8_t)1);
 
@@ -85,7 +85,7 @@ protected:
     if (inputStream.good()) {
       ByteStreamReaderT<std::ifstream> bsr(inputStream);
 
-      int64_t byteCount = 0;
+      uint64_t byteCount = 0;
 
       uint8_t ui8;
       bsr.read(ui8);
@@ -120,7 +120,7 @@ protected:
       ByteStreamWriterT<std::ofstream> *bsw =
           new ByteStreamWriterT<std::ofstream>(outputStream);
 
-      int64_t byteCount = 0;
+      uint64_t byteCount = 0;
 
       bsw->write(true);
 
@@ -174,7 +174,7 @@ protected:
     if (inputStream.good()) {
       ByteStreamReaderT<std::ifstream> bsr(inputStream);
 
-      int64_t byteCount = 0;
+      uint64_t byteCount = 0;
       bool readBool = false;
       uint8_t read8 = 0;
       uint32_t read32 = 0;

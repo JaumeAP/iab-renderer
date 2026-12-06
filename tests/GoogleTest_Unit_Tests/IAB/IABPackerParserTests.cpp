@@ -639,7 +639,7 @@ protected:
     }
 
     // Add some data bytes to user data
-    for (uint32_t i = 0; i < 32; i++) {
+    for (uint8_t i = 0; i < 32; i++) {
       userDataBytes_.push_back(i);
     }
 

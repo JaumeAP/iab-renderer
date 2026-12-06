@@ -174,13 +174,19 @@ TEST_P(SimpleEncoderFullDecoderTest, Silent) {
   }
 }
 
+// Ramp sample i: 3 MSBs (24-bit) of a 32-bit integer. Signed arithmetic: the
+// value is negative for i % 64 < 32, and a left shift of a negative value is
+// undefined before C++20.
+static int32_t RampSample(uint32_t i) {
+  return (static_cast<int32_t>(i % 64) - 32) * 256;
+}
+
 TEST_P(SimpleEncoderFullDecoderTest, Ramp) {
   std::vector<int32_t> in_samples(GetParam());
   uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
 
   for (uint32_t i = 0; i < in_samples.size(); i++) {
-    in_samples[i] = ((i % 64) - 32)
-                    << 8; // Use 3 MSBs (24-bit) of the 32-bit integer
+    in_samples[i] = RampSample(i);
   }
 
   std::vector<int32_t> out_samples(in_samples.size());
@@ -337,12 +343,12 @@ TEST_P(SimpleEncoderFullDecoderTest, Ramp_96k) {
   std::vector<int32_t> out_samples_2(frameSize);
 
   for (i = 0; i < frameSize; i++) {
-    in_samples[i] = ((i % 64) - 32) << 8;
+    in_samples[i] = RampSample(i);
   }
 
   // i index continues ...
   for (; i < (frameSize * 2); i++) {
-    in_samples_2[i - frameSize] = ((i % 64) - 32) << 8;
+    in_samples_2[i - frameSize] = RampSample(i);
   }
 
   dlc::SimpleEncoder e;

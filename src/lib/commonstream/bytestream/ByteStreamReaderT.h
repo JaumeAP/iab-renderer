@@ -924,7 +924,10 @@ ReturnCode ByteStreamReaderT<StreamType>::skip(ByteCount_t iNumBytes) {
   }
 
   char *tmp = new char[iNumBytes];
-  stream_->read(tmp, static_cast<BitCount_t>(static_cast<int32_t>(iNumBytes)));
+  // read() takes the count as std::streamsize (std streams) or BitCount_t
+  // (raw-buffer stream); uint32_t widens exactly into both. Counts at or above
+  // 2^32 are truncated, as they were before; no caller passes one.
+  stream_->read(tmp, static_cast<uint32_t>(iNumBytes));
   delete[] tmp;
 
   if (!good()) {

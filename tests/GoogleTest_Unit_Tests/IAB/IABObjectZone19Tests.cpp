@@ -132,13 +132,14 @@ protected:
 
     // Set gains to different values between 0.0 and 1.0, in 0.05 increment
     for (uint32_t i = 0; i < kIABObjectZoneCount19; i++) {
-      objectZoneGains19.zoneGains_[i].setIABZoneGain(i * 0.05f);
+      objectZoneGains19.zoneGains_[i].setIABZoneGain(static_cast<float>(i) *
+                                                     0.05f);
     }
 
     // Check zone gains
     for (uint32_t i = 0; i < kIABObjectZoneCount19; i++) {
       zoneGain = objectZoneGains19.zoneGains_[i].getIABZoneGain();
-      EXPECT_LT(std::fabs(zoneGain - (i * 0.05f)),
+      EXPECT_LT(std::fabs(zoneGain - (static_cast<float>(i) * 0.05f)),
                 0.001f); // Quatization to be less than 0.2%
       if (0 == i) {
         EXPECT_EQ(objectZoneGains19.zoneGains_[i].getIABZoneGainPrefix(),

@@ -44,8 +44,9 @@ and `tools/test_units.py` (`--mode {release,asan,tsan}`, `--all`, `--only PATH`)
 incremental helpers are in `tools/incremental.py`. The pre-commit hook uses the directory in
 `IAB_CHECK_SCRATCH`, or `iab-renderer-check` under the temporary folder.
 
-The GoogleTest sources and the `HrirSet_Test.mm` unit test are reported as not implemented, and
-never as passed.
+The `HrirSet_Test.mm` unit test is reported as not implemented, and never as passed. The GoogleTest
+sources build with the shim in `tests/GoogleTest_Unit_Tests/gtest_xctest` into one bundle that
+every tier runs.
 
 # Dependencies
 
@@ -54,6 +55,5 @@ The library has no runtime dependencies.
 The following development dependencies exist:
 
 * [GoogleTest](https://github.com/google/googletest) (the sources in `tests/GoogleTest_Unit_Tests`
-  target it; no check builds them yet, and they are reported as not implemented. The repository
-  ships a minimal GoogleTest-compatible shim for that tree.)
+  target it. The repository ships a minimal GoogleTest-compatible shim for that tree.)
 * [Doxygen](https://www.doxygen.nl/) (documentation)

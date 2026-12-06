@@ -47,12 +47,12 @@ template <typename StreamType, typename N>
 void TestWriteReturnParameters(BitStreamWriterT<StreamType> *iBSW) {
   N test = 0;
   ReturnCode rc = 0;
-  int numBits = sizeof(N) * BITS_PER_BYTE;
+  constexpr uint8_t numBits = sizeof(N) * BITS_PER_BYTE;
 
   rc = iBSW->write(test, 0);
   ASSERT_EQ(rc, CMNSTRM_OK);
 
-  for (int i = 1; i <= numBits; i++) {
+  for (uint8_t i = 1; i <= numBits; i++) {
     rc = iBSW->write(test, i);
     ASSERT_EQ(rc, CMNSTRM_OK);
   }
@@ -66,12 +66,12 @@ void TestReadReturnParameters(BitStreamReaderT<StreamType> *iBSR) {
   N test;
 
   ReturnCode rc = 0;
-  int numBits = sizeof(N) * BITS_PER_BYTE;
+  constexpr uint8_t numBits = sizeof(N) * BITS_PER_BYTE;
 
   rc = iBSR->read(test, 0);
   ASSERT_EQ(rc, CMNSTRM_OK);
 
-  for (int i = 1; i <= numBits; i++) {
+  for (uint8_t i = 1; i <= numBits; i++) {
     rc = iBSR->read(test, i);
     ASSERT_EQ(rc, CMNSTRM_OK);
   }
@@ -84,12 +84,12 @@ template <typename StreamType, typename N>
 void TestPeekReturnParameters(BitStreamReaderT<StreamType> *iBSR) {
   N test;
   ReturnCode rc = 0;
-  int numBits = sizeof(N) * BITS_PER_BYTE;
+  constexpr uint8_t numBits = sizeof(N) * BITS_PER_BYTE;
 
   rc = iBSR->peek(test, 0);
   ASSERT_EQ(rc, CMNSTRM_OK);
 
-  for (int i = 1; i <= numBits; i++) {
+  for (uint8_t i = 1; i <= numBits; i++) {
     rc = iBSR->peek(test, i);
     ASSERT_EQ(rc, CMNSTRM_OK);
   }
@@ -103,11 +103,13 @@ void TestPeekAndRead(BitStreamReaderT<StreamType> *iBSR) {
   N peekVal;
   N readVal;
   ReturnCode rc = 0;
-  int numBits = sizeof(N) * BITS_PER_BYTE;
+  constexpr uint8_t numBits = sizeof(N) * BITS_PER_BYTE;
 
-  for (int i = 1; i <= numBits; i++) {
+  for (uint8_t i = 1; i <= numBits; i++) {
     rc = iBSR->peek(peekVal, i);
+    ASSERT_EQ(rc, CMNSTRM_OK);
     rc = iBSR->read(readVal, i);
+    ASSERT_EQ(rc, CMNSTRM_OK);
     ASSERT_EQ(peekVal, readVal);
   }
 }

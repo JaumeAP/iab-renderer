@@ -410,7 +410,7 @@ ReturnCode BitStreamReaderT<StreamType>::sync(const uint8_t *iVal,
     //
     stream_->seekg(-iNumBytes, std::ios::cur);
 
-    bitCount_ -= (iNumBytes << 3);
+    bitCount_ -= static_cast<BitCount_t>(iNumBytes) << 3;
 
     return status();
   } else {
@@ -489,7 +489,7 @@ ReturnCode BitStreamReaderT<StreamType>::sync(const uint8_t *iVal,
     //
     stream_->seekg(-iNumBytes, std::ios::cur);
 
-    bitCount_ -= (iNumBytes << 3);
+    bitCount_ -= static_cast<BitCount_t>(iNumBytes) << 3;
 
     return status();
   } else {

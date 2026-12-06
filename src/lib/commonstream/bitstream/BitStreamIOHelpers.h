@@ -714,7 +714,14 @@ ReturnCode read(BitStreamReaderT<StreamType> &bsr, PackedLength &oVal) {
   if (l < 128) {
     oVal.length_ = l;
   } else {
-    rc = bsr.read(oVal.length_, ((l & 0x7F) + 1) << 3);
+    // The value is the next (l & 0x7F) + 1 bytes. read() takes the bit count as
+    // uint8_t, so a length longer than the length field is refused.
+    uint32_t numBytes = (l & 0x7F) + 1;
+    if (numBytes > sizeof(oVal.length_)) {
+      oVal.length_ = 0;
+      return CMNSTRM_PARAMS_BAD;
+    }
+    rc = bsr.read(oVal.length_, static_cast<uint8_t>(numBytes << 3));
   }
 
   return rc;
