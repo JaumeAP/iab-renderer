@@ -48,6 +48,5 @@ if(DOXYGEN_FOUND)
   doxygen_add_docs(doxygen include src/lib)
 endif()
 
-# tests
-
-add_subdirectory(tests)
+# tests: XCTest bundles (tests/Unit_Tests/*.mm), built and run by iab-render-core (its project.yml and ci/run-tests.sh),
+# which uses this branch as its iablib/ submodule.
