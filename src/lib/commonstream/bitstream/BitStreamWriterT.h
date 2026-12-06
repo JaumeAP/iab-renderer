@@ -186,12 +186,24 @@ namespace CommonStream
 
     template<typename StreamType>
     BitStreamWriterT<StreamType>::BitStreamWriterT()
+        :
+        stream_(nullptr)
+#ifdef CMNSTRM_USE_CHECK_SUM
+        , hash_(nullptr)
+        , CRC_(nullptr)
+#endif // #ifdef CMNSTRM_USE_CHECK_SUM
     {
         Init();
     }
 
     template<typename StreamType>
     BitStreamWriterT<StreamType>::BitStreamWriterT(char *iBuffer, BitCount_t iBufferLength)
+        :
+        stream_(nullptr)
+#ifdef CMNSTRM_USE_CHECK_SUM
+        , hash_(nullptr)
+        , CRC_(nullptr)
+#endif // #ifdef CMNSTRM_USE_CHECK_SUM
     {
         ReturnCode rc = Init(iBuffer, iBufferLength);
         if ( rc != CMNSTRM_OK )
@@ -202,6 +214,12 @@ namespace CommonStream
 
     template<typename StreamType>
     BitStreamWriterT<StreamType>::BitStreamWriterT(const BitStreamWriterT<StreamType> &bs2)
+        :
+        stream_(nullptr)
+#ifdef CMNSTRM_USE_CHECK_SUM
+        , hash_(nullptr)
+        , CRC_(nullptr)
+#endif // #ifdef CMNSTRM_USE_CHECK_SUM
     {
         ReturnCode rc = Init(bs2);
         if ( rc != CMNSTRM_OK )
@@ -212,6 +230,12 @@ namespace CommonStream
 
     template<typename StreamType>
     BitStreamWriterT<StreamType>::BitStreamWriterT(unsigned char *iBuffer, BitCount_t iBufferLength)
+        :
+        stream_(nullptr)
+#ifdef CMNSTRM_USE_CHECK_SUM
+        , hash_(nullptr)
+        , CRC_(nullptr)
+#endif // #ifdef CMNSTRM_USE_CHECK_SUM
     {
         ReturnCode rc = Init(iBuffer, iBufferLength);
         if ( rc != CMNSTRM_OK )

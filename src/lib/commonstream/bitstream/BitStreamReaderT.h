@@ -239,12 +239,24 @@ namespace CommonStream
 
     template<typename StreamType>
     BitStreamReaderT<StreamType>::BitStreamReaderT()
+        :
+        stream_(nullptr)
+#ifdef CMNSTRM_USE_CHECK_SUM
+        , hash_(nullptr)
+        , CRC_(nullptr)
+#endif // #ifdef CMNSTRM_USE_CHECK_SUM
     {
         Init();
     }
 
     template<typename StreamType>
     BitStreamReaderT<StreamType>::BitStreamReaderT(const BitStreamReaderT<StreamType> &bs2)
+        :
+        stream_(nullptr)
+#ifdef CMNSTRM_USE_CHECK_SUM
+        , hash_(nullptr)
+        , CRC_(nullptr)
+#endif // #ifdef CMNSTRM_USE_CHECK_SUM
     {
         ReturnCode rc = Init(bs2);
         if ( rc != CMNSTRM_OK )
@@ -255,6 +267,12 @@ namespace CommonStream
 
     template<typename StreamType>
     BitStreamReaderT<StreamType>::BitStreamReaderT(const char *iBuffer, BitCount_t iBufferLength)
+        :
+        stream_(nullptr)
+#ifdef CMNSTRM_USE_CHECK_SUM
+        , hash_(nullptr)
+        , CRC_(nullptr)
+#endif // #ifdef CMNSTRM_USE_CHECK_SUM
     {
         ReturnCode rc = Init(iBuffer, iBufferLength);
         if ( rc != CMNSTRM_OK )
