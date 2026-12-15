@@ -44,7 +44,7 @@ and `tools/test_units.py` (`--mode {release,asan,tsan}`, `--all`, `--only PATH`)
 incremental helpers are in `tools/incremental.py`. The pre-commit hook uses the directory in
 `IAB_CHECK_SCRATCH`, or `iab-renderer-check` under the temporary folder.
 
-The `HrirSet_Test.mm` unit test is reported as not implemented, and never as passed. The GoogleTest
+The GoogleTest
 sources build with the shim in `tests/GoogleTest_Unit_Tests/gtest_xctest` into one bundle that
 every tier runs.
 
