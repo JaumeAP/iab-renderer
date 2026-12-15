@@ -4,10 +4,10 @@
 # Usage: tools/check.sh [quick|full|deep|weekly] <scratch-dir>
 #
 # Each tier runs everything of the tiers before it:
-# quick (default, while working): formatting, spelling, Python lint, release library build,
-#   unit tests whose inputs changed.
-# full (the pre-commit hook): every unit test, static analysis, mypy --strict,
-#   the shell lint of this folder's scripts, repository audit.
+# quick (default, while working): formatting, spelling, Python lint, the CMake release build of
+#   the libraries and the Catch2 unit tests (incremental), every unit test under CTest.
+# full (the pre-commit hook): static analysis, mypy --strict, the shell lint of this folder's
+#   scripts, repository audit.
 # deep (manual): the ASan and UBSan build and every unit test, then semgrep.
 # weekly (manual, scheduled): the TSan build and every unit test.
 #
@@ -63,16 +63,22 @@ codespell README.md tools .githooks
 echo "== python lint (ruff)"
 ruff check --no-cache tools
 
-echo "== library build (release)"
-"$python" "$tools/build_lib.py" "$scratch"
+# Configure (Apple clang through xcrun, Ninja, -O2, warnings as errors), build incrementally and run every Catch2 test
+# executable with CTest, in <scratch>/cmake-<name>. Catch2 3 is found through CMAKE_PREFIX_PATH (environment).
+cmake_build_and_test() {
+    build_dir=$scratch/cmake-$1
+    shift
+    # -O2 without a build type: NDEBUG stays undefined, so the assertions of the library run in the tests.
+    cmake -S "$root" -B "$build_dir" -G Ninja -DCMAKE_CXX_FLAGS=-O2 \
+        -DCMAKE_C_COMPILER="$(xcrun -f clang)" -DCMAKE_CXX_COMPILER="$(xcrun -f clang++)" \
+        -DCMAKE_OSX_SYSROOT="$(xcrun --show-sdk-path)" -DCMAKE_OSX_ARCHITECTURES=arm64 \
+        -DIABLIB_STRICT_WARNINGS=ON "$@" >/dev/null
+    cmake --build "$build_dir"
+    ctest --test-dir "$build_dir" --no-tests=error --output-on-failure -j 4
+}
 
-if [ "$rank" -ge 1 ]; then
-    echo "== unit tests (release, all)"
-    "$python" "$tools/test_units.py" "$scratch" --all
-else
-    echo "== unit tests (release, changed only)"
-    "$python" "$tools/test_units.py" "$scratch"
-fi
+echo "== library build and unit tests (release, CTest)"
+cmake_build_and_test release
 
 if [ "$rank" -ge 1 ]; then
     echo "== static analysis"
@@ -94,8 +100,7 @@ fi
 
 if [ "$rank" -ge 2 ]; then
     echo "== sanitizer build and unit tests (ASan, UBSan, every report fatal)"
-    "$python" "$tools/build_lib.py" "$scratch" --mode asan
-    "$python" "$tools/test_units.py" "$scratch" --mode asan --all
+    cmake_build_and_test asan -DIABLIB_SANITIZE=asan
 
     echo "== semgrep (p/c, p/security-audit)"
     # Settings, log and version cache go into the scratch directory, not the home folder.
@@ -108,8 +113,7 @@ fi
 
 if [ "$rank" -ge 3 ]; then
     echo "== thread sanitizer build and unit tests (TSan, every report fatal)"
-    "$python" "$tools/build_lib.py" "$scratch" --mode tsan
-    "$python" "$tools/test_units.py" "$scratch" --mode tsan --all
+    cmake_build_and_test tsan -DIABLIB_SANITIZE=tsan
 fi
 
 echo "== all checks passed ($tier)"
