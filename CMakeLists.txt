@@ -1,10 +1,6 @@
 cmake_minimum_required (VERSION 3.9)
 project(IABLib)
 
-# includes
-
-include_directories(include src/lib)
-
 # library
 
 file(GLOB_RECURSE LIB_SRC_FILES CONFIGURE_DEPENDS src/lib/*.cpp)
@@ -13,21 +9,44 @@ if(NOT APPLE)
   list(REMOVE_ITEM LIB_SRC_FILES ${PROJECT_SOURCE_DIR}/src/lib/coreutils/VectDSPMacAccelerate.cpp)
 endif()
 
-add_library(${PROJECT_NAME} ${LIB_SRC_FILES})
+# Two libraries. IABLibCore (IABLib::core): the element model, parser, packer, validator, DLC, bit and byte streams
+# and wave helpers; it needs no framework. IABLib (IABLib::renderer): the renderers and their configuration
+# (renderer/, renderutils/, the VectDSP vector code), on top of IABLibCore.
+set(LIB_CORE_SRC_FILES ${LIB_SRC_FILES})
+list(FILTER LIB_CORE_SRC_FILES EXCLUDE REGEX "/src/lib/(renderer|renderutils)/|/src/lib/coreutils/VectDSP")
+set(LIB_RENDERER_SRC_FILES ${LIB_SRC_FILES})
+list(REMOVE_ITEM LIB_RENDERER_SRC_FILES ${LIB_CORE_SRC_FILES})
+
+add_library(IABLibCore ${LIB_CORE_SRC_FILES})
+add_library(IABLib::core ALIAS IABLibCore)
+set_target_properties(IABLibCore PROPERTIES EXPORT_NAME core)
+target_include_directories(IABLibCore PUBLIC
+  $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include> $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src/lib>
+  $<INSTALL_INTERFACE:include/IABLib> $<INSTALL_INTERFACE:include/IABLib/lib>)
+
+add_library(${PROJECT_NAME} ${LIB_RENDERER_SRC_FILES})
+add_library(IABLib::renderer ALIAS ${PROJECT_NAME})
+set_target_properties(${PROJECT_NAME} PROPERTIES EXPORT_NAME renderer)
+target_link_libraries(${PROJECT_NAME} PUBLIC IABLibCore)
 
 # The multi-threaded renderer (IABRendererMTInterface, enabled by IABDataTypes.h on Linux and macOS), on POSIX threads
 find_package(Threads REQUIRED)
-target_link_libraries(${PROJECT_NAME} Threads::Threads)
+target_link_libraries(${PROJECT_NAME} PUBLIC Threads::Threads)
 
 if(APPLE)
   find_library(ACCEL_UNIT Accelerate)
   if (NOT ACCEL_UNIT)
     message(FATAL_ERROR "MacOS Accelerate Framework not found")
   endif()
-  target_link_libraries(${PROJECT_NAME} ${ACCEL_UNIT})
+  # By name, not by the path find_library found, so that the installed package does not hold the SDK's path.
+  target_link_libraries(${PROJECT_NAME} PUBLIC "-framework Accelerate")
 endif()
 
-install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+install(TARGETS IABLibCore ${PROJECT_NAME} EXPORT IABLibTargets LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+install(DIRECTORY include/ DESTINATION include/IABLib FILES_MATCHING PATTERN "*.h")
+install(DIRECTORY src/lib/ DESTINATION include/IABLib/lib FILES_MATCHING PATTERN "*.h")
+install(EXPORT IABLibTargets NAMESPACE IABLib:: DESTINATION lib/cmake/IABLib)
+install(FILES cmake/IABLibConfig.cmake DESTINATION lib/cmake/IABLib)
 
 # sample app
 
@@ -48,5 +67,4 @@ if(DOXYGEN_FOUND)
   doxygen_add_docs(doxygen include src/lib)
 endif()
 
-# tests: XCTest bundles (tests/Unit_Tests/*.mm), built and run by JaumeAP/render-core (its project.yml and
-# ci/run-tests.sh), which uses this branch as its iab-renderer/ submodule.
+# tests: XCTest bundles (tests/Unit_Tests/*.mm and the GoogleTest sources), built and run by tools/test_units.py.

@@ -36,9 +36,7 @@ GTEST_LABEL = "GoogleTest"
 BUNDLE_TIMEOUT_SECONDS = 600
 # Known gaps: sources that cannot be built from this repository. Reported as not
 # implemented, never as passed.
-KNOWN_GAPS = {
-    "tests/Unit_Tests/binaural/HrirSet_Test.mm": "includes hrir_set.h, which is not in this repository",
-}
+KNOWN_GAPS: dict[str, str] = {}
 
 
 def symbol_list(flag: str, obj: str) -> set[str]:
