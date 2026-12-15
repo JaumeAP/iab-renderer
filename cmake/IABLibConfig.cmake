@@ -4,3 +4,5 @@
 include(CMakeFindDependencyMacro)
 find_dependency(Threads)
 include("${CMAKE_CURRENT_LIST_DIR}/IABLibTargets.cmake")
+# The renderer configurations installed with the package (configurations/ of the source tree).
+get_filename_component(IABLib_CONFIGURATIONS_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../share/IABLib/configurations" ABSOLUTE)

@@ -47,6 +47,8 @@ install(DIRECTORY include/ DESTINATION include/IABLib FILES_MATCHING PATTERN "*.
 install(DIRECTORY src/lib/ DESTINATION include/IABLib/lib FILES_MATCHING PATTERN "*.h")
 install(EXPORT IABLibTargets NAMESPACE IABLib:: DESTINATION lib/cmake/IABLib)
 install(FILES cmake/IABLibConfig.cmake DESTINATION lib/cmake/IABLib)
+# The loudspeaker configurations of the renderer, read at run time: IABLib_CONFIGURATIONS_DIR in the package.
+install(DIRECTORY configurations/ DESTINATION share/IABLib/configurations)
 
 # sample app
 
