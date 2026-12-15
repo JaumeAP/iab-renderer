@@ -1,6 +1,29 @@
 cmake_minimum_required (VERSION 3.9)
 project(IABLib)
 
+if(NOT DEFINED CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+endif()
+
+# The checks of tools/check.sh: the warnings it treats as errors, and its sanitizer builds (asan: address and undefined
+# behaviour; tsan: threads).
+option(IABLIB_STRICT_WARNINGS "Treat the warnings of tools/check.sh as errors" OFF)
+set(IABLIB_SANITIZE "" CACHE STRING "Sanitizer build: empty, asan or tsan")
+# On the libraries and the tests only, as the checks always were: the sample app is not checked.
+set(IABLIB_CHECK_WARNINGS "")
+if(IABLIB_STRICT_WARNINGS)
+  set(IABLIB_CHECK_WARNINGS -Wall -Wextra -Wshadow -Wconversion -Wsign-conversion -Werror)
+endif()
+if(IABLIB_SANITIZE STREQUAL "asan")
+  add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
+  add_link_options(-fsanitize=address,undefined)
+elseif(IABLIB_SANITIZE STREQUAL "tsan")
+  add_compile_options(-fsanitize=thread -fno-omit-frame-pointer -g)
+  add_link_options(-fsanitize=thread)
+elseif(NOT IABLIB_SANITIZE STREQUAL "")
+  message(FATAL_ERROR "IABLIB_SANITIZE must be empty, asan or tsan, not ${IABLIB_SANITIZE}")
+endif()
+
 # library
 
 file(GLOB_RECURSE LIB_SRC_FILES CONFIGURE_DEPENDS src/lib/*.cpp)
@@ -28,6 +51,8 @@ add_library(${PROJECT_NAME} ${LIB_RENDERER_SRC_FILES})
 add_library(IABLib::renderer ALIAS ${PROJECT_NAME})
 set_target_properties(${PROJECT_NAME} PROPERTIES EXPORT_NAME renderer)
 target_link_libraries(${PROJECT_NAME} PUBLIC IABLibCore)
+target_compile_options(IABLibCore PRIVATE ${IABLIB_CHECK_WARNINGS})
+target_compile_options(${PROJECT_NAME} PRIVATE ${IABLIB_CHECK_WARNINGS})
 
 # The multi-threaded renderer (IABRendererMTInterface, enabled by IABDataTypes.h on Linux and macOS), on POSIX threads
 find_package(Threads REQUIRED)
@@ -69,4 +94,13 @@ if(DOXYGEN_FOUND)
   doxygen_add_docs(doxygen include src/lib)
 endif()
 
-# tests: XCTest bundles (tests/Unit_Tests/*.mm and the GoogleTest sources), built and run by tools/test_units.py.
+# tests: the unit tests on Catch2 (tests/Unit_Tests and the upstream tests of tests/Upstream_Unit_Tests), under
+# CTest, when this is the top-level project
+
+if(PROJECT_IS_TOP_LEVEL)
+  include(CTest)
+  if(BUILD_TESTING)
+    add_subdirectory(tests/Unit_Tests)
+    add_subdirectory(tests/Upstream_Unit_Tests)
+  endif()
+endif()
