@@ -54,6 +54,13 @@
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
 
+// Asserts that a pthread call succeeded. The (void) keeps the return value
+// from being reported as unused when assert is compiled out (NDEBUG).
+inline void checkPthread(int retval) {
+  assert(retval == 0);
+  (void)retval;
+}
+
 /**
  *  Representations of the Mutex and Condition variable classes
  * for use ny multi threaded IAB renderer entities.
@@ -65,46 +72,20 @@ public:
   // Wrapper for pthread_cond_t
   class IABCondition {
   public:
-    IABCondition() {
-      int retval = pthread_cond_init(&condVar_, NULL);
-      assert(retval == 0);
-      (void)retval; // unused when assert is compiled out (NDEBUG)
-    }
-    ~IABCondition() {
-      int retval = pthread_cond_destroy(&condVar_);
-      assert(retval == 0);
-      (void)retval;
-    }
-    void signal() {
-      int retval = pthread_cond_signal(&condVar_);
-      assert(retval == 0);
-      (void)retval;
-    }
-    void broadcast() {
-      int retval = pthread_cond_broadcast(&condVar_);
-      assert(retval == 0);
-      (void)retval;
-    }
+    IABCondition() { checkPthread(pthread_cond_init(&condVar_, NULL)); }
+    ~IABCondition() { checkPthread(pthread_cond_destroy(&condVar_)); }
+    void signal() { checkPthread(pthread_cond_signal(&condVar_)); }
+    void broadcast() { checkPthread(pthread_cond_broadcast(&condVar_)); }
     void wait(IABMutex &mutex) {
-      int retval = pthread_cond_wait(&condVar_, &mutex.mutex_);
-      assert(retval == 0);
-      (void)retval;
+      checkPthread(pthread_cond_wait(&condVar_, &mutex.mutex_));
     }
 
   private:
     pthread_cond_t condVar_;
   };
 
-  IABMutex() {
-    int retval = pthread_mutex_init(&mutex_, NULL);
-    assert(retval == 0);
-    (void)retval;
-  }
-  ~IABMutex() {
-    int retval = pthread_mutex_destroy(&mutex_);
-    assert(retval == 0);
-    (void)retval;
-  }
+  IABMutex() { checkPthread(pthread_mutex_init(&mutex_, NULL)); }
+  ~IABMutex() { checkPthread(pthread_mutex_destroy(&mutex_)); }
   void lock() {
     // Most holders keep it for one short vector add: spin a little before
     // sleeping in the kernel.
@@ -116,15 +97,9 @@ public:
       __asm__ __volatile__("yield");
 #endif
     }
-    int retval = pthread_mutex_lock(&mutex_);
-    assert(retval == 0);
-    (void)retval;
+    checkPthread(pthread_mutex_lock(&mutex_));
   }
-  void unlock() {
-    int retval = pthread_mutex_unlock(&mutex_);
-    assert(retval == 0);
-    (void)retval;
-  }
+  void unlock() { checkPthread(pthread_mutex_unlock(&mutex_)); }
 
 private:
   static const int kSpinTries = 64;
