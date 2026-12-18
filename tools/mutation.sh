@@ -9,6 +9,7 @@
 #   MUTATION_PATHS  folder whose sources are mutated (default src/lib/renderer/).
 #   MUTATION_TESTS  regular expression of the CTest tests that run on each mutant (default: all).
 #   MUTATION_JOBS   parallel mutant runs (default: the number of CPUs).
+#   MUTATION_ALLOW_EMPTY=1  accept a run in which no mutant was run (default: that exits 1).
 #   LLVM_DIR        LLVM 18 with clang and libLLVM.dylib, built with RTTI, which Mull needs
 #                   (default ~/.local/opt/llvm-18.1.8-dylib).
 #   LIBCXX_DIR      libc++ 18 headers (default ~/.local/opt/libcxx-18.1.8).
@@ -20,7 +21,9 @@
 # mutants it did not kill before. It prints one progress line every 10 seconds.
 #
 # Exit status: 0 when every mutant of the changed lines is killed (or no line changed), 1 when one
-# survives or a step fails, 127 when a tool is missing (the gate reports "not run").
+# survives, no mutant ran or a step fails, 2 on a usage error, 127 when a tool is missing (the gate
+# reports "not run"). Untracked new sources are listed but Mull mutates only lines git sees as changed,
+# so add a new file with git add first.
 
 set -eu
 
@@ -73,7 +76,8 @@ git rev-parse --verify --quiet "$base^{commit}" >/dev/null || {
 }
 
 # The lines to mutate: what differs from the base, in the mutation paths.
-changed=$(git diff --name-only "$base" -- "$paths" | grep -E '\.(cpp|h|hpp)$' || true)
+changed=$({ git diff --name-only "$base" -- "$paths"; git ls-files --others --exclude-standard -- "$paths"; } |
+    sort -u | grep -E '\.(cpp|h|hpp)$' || true)
 if [ -z "$changed" ]; then
     say "no source line under $paths differs from $base: nothing to mutate"
     exit 0
@@ -85,7 +89,7 @@ fi
 
 # Mull reads its configuration while the sources compile, so a change of the diff needs the changed
 # files compiled again, together with those that left the diff.
-stamp="$base $paths $plugin $llvm $(git rev-parse "$base") $(git diff "$base" -- "$paths" | shasum | cut -d' ' -f1)"
+stamp="$base $paths $plugin $llvm $libcxx $unmutated $root $(git rev-parse "$base") $(git diff "$base" -- "$paths" | shasum | cut -d' ' -f1)"
 if [ ! -f "$work/stamp" ] || [ "$(cat "$work/stamp")" != "$stamp" ]; then
     if [ -f "$work/changed" ]; then
         { cat "$work/changed"; printf '%s\n' "$changed"; } | sort -u | while read -r file; do
@@ -150,7 +154,7 @@ rm -f "$work/ninja.rc"
     }
     /error:|FAILED/ { print }
 ' >"$work/build.log" || true
-if [ "$(cat "$work/ninja.rc" 2>/dev/null)" != 0 ] || grep -q 'error:\|FAILED' "$work/build.log"; then
+if [ "$(cat "$work/ninja.rc" 2>/dev/null)" != 0 ]; then
     tail -20 "$work/build.log" >&2
     exit 1
 fi
@@ -208,9 +212,16 @@ done
 sort -u "$work/killed" -o "$work/killed"
 sort -u "$work/survived" -o "$work/survived"
 # Same mutant, same text apart from the verdict word.
-sed -E 's/(Killed|Survived)//' "$work/killed" | sort -u >"$work/killed.key"
-sed -E 's/(Killed|Survived)//' "$work/survived" | sort -u >"$work/survived.key"
+sed -E 's/: warning: (Killed|Survived):/: warning:/' "$work/killed" | sort -u >"$work/killed.key"
+sed -E 's/: warning: (Killed|Survived):/: warning:/' "$work/survived" | sort -u >"$work/survived.key"
 comm -13 "$work/killed.key" "$work/survived.key" >"$work/survivors"
+
+# Nothing was mutated: a comment-only change, a new file Mull does not see until it is added to git, or
+# a plugin or reporter that did not work. That is not a pass.
+if [ ! -s "$work/killed.key" ] && [ ! -s "$work/survived.key" ] && [ "${MUTATION_ALLOW_EMPTY:-0}" != 1 ]; then
+    echo "mutation: no mutant was run for the changed lines (a new file needs git add; set MUTATION_ALLOW_EMPTY=1 for a change without code)" >&2
+    exit 1
+fi
 
 if [ -s "$work/survivors" ]; then
     echo "mutation: $(wc -l <"$work/survivors" | tr -d ' ') mutants survive:" >&2
