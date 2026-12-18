@@ -1,5 +1,6 @@
 cmake_minimum_required (VERSION 3.9)
 project(IABLib)
+include(cmake/BuildStandard.cmake)
 
 if(NOT DEFINED CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 17)
