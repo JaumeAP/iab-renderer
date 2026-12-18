@@ -240,18 +240,21 @@ vbapError VBAPRenderer::RenderLFEChannel(vbapRendererLFEChannel *iLFEChannel) {
 // VBAPRenderer::CleanupPreviouslyRendered() implementation
 void VBAPRenderer::CleanupPreviouslyRendered() {
 
+  // One pass that keeps the touched entries in their order. Erasing the
+  // untouched ones one at a time moved the rest of the vector for each of
+  // them, which dominated the rendering time of the single-threaded renderer.
+  previouslyRenderedExtendedSources_.erase(
+      std::remove_if(previouslyRenderedExtendedSources_.begin(),
+                     previouslyRenderedExtendedSources_.end(),
+                     [](vbapRendererExtendedSource const &iSource) {
+                       return !iSource.touched_;
+                     }),
+      previouslyRenderedExtendedSources_.end());
+
   for (std::vector<vbapRendererExtendedSource>::iterator iter =
            previouslyRenderedExtendedSources_.begin();
-       iter != previouslyRenderedExtendedSources_.end();) {
-    if (!(*iter).touched_) {
-
-      std::vector<vbapRendererExtendedSource>::iterator tmpIter = iter;
-      iter = previouslyRenderedExtendedSources_.erase(tmpIter);
-    } else {
-
-      (*iter).touched_ = false;
-      ++iter;
-    }
+       iter != previouslyRenderedExtendedSources_.end(); ++iter) {
+    (*iter).touched_ = false;
   }
 
   RebuildPreviouslyRenderedIndex();
