@@ -50,9 +50,9 @@ namespace {
 
 // Implementation limit of the parser (kMaxDefinitionNestingDepth in
 // IABElements.cpp), not a value of ST 2098-2: 16 levels of bed sub-element
-// nesting. A chain of N bed
-// definitions, each the sub-element of the previous, parses with nesting depth
-// N - 1, so 17 beds are the deepest accepted and 18 the first refused.
+// nesting. A chain of N bed definitions, each the sub-element of the previous,
+// parses with nesting depth N - 1, so 17 beds are the deepest accepted and 18
+// the first refused.
 iabError ParseBedChain(uint32_t iBedCount) {
   IABBedDefinition *bed = new IABBedDefinition(kIABFrameRate_24FPS);
   for (uint32_t i = 1; i < iBedCount; i++) {

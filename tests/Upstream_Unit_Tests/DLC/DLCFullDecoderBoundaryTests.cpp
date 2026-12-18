@@ -81,11 +81,12 @@ void setRice(dlc::AudioData &iAd, bool i96, uint8_t iBlock,
   }
 }
 
-// An order 1 predictor whose coefficient K (index 0 of the array) is 0. The
-// direct form coefficient is a1 = (0 - 512) * 2048 = -2^20, that is -1.0 in
-// Q20, so the synthesis filter is y[n] = x[n] + y[n-1]: a running sum of the
-// residuals. The offset coefficient is negative, so a sanitizer build of these
-// tests catches a return to shifting it left, which is undefined.
+// An order 1 predictor whose coefficient K[1] is 0 (the whole K array is
+// zeroed). The direct form coefficient is a1 = (0 - 512) * 2048 = -2^20, that
+// is -1.0 in Q20, so the synthesis filter is y[n] = x[n] + y[n-1]: a running
+// sum of the residuals. The offset coefficient is negative, so a sanitizer
+// build of these tests catches a return to shifting it left, which is
+// undefined.
 void setRunningSumRegion(dlc::PredRegion &iPr, dlc::uint4_t iLength) {
   dlc::uint10_t k[32] = {0};
   iPr.setOrder(1);
