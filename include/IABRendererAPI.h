@@ -234,8 +234,10 @@ public:
    * iThreadPoolSize to "1", though allowed, is generally not recommended.
    *
    * Each object and bed goes to a fixed worker thread, so the same input and
-   * the same iThreadPoolSize give bit-identical output on every run. Different
-   * values of iThreadPoolSize can differ in the last bit of some samples.
+   * the same iThreadPoolSize give bit-identical output on every run, on the
+   * same machine and build and when every worker thread could be created.
+   * Different values of iThreadPoolSize can differ in the last bit of some
+   * samples.
    *
    * @memberof IABRendererMTInterface
    *

@@ -1332,7 +1332,7 @@ public:
                    IABRenderedOutputChannelCountType iOutputChannelCount,
                    IABRenderedOutputSampleCountType iOutputSampleBufferCount);
 
-  // Returns the job queue (shared by all threads)
+  // Returns the shared queue of asset jobs (see renderJobQueue_)
   std::queue<QueueJobParam> *jobQueue() { return &renderJobQueue_; }
 
   // Returns the object and bed job queue of one thread (see threadJobQueues_)
@@ -1542,7 +1542,7 @@ private:
   // thread order: with a shared queue the grouping of these float sums, and
   // so the last bit of some samples, changed from run to run.
   std::vector<std::queue<QueueJobParam>> threadJobQueues_;
-  uint32_t nextJobThread_; // the thread the next object or bed job goes to
+  uint32_t nextJobThread_ = 0; // the thread the next object or bed job goes to
 
   // Queues jobParameterCarrier_ as an object or bed job of the next thread.
   // Call with jobQueueMutex locked.
@@ -1631,7 +1631,7 @@ private:
   // Mutex for accessing cross-frame gains cache.
   IABMutex gainsHistoryMutex;
 
-  // Mutex for accessing job queue.
+  // Mutex for accessing the job queues (the shared one and the threads' own).
   IABMutex jobQueueMutex;
 
   // Condition variable for job queue.

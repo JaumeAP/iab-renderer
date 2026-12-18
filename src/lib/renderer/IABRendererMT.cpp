@@ -100,10 +100,10 @@ void *MTRenderThreadWorker(void *iParam) {
   // Loop to end of program rendering
   while (true) {
     // *****  MT critical section  *****
-    // lock mutex for access job queue
+    // lock mutex for access to the job queues
     rendererMT->lockJobQueueMutex();
 
-    // In worker threads, if job queu is empty, wait on condition
+    // In worker threads, if both job queues are empty, wait on condition
     // Use while instead of if to overcome supurious signal
     while (jobQueue->empty() && myJobQueue->empty() &&
            !rendererMT->doTerminate()) {
@@ -431,7 +431,6 @@ IABRendererMT::IABRendererMT(RenderUtils::IRendererConfiguration &iConfig,
   vectDSP_ = NULL;
 
   doTerminate_ = false;
-  nextJobThread_ = 0;
   errorCode_ = kIABNoError;
   warningCode_ = kIABNoError;
 
@@ -716,7 +715,6 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
 
   threads_.resize(threadPoolSize_);
   threadJobQueues_.resize(threadPoolSize_);
-  nextJobThread_ = 0;
 
   // One set of output channel mutexes per thread, sized before any renderer
   // takes a reference to its set.
