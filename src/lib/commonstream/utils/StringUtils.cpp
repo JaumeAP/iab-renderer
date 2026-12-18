@@ -124,7 +124,7 @@ std::string UTF8::ws2utf8(const std::wstring &wstr) {
 }
 
 unsigned int UTF8::nbts(unsigned char s) {
-  int m = 0;
+  int const m = 0;
 
   for (int bit = 0; bit < 8; bit++) {
     if (((s << bit) & 0x80) == 0) {

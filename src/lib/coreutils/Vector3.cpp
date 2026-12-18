@@ -37,8 +37,4 @@
  */
 
 #include "coreutils/Vector3.h"
-#include <sstream>
-#include <vector>
-#include <iterator>
-#include <iomanip>
 #include <stdlib.h>

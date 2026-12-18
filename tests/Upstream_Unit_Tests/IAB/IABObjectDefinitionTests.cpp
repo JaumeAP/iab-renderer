@@ -27,11 +27,19 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
+#include "common/IABConstants.h"
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "common/IABElements.h"
 #include "IABUtilities.h"
+#include <cstddef>
+#include <cstdint>
+#include <cmath>
+#include <sstream>
+#include <ios>
 #include <vector>
 
 using namespace SMPTE::ImmersiveAudioBitstream;

@@ -27,11 +27,19 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include <cstdint>
+#include <cmath>
 #include <cstring>
 
+#include "IABDataTypes.h"
+#include "IABErrors.h"
 #include "common/IABConstants.h"
 #include "renderer/IABTransform/IABTransform.h"
 #include "coreutils/CoreDefines.h"
+#include "renderer/IABTransform/MDAToIABCoordCvtConsts.h"
+#include "coreutils/Matrix3.h"
+#include "renderer/IABTransform/IABTransformDataType.h"
+#include "coreutils/Vector3.h"
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
@@ -312,8 +320,8 @@ void IABTransform::initMDAToIABConversionTables() {
   // Initialise basis matrices
 
   for (int32_t i = 0; i < num_patches; i++) {
-    CoreUtils::Matrix3 mdaBasis(mda_inv_basis_table[i]);
-    CoreUtils::Matrix3 iabBasis(iab_basis_table[i]);
+    CoreUtils::Matrix3 const mdaBasis(mda_inv_basis_table[i]);
+    CoreUtils::Matrix3 const iabBasis(iab_basis_table[i]);
     mda_inv_basis[i] = mdaBasis;
     iab_basis[i] = iabBasis;
   }
@@ -402,7 +410,7 @@ iabError IABTransform::TransformIAB1DSpreadToVBAPExtent(
   }
 
   // Divergence is set to 0 always
-  float divergence = 0.0;
+  float const divergence = 0.0;
 
   // Work variable for output from spread1dToAperture()
   float aperture = 0.0;
@@ -438,8 +446,8 @@ iabError IABTransform::TransformCartesianVBAPToIAB(const PyraMesaValueX &iVBAPX,
 
   CoreUtils::Vector3 iab_pos(0, 0, 0); // working IAB position
 
-  CoreUtils::Vector3 mda_pos(iVBAPX, iVBAPY,
-                             iVBAPZ); // input MDA position for conversion
+  CoreUtils::Vector3 const mda_pos(iVBAPX, iVBAPY,
+                                   iVBAPZ); // input MDA position for conversion
 
   // Iterate over all pyra-mesa patches, looking for those that intersect with
   // the MDA position
@@ -459,9 +467,9 @@ iabError IABTransform::TransformCartesianVBAPToIAB(const PyraMesaValueX &iVBAPX,
 
     // Compute the number of the patch's basis vectors that contribute to the
     // position
-    int32_t numNonZeroCoeffs = ((coefs.getX() > CoreUtils::kEPSILON) +
-                                (coefs.getY() > CoreUtils::kEPSILON) +
-                                (coefs.getZ() > CoreUtils::kEPSILON));
+    int32_t const numNonZeroCoeffs = ((coefs.getX() > CoreUtils::kEPSILON) +
+                                      (coefs.getY() > CoreUtils::kEPSILON) +
+                                      (coefs.getZ() > CoreUtils::kEPSILON));
 
     // Convert the position to the IAB coordinate system assuming that the
     // coordinates in the patch's basis in the MDA space are equal to the
@@ -640,7 +648,7 @@ void IABTransform::shoeboxTransform(float frontPos, float frPos, float zPos,
     // speaker to listener)
     float slope = 0.0;
     bool sinf = false;
-    float xabs = fabs(x);
+    float const xabs = fabs(x);
     if (xabs != 0)
       slope = y / xabs;
     else
@@ -653,10 +661,12 @@ void IABTransform::shoeboxTransform(float frontPos, float frPos, float zPos,
       ySide = ySide + (1.0f - ySide) * ((z - 0.5f) * 2);
     }
 
-    float ys1 = scaledSpeakerCoordinates[c_roomRightFrontSideSpeakerTop][1];
-    float xs1 = scaledSpeakerCoordinates[c_roomRightFrontSideSpeakerTop][0];
-    float ys2 = scaledSpeakerCoordinates[c_roomRightFrontSpeakerTop][1];
-    float xs2 = scaledSpeakerCoordinates[c_roomRightFrontSpeakerTop][0];
+    float const ys1 =
+        scaledSpeakerCoordinates[c_roomRightFrontSideSpeakerTop][1];
+    float const xs1 =
+        scaledSpeakerCoordinates[c_roomRightFrontSideSpeakerTop][0];
+    float const ys2 = scaledSpeakerCoordinates[c_roomRightFrontSpeakerTop][1];
+    float const xs2 = scaledSpeakerCoordinates[c_roomRightFrontSpeakerTop][0];
 
     // Set listener z coordinate
     if ((slope >= 1.0) || sinf) {
@@ -693,7 +703,7 @@ void IABTransform::shoeboxTransform(float frontPos, float frPos, float zPos,
     // to listener)
     float slope = 0.0;
     bool sinf = false;
-    float xabs = fabs(x);
+    float const xabs = fabs(x);
     if (xabs > kEPSILON)
       slope = -y / xabs;
     else
@@ -705,10 +715,12 @@ void IABTransform::shoeboxTransform(float frontPos, float frPos, float zPos,
     if (z > 0.5)
       ySide = ySide + (1.0f - ySide) * ((z - 0.5f) * 2);
 
-    float ys1 = -scaledSpeakerCoordinates[c_roomRightRearSideSpeakerTop][1];
-    float xs1 = scaledSpeakerCoordinates[c_roomRightRearSideSpeakerTop][0];
-    float ys2 = -scaledSpeakerCoordinates[c_roomRightRearSpeakerTop][1];
-    float xs2 = scaledSpeakerCoordinates[c_roomRightRearSpeakerTop][0];
+    float const ys1 =
+        -scaledSpeakerCoordinates[c_roomRightRearSideSpeakerTop][1];
+    float const xs1 =
+        scaledSpeakerCoordinates[c_roomRightRearSideSpeakerTop][0];
+    float const ys2 = -scaledSpeakerCoordinates[c_roomRightRearSpeakerTop][1];
+    float const xs2 = scaledSpeakerCoordinates[c_roomRightRearSpeakerTop][0];
 
     if ((slope >= 1.0) || sinf) {
       y1 = y * ys2;

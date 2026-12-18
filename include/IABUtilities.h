@@ -81,7 +81,7 @@ uint32_t GetIABNumFrameSamples(IABFrameRateType iFrameRate,
  * error.
  */
 iabError
-CalculateFrameMaxRendered(const std::vector<IABElement *> iFrameSubElements,
+CalculateFrameMaxRendered(const std::vector<IABElement *> &iFrameSubElements,
                           IABMaxRenderedRangeType &oMaxRendered);
 
 } // namespace ImmersiveAudioBitstream

@@ -123,10 +123,10 @@ bool BitIdentical(std::vector<float> const &iA, std::vector<float> const &iB) {
 }
 
 TEST_CASE("IABRendererMTDeterminism.SameThreadCountIsBitIdentical") {
-  for (uint32_t threads : {1u, 2u, 3u, 4u, 6u, 8u}) {
+  for (uint32_t const threads : {1u, 2u, 3u, 4u, 6u, 8u}) {
     auto const first = Render(threads);
     double energy = 0;
-    for (float v : first) {
+    for (float const v : first) {
       energy += double(v) * v;
     }
     CHECK((energy) > (0.0));

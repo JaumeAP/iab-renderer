@@ -31,7 +31,9 @@
 
 #include <cfloat>
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
+#include "renderer/VBAPRenderer/VBAPRendererErrors.h"
+#include "coreutils/CoreDefines.h"
+#include "coreutils/Vector3.h"
 #include <cmath>
 #include <cstring>
 #include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"

@@ -27,23 +27,19 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
-#include <fstream>
-#include <iterator>
-#include <iomanip>
-#include <map>
-#include <iostream>
-#include <cmath>
+#include <cstdint>
 
 #include "renderer/VBAPRenderer/VBAPRenderer.h"
 #include "renderer/VBAPRenderer/VBAPRendererErrors.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderutils/RenderSpeaker.h"
+#include "renderutils/RendererConfigErrors.h"
 #include "testcfg.h"
 #include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
 
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
-#include <cfloat>
-#include <cmath>
 #include <cstring>
+#include <vector>
 
 #if defined(_WIN32) && _MSC_VER >= 1600
 #include <codecvt>
@@ -169,7 +165,7 @@ protected:
         new IABVBAP::vbapRendererExtendedSource(speakerCount_, channelCount_);
 
     // ID
-    uint32_t id = 1;
+    uint32_t const id = 1;
 
     CHECK((kVBAPNoError) == (object->SetId(id)));
 
@@ -203,7 +199,7 @@ protected:
         new IABVBAP::vbapRendererLFEChannel(speakerCount_, channelCount_);
 
     // ID
-    uint32_t id = 2;
+    uint32_t const id = 2;
 
     CHECK((kVBAPNoError) == (lfeChannel->SetId(id)));
 

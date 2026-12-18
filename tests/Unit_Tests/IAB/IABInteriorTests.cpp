@@ -110,8 +110,8 @@ void IABInterior_Test_TestWithRadius_equal_to_1_Test::TestBody() {
   float elevation = 0.0f;
   float azimuth = 0.0f;
   float radius = 0.0f;
-  float aperture = 0.0f;
-  float divergence = 0.0f;
+  float const aperture = 0.0f;
+  float const divergence = 0.0f;
 
   // Reference values are calculated using the octave language from the formula
   // given here
@@ -170,8 +170,8 @@ void IABInterior_Test_TestWithRadius_less_than_1_Test::TestBody() {
   float elevation = 0.0f;
   float azimuth = 0.0f;
   float radius = 0.0f;
-  float aperture = 0.0f;
-  float divergence = 0.0f;
+  float const aperture = 0.0f;
+  float const divergence = 0.0f;
 
   // Reference values are calculated from the formula given here
 
@@ -284,8 +284,8 @@ void IABInterior_Test_TestWithRadius_greater_than_1_Test::TestBody() {
   float elevation = 0.0f;
   float azimuth = 0.0f;
   float radius = 0.0f;
-  float aperture = 0.0f;
-  float divergence = 0.0f;
+  float const aperture = 0.0f;
+  float const divergence = 0.0f;
 
   // Reference values are calculated from the formula given here
 
@@ -350,8 +350,8 @@ void IABInterior_Test_TestWithRadius_less_than_0_Test::TestBody() {
   float elevation = 0.0f;
   float azimuth = 0.0f;
   float radius = 0.0f;
-  float aperture = 0.0f;
-  float divergence = 0.0f;
+  float const aperture = 0.0f;
+  float const divergence = 0.0f;
   std::vector<IABVBAP::vbapRendererExtendedSource> extendedSources;
 
   // Test radius error condition using negative radius value of -0.5f

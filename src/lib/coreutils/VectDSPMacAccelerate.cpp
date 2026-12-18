@@ -36,7 +36,8 @@
 
 #include "coreutils/VectDSPMacAccelerate.h"
 
-#include <Accelerate/Accelerate.h>
+#include <cstddef>
+#include <vecLib/vDSP.h>
 
 #define DSP_LENGTH_TYPE vDSP_Length
 
@@ -90,8 +91,8 @@ void VectDSPMacAccelerate::ramp(const float iStartValue, const float iEndValue,
     return;
   }
 
-  double start = static_cast<double>(iStartValue);
-  double end = static_cast<double>(iEndValue);
+  double const start = static_cast<double>(iStartValue);
+  double const end = static_cast<double>(iEndValue);
 
   vDSP_vgenD(&start, &end, buffer_, 1, static_cast<DSP_LENGTH_TYPE>(iLength));
 
@@ -118,10 +119,10 @@ void VectDSPMacAccelerateFloat32::ramp(const float iStartValue,
     return;
   }
 
-  float diff = iEndValue - iStartValue;
+  float const diff = iEndValue - iStartValue;
   // vDSP_ramp calculates: c(nk) = a + nb w. n = {0 ... N-1};
   //
-  float slope = diff / static_cast<float>(iLength - 1);
+  float const slope = diff / static_cast<float>(iLength - 1);
 
   // Increasing slope so that target value is reached at N-1.
   //

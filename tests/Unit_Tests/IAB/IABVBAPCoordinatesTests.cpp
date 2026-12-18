@@ -27,24 +27,21 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
-#include <fstream>
-#include <iterator>
-#include <iomanip>
-#include <map>
-#include <iostream>
+#include <cstdint>
 #include <cmath>
 
 #include "renderer/VBAPRenderer/VBAPRenderer.h"
 #include "renderer/VBAPRenderer/VBAPRendererErrors.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderutils/RenderSpeaker.h"
+#include "renderutils/RendererConfigErrors.h"
 #include "testcfg.h"
 #include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
-#include "common/IABConstants.h"
 
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
-#include <cfloat>
 #include <cmath>
 #include <cstring>
+#include <vector>
 
 #if defined(_WIN32) && _MSC_VER >= 1600
 #include <codecvt>
@@ -172,10 +169,10 @@ protected:
   SetupExtendSource(float radius, float azimuth, float elevation, float gain,
                     IABVBAP::vbapRendererExtendedSource *extendedSource) {
     // Convert Polar back to Cartesian
-    float oX = radius * cos(elevation) * sin(azimuth);
-    float oY = radius * cos(elevation) * cos(azimuth);
-    float oZ = radius * sin(elevation);
-    IABVBAP::vbapPosition vbapPosition(oX, oY, oZ);
+    float const oX = radius * cos(elevation) * sin(azimuth);
+    float const oY = radius * cos(elevation) * cos(azimuth);
+    float const oZ = radius * sin(elevation);
+    IABVBAP::vbapPosition const vbapPosition(oX, oY, oZ);
 
     // Create a VBAP extended source
     CHECK((extendedSource->SetGain(gain)) == (IABVBAP::kVBAPNoError));
@@ -206,17 +203,17 @@ protected:
           new IABVBAP::vbapRendererExtendedSource(speakerCount_, channelCount_);
 
       // Input x, y, z parameters.
-      float x = VBAPReferenceData71[i][3];
-      float y = VBAPReferenceData71[i][4];
-      float z = VBAPReferenceData71[i][5];
+      float const x = VBAPReferenceData71[i][3];
+      float const y = VBAPReferenceData71[i][4];
+      float const z = VBAPReferenceData71[i][5];
 
-      IABVBAP::vbapPosition iPosition(x, y, z);
+      IABVBAP::vbapPosition const iPosition(x, y, z);
       extendedSource->SetPosition(iPosition);
 
       // aperture and divergence left at default values, both 0.0f
 
       // ID
-      uint32_t id = 1;
+      uint32_t const id = 1;
 
       CHECK((kVBAPNoError) == (object->SetId(id)));
 
@@ -274,7 +271,7 @@ protected:
           new IABVBAP::vbapRendererExtendedSource(speakerCount_, channelCount_);
 
       // ID
-      uint32_t id = 1;
+      uint32_t const id = 1;
 
       CHECK((kVBAPNoError) == (object->SetId(id)));
 

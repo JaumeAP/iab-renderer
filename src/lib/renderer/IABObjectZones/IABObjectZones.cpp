@@ -33,10 +33,20 @@
  * @file
  */
 
+#include <cstdint>
+#include <cstddef>
+#include <cmath>
 #include <math.h>
+#include <vector>
 
 #include "renderer/IABObjectZones/IABObjectZones.h"
-#include "common/IABConstants.h"
+#include "IABErrors.h"
+#include "IABDataTypes.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderutils/RenderSpeaker.h"
+#include "coreutils/Vector3.h"
+#include "renderer/IABTransform/IABTransformDataType.h"
+#include "renderer/IABTransform/IABTransform.h"
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
@@ -96,15 +106,15 @@ iabError IABObjectZone9::SetupZoneOutputIndexMap(
   zoneGroupOutputIndexMap_.clear();
 
   std::vector<RenderUtils::RenderSpeaker>::const_iterator iter;
-  ZoneToOutputIndicesMap::iterator iterZoneMap;
+  ZoneToOutputIndicesMap::iterator const iterZoneMap;
   CoreUtils::Vector3 speakerPos;
   IABValueX speakerIABPosX = 0.0f;
   IABValueY speakerIABPosY = 0.0f;
   IABValueZ speakerIABPosZ = 0.0f;
-  IABTransform iabTransform;
+  IABTransform const iabTransform;
   iabError iabReturnCode = kIABNoError;
   uint32_t speakerZoneGroupIndex;
-  std::vector<int32_t> outputIndex;
+  std::vector<int32_t> const outputIndex;
 
   // Create the map with empty vector and will be filled later
   // kZone9Group_AfterLastGroup represent number of groups (zones and sub-zones)
@@ -1079,8 +1089,10 @@ void IABObjectZone9::RedistributeForScreenOnly(
       static_cast<uint32_t>(speakerOutputIndicesRightScreen_.size()),
       iObjectChannelGains);
 
-  float powerToLeftScreenTargets = redistPowerLeftWall + redistPowerLeftRear;
-  float powerToRightScreenTargets = redistPowerRightWall + redistPowerRightRear;
+  float const powerToLeftScreenTargets =
+      redistPowerLeftWall + redistPowerLeftRear;
+  float const powerToRightScreenTargets =
+      redistPowerRightWall + redistPowerRightRear;
 
   // Update target speakers
   UpdateTargetGains(speakerOutputIndicesLeftScreen_, powerToLeftScreenTargets,

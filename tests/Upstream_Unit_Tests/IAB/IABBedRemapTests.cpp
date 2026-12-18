@@ -26,11 +26,17 @@
  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
+#include "IABDataTypes.h"
+#include "IABErrors.h"
+#include "IABElementsAPI.h"
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "common/IABElements.h"
 #include "IABUtilities.h"
+#include <cstddef>
+#include <cstdint>
+#include <sstream>
+#include <ios>
 #include <vector>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
@@ -176,8 +182,8 @@ protected:
 
     // For creation of IABBedRemapInterface and IABBedRemapSubBlockInterface
     uint8_t numRemapSubBlocks;
-    uint16_t numberDestination = 8;
-    uint16_t numberSource = 8;
+    uint16_t const numberDestination = 8;
+    uint16_t const numberSource = 8;
 
     frameRate_ = kIABFrameRate_24FPS; // 24 frames/second
     numRemapSubBlocks_ = GetIABNumSubBlocks(frameRate_);
@@ -648,7 +654,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end);
 
-    IABStreamPos pos = elementBuffer.tellg();
+    IABStreamPos const pos = elementBuffer.tellg();
 
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
 
@@ -686,7 +692,7 @@ protected:
 
     // Verify element size
 
-    IABStreamPos readerPos = elementReader.streamPosition();
+    IABStreamPos const readerPos = elementReader.streamPosition();
 
     bytesInStream = static_cast<IABElementSizeType>(readerPos);
 

@@ -33,16 +33,10 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
-#include <cfloat>
-#include <cmath>
+#include "renderutils/IRendererConfiguration.h"
 #include <cstring>
 #include <math.h>
-#include <stdint.h>
 
-#include "renderutils/RendererConfigurationFile.h"
-#include "renderutils/RenderSpeaker.h"
-#include "coreutils/CoreDefines.h"
 #include "testConfig.h"
 
 using namespace RenderUtils;
@@ -56,7 +50,7 @@ protected:
   // **********************************************
 
   bool TestAPIs() {
-    RenderUtils::IRendererConfiguration *rendererConfig_ = NULL;
+    RenderUtils::IRendererConfiguration const *rendererConfig_ = NULL;
     rendererConfig_ = RenderUtils::IRendererConfigurationFile::FromBuffer(
         (char *)IABConfigWith91OHSoundfield.c_str());
 

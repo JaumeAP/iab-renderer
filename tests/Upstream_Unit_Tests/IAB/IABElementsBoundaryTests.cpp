@@ -31,14 +31,19 @@
 // the definition nesting depth, the remap element size against its gain count,
 // the user data length, and the reuse of the DLC decode buffer.
 
+#include <cstdint>
+#include <ios>
+#include <cstddef>
 #include <sstream>
 #include <string>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
+#include "IABDataTypes.h"
+#include "IABErrors.h"
+#include "IABElementsAPI.h"
 #include "common/IABElements.h"
 #include "IABUtilities.h"
-#include "commonstream/stream/StreamPos.h"
 
 using namespace SMPTE::ImmersiveAudioBitstream;
 
@@ -105,7 +110,7 @@ std::string RemapBytes(uint16_t iChannels, uint8_t iDeclaredSize) {
     std::vector<IABRemapCoeff *> coeffs;
     for (uint16_t d = 0; d < iChannels; d++) {
       IABRemapCoeff *coeff = new IABRemapCoeff();
-      std::vector<IABGain> gains(iChannels);
+      std::vector<IABGain> const gains(iChannels);
       REQUIRE((coeff->setDestinationChannelID(destinations[d])) ==
               (kIABNoError));
       REQUIRE((coeff->setRemapCoeffVector(gains)) == (kIABNoError));
@@ -167,8 +172,8 @@ std::vector<uint8_t> UserDataPattern(size_t iLength) {
 // The payload is read in chunks of 64 KiB: a payload of 70000 bytes needs a
 // second chunk, and it must arrive whole.
 TEST_CASE("IABElementsBoundary.UserDataLongerThanOneChunkRoundTrips") {
-  uint8_t userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,
-                        0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
+  uint8_t const userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,
+                              0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
   std::vector<uint8_t> const data = UserDataPattern(70000);
 
   IABUserData packer;

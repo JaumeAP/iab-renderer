@@ -27,13 +27,20 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "common/IABConstants.h"
+#include "IABErrors.h"
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "common/IABElements.h"
 #include "IABUtilities.h"
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <sstream>
+#include <ios>
 #include <vector>
-#include <memory>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
 
@@ -652,7 +659,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end);
 
-    IABStreamPos pos = elementBuffer.tellg();
+    IABStreamPos const pos = elementBuffer.tellg();
 
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
 
@@ -1025,7 +1032,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end);
 
-    IABStreamPos pos = elementBuffer.tellg();
+    IABStreamPos const pos = elementBuffer.tellg();
 
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
 

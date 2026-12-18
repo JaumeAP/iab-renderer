@@ -35,10 +35,16 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 
+#include <cstdint>
+#include <cstring>
+#include <cstdio>
 #include <deque>
+#include <vector>
+#include <ostream>
+#include <istream>
 
+#include "commonstream/stream/StreamDefines.h"
 #include "commonstream/utils/iitersbuf.h"
 #include "commonstream/utils/opbacksbuf.h"
 #include "commonstream/utils/rawbuf.h"
@@ -61,7 +67,7 @@ TEST_CASE("ReadWriteBuffer.ReadWriteBuffer_Case1") {
   std::ostream os(&sbuf);
 
   BitStreamWriterT<std::ostream> bsw(os);
-  int32_t writeVal = 123;
+  int32_t const writeVal = 123;
   write(bsw, writeVal);
 
   memcpy(dataBuffer, writeBuf.data(), writeBuf.size());
@@ -124,7 +130,7 @@ TEST_CASE("ReadWriteBuffer.ReadWriteBuffer_Case3") {
   std::ostream os(&sbwForWrite);
 
   BitStreamWriterT<std::ostream> bsw(os);
-  int32_t writeVal = 123;
+  int32_t const writeVal = 123;
   rc = write(bsw, writeVal);
   REQUIRE((rc) == (CMNSTRM_OK));
 

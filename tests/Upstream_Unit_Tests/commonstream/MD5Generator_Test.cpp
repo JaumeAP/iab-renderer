@@ -34,16 +34,19 @@
 //
 //
 
+#include <fstream>
+#include <cstdint>
 #include <iomanip>
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <string>
+#include <sstream>
+#include <ios>
+#include "commonstream/hash/HashGenerator.h"
 #include "commonstream/hash/MD5Generator.h"
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamWriterT.h"
-#include "commonstream/bitstream/BitStreamIOHelpers.h"
 #include "commonstream/bytestream/ByteStreamReaderT.h"
 #include "commonstream/bytestream/ByteStreamWriterT.h"
-#include "commonstream/bytestream/ByteStreamIOHelpers.h"
 
 using namespace CommonStream;
 
@@ -75,17 +78,17 @@ protected:
 
       std::string test1 = TEST_STR;
       uint64_t count = 0;
-      uint64_t len = test1.length();
+      uint64_t const len = test1.length();
 
       while (count < len) {
-        uint8_t testChar = static_cast<uint8_t>(test1[count]);
+        uint8_t const testChar = static_cast<uint8_t>(test1[count]);
         bsw->write(testChar);
         count++;
       }
 
       hash->stop();
 
-      uint64_t hashSize = hash->getHashSize();
+      uint64_t const hashSize = hash->getHashSize();
       uint8_t *hashVal = new uint8_t[hashSize];
 
       hash->getHash(hashVal);
@@ -94,7 +97,7 @@ protected:
       std::stringstream sstream;
 
       for (uint64_t i = 0; i < hashSize; i++) {
-        uint32_t testChar = hashVal[i];
+        uint32_t const testChar = hashVal[i];
         sstream << std::hex << std::setw(2) << std::setfill('0') << testChar;
       }
 
@@ -131,7 +134,7 @@ protected:
       std::string stringRead;
 
       uint64_t count = 0;
-      uint64_t len = testStr.length();
+      uint64_t const len = testStr.length();
 
       while (count < len) {
         uint8_t testChar;
@@ -144,7 +147,7 @@ protected:
 
       hash->stop();
 
-      uint64_t hashSize = hash->getHashSize();
+      uint64_t const hashSize = hash->getHashSize();
       uint8_t *hashVal = new uint8_t[hashSize];
 
       hash->getHash(hashVal);
@@ -153,7 +156,7 @@ protected:
       std::stringstream sstream;
 
       for (uint64_t i = 0; i < hashSize; i++) {
-        uint32_t testChar = hashVal[i];
+        uint32_t const testChar = hashVal[i];
         sstream << std::hex << std::setw(2) << std::setfill('0') << testChar;
       }
 

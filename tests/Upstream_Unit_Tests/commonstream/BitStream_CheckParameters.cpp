@@ -34,11 +34,13 @@
 //
 //
 
+#include <cstdint>
 #include <fstream>
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <ios>
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamWriterT.h"
+#include "commonstream/stream/StreamDefines.h"
 
 using namespace CommonStream;
 

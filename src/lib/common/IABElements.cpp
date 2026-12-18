@@ -27,9 +27,25 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "commonstream/stream/StreamDefines.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
+#include "commonstream/bitstream/BitStreamReaderT.h"
+#include "common/IABConstants.h"
+#include "DLC/DLCAudioData.h"
+#include "DLC/DLCFullDecoder.h"
 #include "commonstream/stream/StreamPos.h"
 #include <algorithm>
+#include <cstdint>
+#include <cstddef>
+#include <istream>
+#include <ostream>
+#include <ios>
+#include <iostream>
+#include <cstring>
 #include <set>
+#include <vector>
+#include <string>
 
 /* Implementation of IABElements class functions functions */
 
@@ -37,7 +53,7 @@
 #include "IABDataTypes.h"
 #include "IABUtilities.h"
 #include "commonstream/bitstream/BitStreamIOHelpers.h"
-#include "commonstream/utils/opbacksbuf.h"
+#include "commonstream/stream/StreamTypes.h"
 
 // To support validation and event handler
 #include "IABValidatorAPI.h"
@@ -708,7 +724,7 @@ IABFrame::IABFrame(std::istream *inputStream)
     // reporting.
     std::cerr
         << "!Error: Unable to create StreamReader due to errors in inputStream."
-        << std::endl;
+        << '\n';
   }
 }
 
@@ -3517,12 +3533,12 @@ iabError IABBedRemapSubBlock::checkRemapCoeffArray() {
   }
 
   if (0 == numberDestinations_) {
-    std::cerr << "Remap block contains no destination channels." << std::endl;
+    std::cerr << "Remap block contains no destination channels." << '\n';
     return kIABGeneralError;
   }
 
   if (0 == numberSources_) {
-    std::cerr << "Remap block contains no source channels." << std::endl;
+    std::cerr << "Remap block contains no source channels." << '\n';
     return kIABGeneralError;
   }
 

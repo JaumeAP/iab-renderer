@@ -37,6 +37,8 @@
 #include "commonstream/bitstream/BitStreamIOHelpers.h"
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/rawstream/RawIStream.h"
+#include "commonstream/stream/StreamDefines.h"
+#include "commonstream/stream/StreamTypes.h"
 
 using namespace CommonStream;
 

@@ -28,11 +28,13 @@
  *======================================================================*/
 
 #include "RenderPatch.h"
+#include <cstdint>
+#include "coreutils/Matrix3.h"
 
 namespace RenderUtils {
 
 RenderPatch::RenderPatch(int32_t speaker1, int32_t speaker2, int32_t speaker3,
-                         CoreUtils::Matrix3 basis)
+                         const CoreUtils::Matrix3 &basis)
     : s1_(speaker1), s2_(speaker2), s3_(speaker3), basis_(basis) {}
 
 } // namespace RenderUtils

@@ -27,10 +27,13 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
-#include "DLCCodec.h"
+#include "DLC/DLCAudioData.h"
 #include <algorithm>
+#include <cstdint>
+#include <cstddef>
 #include <stdexcept>
 #include <limits>
+#include <vector>
 
 namespace dlc {
 AudioData::AudioData() : shiftBits_(0), sampleRate_(eSampleRate_48000) {}

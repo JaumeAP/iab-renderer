@@ -31,9 +31,11 @@
 
 #include <cfloat>
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
+#include "renderer/VBAPRenderer/VBAPRendererErrors.h"
 #include <cmath>
+#include <cstdint>
 #include <cstring>
+#include <vector>
 #include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
 
 using namespace IABVBAP;
@@ -47,8 +49,8 @@ protected:
   bool TestSetterGetterAPIs() {
     // Arbitrary speaker and chnannel count, e.g. 5.1 config with a virtual top
     // speaker
-    uint32_t speakerCount = 7;
-    uint32_t channelCount = 6;
+    uint32_t const speakerCount = 7;
+    uint32_t const channelCount = 6;
     IABVBAP::vbapRendererLFEChannel lfeChannel =
         IABVBAP::vbapRendererLFEChannel(speakerCount, channelCount);
 

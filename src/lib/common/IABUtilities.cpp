@@ -30,7 +30,13 @@
 /* Implementation of common IAB utility functions */
 
 #include "IABUtilities.h"
-#include "common/IABConstants.h"
+#include "IABDataTypes.h"
+#include "IABErrors.h"
+#include <cstdint>
+#include <map>
+#include <cstddef>
+#include <vector>
+#include "common/IABElements.h"
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
@@ -109,11 +115,11 @@ uint32_t GetIABNumFrameSamples(IABFrameRateType iFrameRate,
 
 // CalculateFrameMaxRendered() implementation
 iabError
-CalculateFrameMaxRendered(const std::vector<IABElement *> iFrameSubElements,
+CalculateFrameMaxRendered(const std::vector<IABElement *> &iFrameSubElements,
                           IABMaxRenderedRangeType &oMaxRendered) {
   // Calculate MaxRendered parameter value from a list of frame sub-elements,
   // per ST2098-2 spec definition of MaxRendered.
-  const std::vector<IABElement *> frameSbElements = iFrameSubElements;
+  const std::vector<IABElement *> &frameSbElements = iFrameSubElements;
   std::vector<IABElement *>::const_iterator iterFSE;
 
   IABMaxRenderedRangeType maxRenderedCount = 0;

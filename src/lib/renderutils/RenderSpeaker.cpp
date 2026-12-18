@@ -31,6 +31,9 @@
 
 #include <cmath>
 #include <assert.h>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 #include "renderutils/Utils.h"
 #include "coreutils/CoreDefines.h"
@@ -46,9 +49,9 @@ bool RenderSpeaker::hasDownmix() const {
           ((ch_ >= 0) && (downmix_.size() == 1)));
 }
 
-RenderSpeaker::RenderSpeaker(const std::string pName, int32_t pChan,
+RenderSpeaker::RenderSpeaker(const std::string &pName, int32_t pChan,
                              int32_t pOutputIndex, float pAzimuth,
-                             float pElevation, const std::string pUri)
+                             float pElevation, const std::string &pUri)
     : name_(pName), ch_(pChan), outputIndex_(pOutputIndex), uri_(pUri),
       fAzimuth_(pAzimuth), fElevation_(pElevation) {
   if (pChan > -1) {
@@ -67,12 +70,12 @@ RenderSpeaker::RenderSpeaker(const std::string pName, int32_t pChan,
 
    */
 
-  float theta = pAzimuth * CoreUtils::kPI / 180.0f;
-  float phi = pElevation * CoreUtils::kPI / 180.0f;
+  float const theta = pAzimuth * CoreUtils::kPI / 180.0f;
+  float const phi = pElevation * CoreUtils::kPI / 180.0f;
 
-  float x = std::sin(theta) * std::cos(phi);
-  float y = std::cos(theta) * std::cos(phi);
-  float z = std::sin(phi);
+  float const x = std::sin(theta) * std::cos(phi);
+  float const y = std::cos(theta) * std::cos(phi);
+  float const z = std::sin(phi);
 
   pos_ = CoreUtils::Vector3(clamp(x, -1.0f, 1.0f), clamp(y, -1.0f, 1.0f),
                             clamp(z, -1.0f, 1.0f));

@@ -27,8 +27,12 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "commonstream/rawstream/RawStream.h"
+#include "commonstream/stream/StreamDefines.h"
 #include "commonstream/stream/StreamPos.h"
+#include <cstdint>
 #include <cstring>
+#include <ios>
 
 #include "commonstream/rawstream/RawOStream.h"
 
@@ -51,7 +55,7 @@ RawOStream &RawOStream::operator=(const RawOStream &s2) {
 ReturnCode RawOStream::write(const void *buf, uint32_t nbytes) {
   ReturnCode rc = CMNSTRM_OK;
   if (index_ + nbytes > buffer_size_) {
-    BitCount_t copySize = buffer_size_ - index_;
+    BitCount_t const copySize = buffer_size_ - index_;
 
     // We are overflowing the ability of memcpy
     //
@@ -71,12 +75,12 @@ ReturnCode RawOStream::write(const void *buf, uint32_t nbytes) {
 BitCount_t RawOStream::tellp() const { return RawStream::tell(); }
 
 ReturnCode RawOStream::seekp(IABStreamPos pos) {
-  BitCount_t bpos = static_cast<BitCount_t>(pos);
+  BitCount_t const bpos = static_cast<BitCount_t>(pos);
   return RawStream::seek(bpos);
 }
 
 ReturnCode RawOStream::seekp(IABStreamOff offs, std::ios_base::seekdir way) {
-  SBitCount_t boffs = static_cast<SBitCount_t>(offs);
+  SBitCount_t const boffs = static_cast<SBitCount_t>(offs);
   return RawStream::seek(boffs, way);
 }
 

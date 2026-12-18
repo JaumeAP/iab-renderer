@@ -64,7 +64,7 @@ void VectDSP::ramp(const float iStartValue, const float iEndValue,
 
   // Shortening ramp length by one to make room for target value.
   //
-  float rampLength = static_cast<float>(iLength - 1);
+  float const rampLength = static_cast<float>(iLength - 1);
 
   float s = 0;
 

@@ -28,12 +28,16 @@
  *======================================================================*/
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/generators/catch_generators_range.hpp>
+#include "DLC/DLCAudioData.h"
+#include "DLC/DLCCodec.h"
 #include "DLC/DLCSimpleEncoder.h"
 #include "DLC/DLCFullDecoder.h"
+#include <cstdint>
+#include <cstddef>
 #include <map>
+#include <stdexcept>
 #include <vector>
 
 namespace {
@@ -163,7 +167,7 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
   std::vector<int32_t> in_samples(GetParam(), 0);
   std::vector<int32_t> out_samples(in_samples.size());
 
-  uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
+  uint32_t const frameSize = static_cast<uint32_t>(in_samples.size());
 
   dlc::SimpleEncoder e;
   dlc::FullDecoder d;
@@ -205,7 +209,7 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
                  "FS48FrameSizes/SimpleEncoderFullDecoderTest.Ramp") {
   param_ = GENERATE(from_range(kFS48FrameSizes));
   std::vector<int32_t> in_samples(GetParam());
-  uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
+  uint32_t const frameSize = static_cast<uint32_t>(in_samples.size());
 
   for (uint32_t i = 0; i < in_samples.size(); i++) {
     in_samples[i] = RampSample(i);
@@ -320,7 +324,7 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
                                   0); // Double size for 96k tests
   std::vector<int32_t> out_samples(in_samples.size());
 
-  uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
+  uint32_t const frameSize = static_cast<uint32_t>(in_samples.size());
 
   dlc::SimpleEncoder e;
   dlc::FullDecoder d;
@@ -363,7 +367,7 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
   uint32_t i = 0;
 
   std::vector<int32_t> in_samples(2 * GetParam()); // Double size for 96k tests
-  uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
+  uint32_t const frameSize = static_cast<uint32_t>(in_samples.size());
   std::vector<int32_t> out_samples(frameSize);
 
   // 2nd frame, continuous from the 1st frame

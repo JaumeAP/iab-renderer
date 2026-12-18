@@ -33,9 +33,16 @@
  * @file
  */
 
+#include <cstddef>
+#include <cstdint>
 #include <math.h>
+#include <vector>
 
 #include "renderer/IABDecorrelation/IABDecorrelation.h"
+#include "IABDataTypes.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderutils/RenderSpeaker.h"
+#include "IABErrors.h"
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {

@@ -35,11 +35,14 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <fstream>
+#include <string>
+#include <cstdint>
+#include <cstring>
 #include "commonstream/hash/CRC16.h"
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamWriterT.h"
-#include "commonstream/bitstream/BitStreamIOHelpers.h"
+#include "commonstream/hash/CRCGenerator.h"
 
 using namespace CommonStream;
 
@@ -72,10 +75,10 @@ protected:
 
       std::string test1 = TEST_STR;
       uint64_t count = 0;
-      uint64_t len = test1.length();
+      uint64_t const len = test1.length();
 
       while (count < len) {
-        uint8_t testChar = static_cast<uint8_t>(test1[count]);
+        uint8_t const testChar = static_cast<uint8_t>(test1[count]);
         bsw->write(testChar, 8);
 
         count++;
@@ -83,16 +86,16 @@ protected:
 
       crc->stop();
 
-      uint32_t crcRegSize = crc->getCRCRegisterSize();
+      uint32_t const crcRegSize = crc->getCRCRegisterSize();
       uint8_t *crcReg = new uint8_t[crcRegSize];
 
-      bool success = crc->getCRCRegister(crcReg);
+      bool const success = crc->getCRCRegister(crcReg);
 
       REQUIRE((success));
 
       uint16_t crc_val = CRC_VAL;
 
-      int32_t result = memcmp(&crc_val, crcReg, crcRegSize);
+      int32_t const result = memcmp(&crc_val, crcReg, crcRegSize);
       REQUIRE((result == 0));
 
       bsw->setCRCGenerator(nullptr);
@@ -120,11 +123,11 @@ protected:
 
       crc->start();
 
-      std::string testStr = TEST_STR;
+      std::string const testStr = TEST_STR;
       std::string stringRead;
 
       uint64_t count = 0;
-      uint64_t len = testStr.length();
+      uint64_t const len = testStr.length();
 
       while (count < len) {
         uint8_t testChar;
@@ -137,16 +140,16 @@ protected:
 
       crc->stop();
 
-      uint32_t crcRegSize = crc->getCRCRegisterSize();
+      uint32_t const crcRegSize = crc->getCRCRegisterSize();
       uint8_t *crcReg = new uint8_t[crcRegSize];
 
-      bool success = crc->getCRCRegister(crcReg);
+      bool const success = crc->getCRCRegister(crcReg);
 
       REQUIRE((success));
 
       uint16_t crc_val = CRC_VAL;
 
-      int32_t result = memcmp(&crc_val, crcReg, crcRegSize);
+      int32_t const result = memcmp(&crc_val, crcReg, crcRegSize);
       REQUIRE((result == 0));
 
       bsr->setCRCGenerator(nullptr);

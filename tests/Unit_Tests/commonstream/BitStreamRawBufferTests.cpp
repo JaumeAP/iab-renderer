@@ -33,12 +33,19 @@
 // are covered by the other BitStream tests. Bits are packed most significant
 // first.
 
+#include <_stdio.h>
 #include <catch2/catch_test_macros.hpp>
+#include "commonstream/bitstream/BitStreamStateT.h"
+#include "commonstream/stream/StreamDefines.h"
 #include "selfcheck_format.h"
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ostream>
+#include <istream>
 #include <sstream>
+#include <string>
 
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamWriterT.h"
@@ -170,7 +177,7 @@ TEST_CASE("BitStreamRawBufferTests: WriterStateRoundTripKeepsPartialBits") {
   unsigned char buf[2] = {0};
   BufferBitWriter writer(buf, sizeof(buf));
   CHECK((writer.write(static_cast<uint8_t>(0xA), 4)) == (CMNSTRM_OK));
-  BitStreamStateT<RawOStream> saved = writer.getState();
+  BitStreamStateT<RawOStream> const saved = writer.getState();
 
   CHECK((writer.write(static_cast<uint8_t>(0x5), 4)) == (CMNSTRM_OK));
   CHECK((buf[0]) == (0xA5));
@@ -243,7 +250,7 @@ TEST_CASE("BitStreamRawBufferTests: WriterAssignment") {
   CHECK((target[0]) == (static_cast<char>(0x9C)));
   CHECK((reused.getBitCount()) == (8u));
 
-  BufferBitWriter &alias = reused;
+  BufferBitWriter const &alias = reused;
   reused = alias;
   CHECK((reused.getBitCount()) == (8u));
 }
@@ -254,7 +261,7 @@ TEST_CASE(
   BufferBitWriter writer(buf, sizeof(buf));
   CHECK((writer.write(static_cast<uint8_t>(0x3), 2)) == (CMNSTRM_OK));
 
-  BufferBitWriter empty;
+  BufferBitWriter const empty;
   writer = empty;
   CHECK((writer.buffer() == nullptr));
   CHECK((writer.getBitCount()) == (0u));
@@ -459,7 +466,7 @@ TEST_CASE("BitStreamRawBufferTests: ReaderCopyAndAssignmentKeepPartialBits") {
   CHECK((smaller.read(u8, 5)) == (CMNSTRM_OK));
   CHECK((u8) == (0x19));
 
-  BufferBitReader &alias = smaller;
+  BufferBitReader const &alias = smaller;
   smaller = alias;
   CHECK((smaller.getBitCount()) == (8u));
 }
@@ -471,7 +478,7 @@ TEST_CASE(
   uint8_t u8 = 0;
   CHECK((reader.read(u8, 4)) == (CMNSTRM_OK));
 
-  BufferBitReader empty;
+  BufferBitReader const empty;
   reader = empty;
   CHECK((reader.buffer() == nullptr));
   CHECK((reader.getBitCount()) == (0u));

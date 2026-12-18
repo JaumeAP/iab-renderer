@@ -32,12 +32,19 @@
 // (ByteStreamReaderT.cpp, ByteStreamWriterT.cpp). The file-stream
 // specializations are covered by the other ByteStream tests.
 
+#include <_stdio.h>
 #include <catch2/catch_test_macros.hpp>
+#include "commonstream/stream/StreamDefines.h"
 #include "selfcheck_format.h"
+#include <cstdint>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ostream>
+#include <istream>
 #include <sstream>
+#include <string>
 
 #include "commonstream/bytestream/ByteStreamReaderT.h"
 #include "commonstream/bytestream/ByteStreamWriterT.h"
@@ -192,7 +199,7 @@ TEST_CASE("ByteStreamRawBufferTests: WriterAssignment") {
   CHECK((target[1]) == (0x44));
   CHECK((reused.getByteCount()) == (2u));
 
-  BufferWriter &alias = reused;
+  BufferWriter const &alias = reused;
   reused = alias;
   CHECK((reused.getByteCount()) == (2u));
 }
@@ -203,7 +210,7 @@ TEST_CASE(
   BufferWriter writer(buf, sizeof(buf));
   CHECK((writer.write(static_cast<uint8_t>(1))) == (CMNSTRM_OK));
 
-  BufferWriter empty;
+  BufferWriter const empty;
   writer = empty;
   CHECK((writer.buffer() == nullptr));
   CHECK((writer.getByteCount()) == (0u));
@@ -350,7 +357,7 @@ TEST_CASE("ByteStreamRawBufferTests: ReaderCopyAndAssignment") {
   CHECK((smaller.read(u8)) == (CMNSTRM_OK));
   CHECK((u8) == (2));
 
-  BufferReader &alias = smaller;
+  BufferReader const &alias = smaller;
   smaller = alias;
   CHECK((smaller.getByteCount()) == (2u));
 }
@@ -362,7 +369,7 @@ TEST_CASE(
   uint8_t u8 = 0;
   CHECK((reader.read(u8)) == (CMNSTRM_OK));
 
-  BufferReader empty;
+  BufferReader const empty;
   reader = empty;
   CHECK((reader.buffer() == nullptr));
   CHECK((reader.getByteCount()) == (0u));

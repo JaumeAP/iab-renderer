@@ -517,7 +517,7 @@ int WAVFile::readWavHeader() {
     }
   } else {
     std::cout << "readWavHeader fail over using original implementation"
-              << std::endl;
+              << '\n';
     pFile->seekg((WAV_DATA_CHUNKSIZE_OFFSET + 4), std::ios::beg);
   }
 

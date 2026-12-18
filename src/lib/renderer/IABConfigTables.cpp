@@ -34,6 +34,7 @@
  */
 
 #include "IABConfigTables.h"
+#include "IABDataTypes.h"
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {

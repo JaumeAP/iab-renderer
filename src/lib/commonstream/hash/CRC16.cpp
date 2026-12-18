@@ -28,6 +28,8 @@
  *======================================================================*/
 
 #include "commonstream/hash/CRC16.h"
+#include "commonstream/hash/CRCGenerator.h"
+#include <cstdint>
 #include <string.h>
 #include <cassert>
 
@@ -46,7 +48,8 @@ ECRCType CRC16Generator::getCRCType(void) { return eCRCType_CRC16; }
 CRCGenerator::ECRCState CRC16Generator::getState(void) { return state_; }
 
 bool CRC16Generator::useCRC(void) {
-  bool useCRC = (state_ == eCRCState_Started) || (state_ == eCRCState_Paused);
+  bool const useCRC =
+      (state_ == eCRCState_Started) || (state_ == eCRCState_Paused);
 
   return useCRC;
 }
@@ -120,7 +123,7 @@ bool CRC16Generator::accumulate(uint64_t iBits, uint8_t iBitCount) {
 }
 
 bool CRC16Generator::stop() {
-  uint32_t bits = 0;
+  uint32_t const bits = 0;
   accumulate(bits, 16);
 
   if ((state_ == eCRCState_Stopped) || (state_ == eCRCState_Started) ||

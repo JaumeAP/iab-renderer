@@ -35,7 +35,10 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <fstream>
+#include <vector>
+#include <cstdint>
+#include <string>
 #include "commonstream/bytestream/ByteStreamReaderT.h"
 #include "commonstream/bytestream/ByteStreamWriterT.h"
 #include "commonstream/bytestream/ByteStreamIOHelpers.h"
@@ -76,11 +79,11 @@ protected:
 
       write(bsw, foo3);
 
-      std::wstring foo5 = L"Hello World!";
+      std::wstring const foo5 = L"Hello World!";
 
       write(bsw, foo5);
 
-      std::string foo6 = "Hello World Again!";
+      std::string const foo6 = "Hello World Again!";
 
       writeStringAppendNull(bsw, foo6);
 
@@ -137,11 +140,11 @@ protected:
 
       read(bsr, foo5);
 
-      std::wstring foo5_result = L"Hello World!";
+      std::wstring const foo5_result = L"Hello World!";
 
       REQUIRE((foo5.compare(foo5_result) == 0));
 
-      std::string foo6_result = "Hello World Again!";
+      std::string const foo6_result = "Hello World Again!";
 
       std::string foo6;
 

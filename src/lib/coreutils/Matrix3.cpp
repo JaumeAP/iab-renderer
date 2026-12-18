@@ -30,6 +30,7 @@
 #include "coreutils/Matrix3.h"
 
 #include "coreutils/CoreDefines.h"
+#include <cmath>
 
 namespace CoreUtils {
 
@@ -40,13 +41,14 @@ float Matrix3::invert() {
 
 float Matrix3::invert(float src[3][3], float dest[3][3]) {
 
-  float dtrmnnt = +src[0][0] * (src[1][1] * src[2][2] - src[2][1] * src[1][2]) -
-                  src[0][1] * (src[1][0] * src[2][2] - src[1][2] * src[2][0]) +
-                  src[0][2] * (src[1][0] * src[2][1] - src[1][1] * src[2][0]);
+  float const dtrmnnt =
+      +src[0][0] * (src[1][1] * src[2][2] - src[2][1] * src[1][2]) -
+      src[0][1] * (src[1][0] * src[2][2] - src[1][2] * src[2][0]) +
+      src[0][2] * (src[1][0] * src[2][1] - src[1][1] * src[2][0]);
 
   if (fabs(dtrmnnt) > kEPSILON) {
 
-    float inverse = 1 / dtrmnnt;
+    float const inverse = 1 / dtrmnnt;
 
     dest[0][0] = inverse * (src[1][1] * src[2][2] - src[2][1] * src[1][2]);
     dest[0][1] = inverse * -(src[0][1] * src[2][2] - src[0][2] * src[2][1]);

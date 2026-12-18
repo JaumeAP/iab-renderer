@@ -29,10 +29,24 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+#include <map>
+#include <cstddef>
+#include <cmath>
+#include <set>
+#include <sstream>
+#include <locale>
 
 #include "renderutils/RendererConfigurationFile.h"
 #include "coreutils/CoreDefines.h"
 #include "RendererConfigUtils.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderutils/RendererConfigErrors.h"
+#include "renderutils/RenderSpeaker.h"
+#include "coreutils/Matrix3.h"
 
 namespace RenderUtils {
 
@@ -40,7 +54,7 @@ IRendererConfigurationFile *
 IRendererConfigurationFile::FromBuffer(const char *iTextConfig) {
   RendererConfigurationFile *configFile = new RendererConfigurationFile();
 
-  rendererConfigError err = configFile->InitFromCfgFile(iTextConfig);
+  rendererConfigError const err = configFile->InitFromCfgFile(iTextConfig);
   if (err != kNoRendererConfigurationError) {
     delete configFile;
     configFile = NULL;
@@ -168,7 +182,7 @@ rendererConfigError RendererConfigurationFile::GetTargetSoundfield(
 rendererConfigError
 RendererConfigurationFile::addSpeaker(const std::string &pName, int32_t pChan,
                                       float pAzimuth, float pElevation,
-                                      const std::string pURI) {
+                                      const std::string &pURI) {
 
   // check if provided parameters are permitted speaker parameters
   if (!checkSpeakerNameStringNotEmpty(pName)) {
@@ -222,7 +236,7 @@ RendererConfigurationFile::addSpeaker(const std::string &pName, int32_t pChan,
   fSpeakers.push_back(
       RenderSpeaker(pName, pChan, outputIndex, pAzimuth, pElevation, pURI));
 
-  int32_t spkindex = (int32_t)(fSpeakers.size() - 1);
+  int32_t const spkindex = (int32_t)(fSpeakers.size() - 1);
 
   fNameToSpeaker.insert(std::pair<std::string, int32_t>(pName, spkindex));
 
@@ -329,7 +343,7 @@ RendererConfigurationFile::setLFEbyOutputChannel(int32_t pChan) {
 }
 
 rendererConfigError
-RendererConfigurationFile::setLFEbySpeakerName(std::string pName) {
+RendererConfigurationFile::setLFEbySpeakerName(const std::string &pName) {
 
   rendererConfigError err = kNoRendererConfigurationError;
 
@@ -454,7 +468,7 @@ RendererConfigurationFile::GetSpeakerChannelToOutputIndexMap() const {
 // Downmix Maps
 
 rendererConfigError
-RendererConfigurationFile::addDownmix(const std::string pSourceName,
+RendererConfigurationFile::addDownmix(const std::string &pSourceName,
                                       std::vector<DownmixTarget> pDownmix) {
 
   int32_t source;
@@ -472,7 +486,7 @@ RendererConfigurationFile::addDownmix(const std::string pSourceName,
 
   for (std::vector<DownmixTarget>::iterator it = pDownmix.begin();
        it != pDownmix.end(); ++it) {
-    rendererConfigError err =
+    rendererConfigError const err =
         addSpeakerDownmix(source, it->fSpeakerName, it->fCoefficient);
     if (err != kNoRendererConfigurationError) {
       return err;
@@ -484,7 +498,7 @@ RendererConfigurationFile::addDownmix(const std::string pSourceName,
 }
 
 rendererConfigError RendererConfigurationFile::addSpeakerDownmix(
-    int32_t source, const std::string pTargetName, const float pCoefficient) {
+    int32_t source, const std::string &pTargetName, const float pCoefficient) {
   int32_t target = 0;
 
   // check if target and coefficient are valid
@@ -516,7 +530,7 @@ rendererConfigError RendererConfigurationFile::addSpeakerDownmix(
     }
   }
 
-  DownmixValue dnmx = DownmixValue(
+  DownmixValue const dnmx = DownmixValue(
       fSpeakers[static_cast<size_t>(target)].getChannel(), pCoefficient);
   fSpeakers[static_cast<size_t>(source)].addDownMixValue(dnmx);
 
@@ -537,9 +551,9 @@ rendererConfigError RendererConfigurationFile::GetSpeakerDownmix(
 // VBAP Patches
 
 rendererConfigError
-RendererConfigurationFile::addVBAPPatch(const std::string pName1,
-                                        const std::string pName2,
-                                        const std::string pName3) {
+RendererConfigurationFile::addVBAPPatch(const std::string &pName1,
+                                        const std::string &pName2,
+                                        const std::string &pName3) {
 
   int32_t s1, s2, s3;
 
@@ -577,8 +591,8 @@ RendererConfigurationFile::addVBAPPatch(const std::string pName1,
 // third vector, so a horizontal source gets zero zenith coefficient; the
 // renderer projects the source onto the horizon before using the pair.
 rendererConfigError
-RendererConfigurationFile::addVBAPPatch(const std::string pName1,
-                                        const std::string pName2) {
+RendererConfigurationFile::addVBAPPatch(const std::string &pName1,
+                                        const std::string &pName2) {
 
   int32_t s1, s2;
 
@@ -906,7 +920,7 @@ bool RendererConfigurationFile::processM_MixMap(std::vector<std::string> cmds,
   if ((cmds.size() > 1) && (cmds[0] == "M") && (cmds.size() % 2 == 0)) {
 
     // get name of speaker to which to add the downmix
-    std::string srcname = cmds[1];
+    std::string const &srcname = cmds[1];
 
     // vector of DownmixTarget structs to store all mixdown coefficients in
     // m-line
@@ -916,7 +930,7 @@ bool RendererConfigurationFile::processM_MixMap(std::vector<std::string> cmds,
     for (uint32_t j = 1; j < cmds.size() - 1; j = j + 2) {
 
       // get name of destination speaker
-      std::string destname = cmds[j + 1];
+      std::string const &destname = cmds[j + 1];
 
       // get downmix coefficient value
       float coef;
@@ -964,7 +978,7 @@ bool RendererConfigurationFile::processW_LFE(std::vector<std::string> cmds,
 //
 
 bool RendererConfigurationFile::checkSoundfieldURIStringNotEmpty(
-    std::string pSoundField) const {
+    const std::string &pSoundField) const {
 
   if (pSoundField.size() == 0) {
     return false;
@@ -973,7 +987,7 @@ bool RendererConfigurationFile::checkSoundfieldURIStringNotEmpty(
 }
 
 bool RendererConfigurationFile::checkSpeakerNameStringNotEmpty(
-    std::string pName) const {
+    const std::string &pName) const {
 
   if (pName.size() == 0) {
     return false;
@@ -1006,7 +1020,7 @@ bool RendererConfigurationFile::checkValidDownmixCoefficient(
 }
 
 bool RendererConfigurationFile::IsVBAPSpeaker(const std::string &iName) const {
-  std::set<std::string>::iterator iter = fVBAPSpeakerList.find(iName);
+  std::set<std::string>::iterator const iter = fVBAPSpeakerList.find(iName);
 
   if (iter != fVBAPSpeakerList.end()) {
     // If found return true
@@ -1032,7 +1046,7 @@ RendererConfigurationFile::InitFromCfgFile(const char *pTextConfig) {
 
   std::stringstream ss;
 
-  size_t slen = std::char_traits<char>::length(pTextConfig);
+  size_t const slen = std::char_traits<char>::length(pTextConfig);
 
   for (size_t i = 0; i < slen; ++i) {
 
@@ -1040,7 +1054,7 @@ RendererConfigurationFile::InitFromCfgFile(const char *pTextConfig) {
               .narrow(pTextConfig[i], ' ');
   }
 
-  std::string cfgstr = ss.str();
+  std::string const cfgstr = ss.str();
 
   std::vector<std::string> cfglns = linize(cfgstr);
 

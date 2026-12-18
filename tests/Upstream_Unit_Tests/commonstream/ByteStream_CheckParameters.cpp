@@ -34,11 +34,12 @@
 //
 //
 
+#include <cstdint>
 #include <fstream>
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "commonstream/bytestream/ByteStreamReaderT.h"
 #include "commonstream/bytestream/ByteStreamWriterT.h"
+#include "commonstream/stream/StreamDefines.h"
 
 using namespace CommonStream;
 
@@ -66,15 +67,15 @@ TEST_CASE("ByteStream_CheckParameters.ByteStream_CheckParameters_Case1") {
         new ByteStreamWriterT<std::ofstream>(outputStream);
     ReturnCode rc = 0;
 
-    uint8_t ui8 = 1;
+    uint8_t const ui8 = 1;
     rc = bsw->write(ui8);
     REQUIRE((rc) == (CMNSTRM_OK));
 
-    uint32_t ui32 = 1;
+    uint32_t const ui32 = 1;
     rc = bsw->write(ui32);
     REQUIRE((rc) == (CMNSTRM_OK));
 
-    uint64_t ui64 = 1;
+    uint64_t const ui64 = 1;
     rc = bsw->write(ui64);
     REQUIRE((rc) == (CMNSTRM_OK));
 

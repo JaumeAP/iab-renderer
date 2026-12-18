@@ -28,8 +28,13 @@
  *======================================================================*/
 
 #include "DLC/DLCFullDecoder.h"
+#include "DLC/DLCAudioData.h"
+#include "DLC/DLCCodec.h"
 #include <algorithm>
+#include <cstdint>
+#include <cstddef>
 #include <stdexcept>
+#include <vector>
 
 namespace dlc {
 // Private structure that allows arrays of integers to be stores as elements of
@@ -75,7 +80,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
     throw std::invalid_argument("No samples provided.");
   }
 
-  SampleRate dlcSampleRate = iDLCData.getSampleRate();
+  SampleRate const dlcSampleRate = iDLCData.getSampleRate();
 
   // Set decoding based on client's desired output sample rate, iSampleRateCode
   switch (iSampleRateCode) {
@@ -125,7 +130,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
   // Every write below must stay inside the caller's buffer: a stream whose
   // sub-blocks or predictor regions need more samples than iSampleCount is
   // rejected, not written past the end.
-  int32_t *const endSample = oSamples + iSampleCount;
+  int32_t const *const endSample = oSamples + iSampleCount;
 
   for (uint8_t i = 0; i < iDLCData.getNumDLCSubBlocks(); i++) {
     const ResidualSubBlock *rsb = iDLCData.getDLCSubBlock48(i);
@@ -190,7 +195,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
       aCoeffs48[n].c_[j] = 0;
 
       for (int32_t k = 1; k <= j; k++) {
-        int64_t accum64 =
+        int64_t const accum64 =
             static_cast<int64_t>(kCoeff48_nj) * aCoeffs48[n].c_[j - k];
         aCoeffsTemp[k] = SaturateToInt32(
             static_cast<int64_t>(aCoeffs48[n].c_[k]) + (accum64 >> 20));
@@ -328,7 +333,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
         aCoeffs96[n].c_[j] = 0;
 
         for (int32_t k = 1; k <= j; k++) {
-          int64_t accum64 =
+          int64_t const accum64 =
               static_cast<int64_t>(kCoeff96_nj) * aCoeffs96[n].c_[j - k];
           aCoeffsTemp[k] = SaturateToInt32(
               static_cast<int64_t>(aCoeffs96[n].c_[k]) + (accum64 >> 20));

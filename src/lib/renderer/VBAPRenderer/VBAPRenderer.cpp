@@ -28,9 +28,6 @@
  *======================================================================*/
 
 #include <assert.h>
-#include <iostream>
-#include <sstream>
-#include <fstream>
 #include <cstdlib>
 #include <functional>
 #include <numeric>
@@ -38,10 +35,18 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <limits>
+#include <vector>
+#include <unordered_map>
 
 // Header files from "RenderUtils" library
+#include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderer/VBAPRenderer/VBAPRendererErrors.h"
+#include "renderutils/RenderSpeaker.h"
+#include "coreutils/CoreDefines.h"
+#include "renderutils/RenderPatch.h"
 #include "renderutils/Utils.h"
+#include "renderutils/VirtualSources.h"
 
 // Header files of this library
 #include "renderer/VBAPRenderer/VBAPRenderer.h"
@@ -179,7 +184,7 @@ vbapError VBAPRenderer::RenderObject(vbapRendererObject *iObject) {
   std::fill(iObject->channelGains_.begin(), iObject->channelGains_.end(), 0.0f);
 
   // Retrieve number of extended source in iObject
-  uint32_t numExtendedSources =
+  uint32_t const numExtendedSources =
       static_cast<uint32_t>(iObject->extendedSources_.size());
 
   // Render object, 1 on-dome or 3 interior
@@ -319,8 +324,8 @@ uint32_t VBAPRenderer::GetVBAPCacheSize() {
 // VBAPRenderer::SpeakerDownmix() implementation
 vbapError VBAPRenderer::SpeakerDownmix(const std::vector<float> &iSpeakerGains,
                                        std::vector<float> &oChannelGains) {
-  uint32_t speakerCount = static_cast<uint32_t>(iSpeakerGains.size());
-  uint32_t channelCount = static_cast<uint32_t>(oChannelGains.size());
+  uint32_t const speakerCount = static_cast<uint32_t>(iSpeakerGains.size());
+  uint32_t const channelCount = static_cast<uint32_t>(oChannelGains.size());
 
   if ((speakerCount == 0) || (channelCount == 0)) {
     return kVBAPBadArgumentsError;
@@ -443,10 +448,11 @@ vbapError VBAPRenderer::RenderInteriorObject(vbapRendererObject *iObject) {
   vbapError err = kVBAPNoError;
 
   // Number of channel gains
-  uint32_t numChannels = static_cast<uint32_t>(iObject->channelGains_.size());
+  uint32_t const numChannels =
+      static_cast<uint32_t>(iObject->channelGains_.size());
 
   // Number of extended source in iObject
-  uint32_t numExtendedSources =
+  uint32_t const numExtendedSources =
       static_cast<uint32_t>(iObject->extendedSources_.size());
 
   // Denfensive double check (these should have been checked at RenderObject()
@@ -503,14 +509,15 @@ VBAPRenderer::NormalizeChannelGains(float iNormGain,
     return kVBAPBadArgumentsError;
   }
 
-  float norm =
+  float const norm =
       std::sqrt(std::inner_product(ioChannelGains.begin(), ioChannelGains.end(),
                                    ioChannelGains.begin(), 0.0f));
 
   // perform normalisation only if norm and iObjectGain values are significant
   if (norm > CoreUtils::kEPSILON && iNormGain > 0.0f) {
-    float gain = iNormGain /
-                 norm; // gain: combining normalization and applying iObjectGain
+    float const gain =
+        iNormGain /
+        norm; // gain: combining normalization and applying iObjectGain
     std::transform(
         ioChannelGains.begin(), ioChannelGains.end(), ioChannelGains.begin(),
         [gain](float ioChannelGain) { return ioChannelGain * gain; });
@@ -560,7 +567,7 @@ bool VBAPRenderer::ReusePreviouslyRendered(
   if (!MakeCacheKey(*iSource, key)) {
     return false;
   }
-  std::unordered_map<CacheKey, std::size_t, CacheKeyHash>::const_iterator
+  std::unordered_map<CacheKey, std::size_t, CacheKeyHash>::const_iterator const
       found = previouslyRenderedIndex_.find(key);
   if (found == previouslyRenderedIndex_.end()) {
     return false;
@@ -624,13 +631,14 @@ void VBAPRenderer::BuildHemisphere(
   oHemisphere->fDeltaPhi = CoreUtils::kPI / 2.0f / static_cast<float>(iPhiDivs);
   oHemisphere->fLongitudes.clear();
 
-  int32_t count = iPhiDivs;
+  int32_t const count = iPhiDivs;
 
   for (int32_t i = 0; i <= count; i++) {
-    float phi = static_cast<float>(i) * oHemisphere->fDeltaPhi;
-    int32_t n = i == 0 ? 1
-                       : (int32_t)std::floor(static_cast<float>(iThetaDivs) *
-                                             std::sin(phi));
+    float const phi = static_cast<float>(i) * oHemisphere->fDeltaPhi;
+    int32_t const n = i == 0
+                          ? 1
+                          : (int32_t)std::floor(static_cast<float>(iThetaDivs) *
+                                                std::sin(phi));
 
     RenderUtils::LongitudeVirtualSources rendererVirtualSource;
     RenderUtils::VirtualSourceTree *vst =
@@ -646,19 +654,19 @@ void VBAPRenderer::BuildHemisphere(
 
     for (int32_t j = 0; j < n; j++) {
       const std::size_t jIndex = static_cast<std::size_t>(j);
-      float theta = rendererVirtualSource.fDeltaTheta * ((float)j);
+      float const theta = rendererVirtualSource.fDeltaTheta * ((float)j);
 
       vsv[jIndex].fThetaIndex = j;
       vsv[jIndex].fTheta = theta;
       vsv[jIndex].fSpeakerGains.resize(totalSpeakerGains_.size(), 0.0f);
 
-      float x = std::sin(theta) * std::sin(phi);
-      float y = std::cos(theta) * std::sin(phi);
-      float z = std::cos(phi);
+      float const x = std::sin(theta) * std::sin(phi);
+      float const y = std::cos(theta) * std::sin(phi);
+      float const z = std::cos(phi);
 
-      CoreUtils::Vector3 src(RenderUtils::clamp(x, -1.0, 1.0),
-                             RenderUtils::clamp(y, -1.0, 1.0),
-                             RenderUtils::clamp(z, -1.0, 1.0));
+      CoreUtils::Vector3 const src(RenderUtils::clamp(x, -1.0, 1.0),
+                                   RenderUtils::clamp(y, -1.0, 1.0),
+                                   RenderUtils::clamp(z, -1.0, 1.0));
 
       RenderPatch(src, vsv[jIndex].fSpeakerGains);
 
@@ -684,15 +692,15 @@ vbapError VBAPRenderer::RenderExtent(const CoreUtils::Vector3 &iSource,
   assert(iAperture <= CoreUtils::kPI && iAperture >= 0.0f);
   assert(iDivergence <= CoreUtils::kPI && iDivergence >= 0.0f);
 
-  float norm =
+  float const norm =
       iSource.norm(); // "iSource.norm()" mathematically calculates the vector
                       // length (or magnitude) of vector "iSource".
-  CoreUtils::Vector3 center3 =
+  CoreUtils::Vector3 const center3 =
       iSource / norm; // == "iSource * (1 / norm)". The factor "1 / norm" is
                       // used to normalize vector "iSource" to radius of "1".
 
-  float phi = std::acos(center3.getZ());
-  float theta = _renderer_atan2(center3.getX(), center3.getY());
+  float const phi = std::acos(center3.getZ());
+  float const theta = _renderer_atan2(center3.getX(), center3.getY());
 
   extentGains_.assign(oSpeakerGains.size(), 0.0f);
   std::vector<float> &tmpSpeakerGains =
@@ -778,10 +786,11 @@ vbapError VBAPRenderer::RenderHemisphere(
     ComputeLatitudeSigma(iPhi, iAperture, (*iter).fPhi, sigma);
 
     if (sigma != -1) {
-      float arc = RenderUtils::clamp(iDivergence + sigma, 0, CoreUtils::kPI);
+      float const arc =
+          RenderUtils::clamp(iDivergence + sigma, 0, CoreUtils::kPI);
 
-      float thetamax = iTheta + arc;
-      float thetamin = iTheta - arc;
+      float const thetamax = iTheta + arc;
+      float const thetamin = iTheta - arc;
 
       int32_t thetamin_i =
           (int32_t)floor(thetamin / (*iter).fDeltaTheta + 0.5f);
@@ -836,12 +845,12 @@ void VBAPRenderer::ComputeLatitudeSigma(float iPhi, float iAperture,
   // Result: oSigma is either set to -1 (no arc on this aperture disk) or a
   // value between 0 and pi
 
-  float ca = std::cos(iAperture);
-  float cp = std::cos(iPhi + iLatitude);
-  float cm = std::cos(iPhi - iLatitude);
+  float const ca = std::cos(iAperture);
+  float const cp = std::cos(iPhi + iLatitude);
+  float const cm = std::cos(iPhi - iLatitude);
 
-  float en = 2.0f * ca - (cp + cm);
-  float dn = cm - cp;
+  float const en = 2.0f * ca - (cp + cm);
+  float const dn = cm - cp;
 
   oSigma = -1;
 
@@ -884,7 +893,7 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
   if (patchesVBAP == NULL)
     return 0;
 
-  std::vector<RenderUtils::RenderPatch>::size_type numPatches =
+  std::vector<RenderUtils::RenderPatch>::size_type const numPatches =
       patchesVBAP->size();
 
   if (!numPatches)
@@ -914,7 +923,7 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
   // 2. on the border of a triangle, or
   // 3. coincident with one of the triangle corners.
   //
-  CoreUtils::Vector3 normalizedSource = iSource / iSource.norm();
+  CoreUtils::Vector3 const normalizedSource = iSource / iSource.norm();
 
   // A 2D pair (s3_ < 0, horizontal layouts) takes the source on the horizon
   // plane: the elevation is dropped. A source straight above has no horizon
@@ -943,8 +952,9 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
           coefs.getY();
       countActivePatches++;
 
-      int32_t numSignificantPairGains = ((coefs.getX() > CoreUtils::kEPSILON) +
-                                         (coefs.getY() > CoreUtils::kEPSILON));
+      int32_t const numSignificantPairGains =
+          ((coefs.getX() > CoreUtils::kEPSILON) +
+           (coefs.getY() > CoreUtils::kEPSILON));
       if (numSignificantPairGains == 1) {
         break;
       }
@@ -963,9 +973,9 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
     // Only gains greater than kEPSILON add to the number of significant gains
     // (nsg). Gains between -kEPSILON and kEPSILON thereby constitute the
     // 'border' of the triangle.
-    int32_t numSignificantGains = ((coefs.getX() > CoreUtils::kEPSILON) +
-                                   (coefs.getY() > CoreUtils::kEPSILON) +
-                                   (coefs.getZ() > CoreUtils::kEPSILON));
+    int32_t const numSignificantGains = ((coefs.getX() > CoreUtils::kEPSILON) +
+                                         (coefs.getY() > CoreUtils::kEPSILON) +
+                                         (coefs.getZ() > CoreUtils::kEPSILON));
 
     if (numSignificantGains == 2) {
       // We have 2 significant gains. This means we are on a triangle border
@@ -1010,7 +1020,7 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
     std::vector<int32_t> pairSpeakers;
     for (uint32_t i = 0; i < numPatches; i++) {
       if ((*patchesVBAP)[i].s3_ < 0) {
-        for (int32_t s : {(*patchesVBAP)[i].s1_, (*patchesVBAP)[i].s2_}) {
+        for (int32_t const s : {(*patchesVBAP)[i].s1_, (*patchesVBAP)[i].s2_}) {
           if (std::find(pairSpeakers.begin(), pairSpeakers.end(), s) ==
               pairSpeakers.end()) {
             pairSpeakers.push_back(s);
@@ -1019,7 +1029,7 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
       }
     }
     if (!pairSpeakers.empty()) {
-      for (int32_t s : pairSpeakers) {
+      for (int32_t const s : pairSpeakers) {
         totalSpeakerGains_.at(static_cast<std::size_t>(s)) =
             1.0f / static_cast<float>(pairSpeakers.size());
       }
@@ -1033,7 +1043,7 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
       if ((*patchesVBAP)[i].s3_ >= 0) {
         continue;
       }
-      for (int32_t s : {(*patchesVBAP)[i].s1_, (*patchesVBAP)[i].s2_}) {
+      for (int32_t const s : {(*patchesVBAP)[i].s1_, (*patchesVBAP)[i].s2_}) {
         CoreUtils::Vector3 const &p =
             (*speakersVBAP)[static_cast<std::size_t>(s)].getPosition();
         float const d =

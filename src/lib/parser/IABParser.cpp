@@ -427,7 +427,7 @@ std::map<commonErrorCodes, std::string> IABParser::errorCodeMap_ =
 
 const std::string &
 IABParser::getStringForErrorCode(commonErrorCodes iErrorCode) {
-  std::map<commonErrorCodes, std::string>::iterator iter =
+  std::map<commonErrorCodes, std::string>::iterator const iter =
       this->errorCodeMap_.find(iErrorCode);
 
   if (iter != this->errorCodeMap_.end()) {

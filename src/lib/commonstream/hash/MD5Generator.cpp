@@ -28,10 +28,11 @@
  *======================================================================*/
 
 #include "commonstream/hash/MD5Generator.h"
+#include "commonstream/hash/HashGenerator.h"
 
+#include <cstdint>
 #include <stdio.h>
 #include <string.h>
-#include <iostream>
 
 namespace CommonStream {
 
@@ -322,7 +323,7 @@ CommonStream::HashGenerator::EHashState MD5Generator::getState(void) {
 }
 
 bool MD5Generator::useHash(void) {
-  bool useHash =
+  bool const useHash =
       (state_ == eHashState_Started) || (state_ == eHashState_Paused);
 
   return useHash;

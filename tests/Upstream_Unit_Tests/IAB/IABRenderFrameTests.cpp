@@ -28,16 +28,21 @@
  *======================================================================*/
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "IABElementsAPI.h"
+#include "IABDataTypes.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
 #include "IABUtilities.h"
-#include "packer/IABPacker.h"
-#include "parser/IABParser.h"
 #include "IABRendererAPI.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderutils/RenderSpeaker.h"
 #include "testcfg.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <map>
 #include <vector>
-#include <memory>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
 
@@ -235,11 +240,11 @@ protected:
     iabFrameInterface_ = IABFrameInterface::Create(NULL);
 
     // Set audio sampling rate
-    IABSampleRateType sampleRate = kIABSampleRate_48000Hz;
+    IABSampleRateType const sampleRate = kIABSampleRate_48000Hz;
     iabFrameInterface_->SetSampleRate(sampleRate);
 
     // Set Frame rate
-    IABFrameRateType frameRate = kIABFrameRate_24FPS;
+    IABFrameRateType const frameRate = kIABFrameRate_24FPS;
     iabFrameInterface_->SetFrameRate(frameRate);
 
     iabFrameSampleCount_ = GetIABNumFrameSamples(frameRate, sampleRate);
@@ -259,11 +264,11 @@ protected:
     iabFrameInterface_ = IABFrameInterface::Create(NULL);
 
     // Set audio sampling rate
-    IABSampleRateType sampleRate = kIABSampleRate_48000Hz;
+    IABSampleRateType const sampleRate = kIABSampleRate_48000Hz;
     iabFrameInterface_->SetSampleRate(sampleRate);
 
     // Set Frame rate
-    IABFrameRateType frameRate = kIABFrameRate_24FPS;
+    IABFrameRateType const frameRate = kIABFrameRate_24FPS;
     iabFrameInterface_->SetFrameRate(frameRate);
 
     iabFrameSampleCount_ = GetIABNumFrameSamples(frameRate, sampleRate);
@@ -283,11 +288,11 @@ protected:
     iabFrameInterface_ = IABFrameInterface::Create(NULL);
 
     // Set audio sampling rate
-    IABSampleRateType sampleRate = kIABSampleRate_48000Hz;
+    IABSampleRateType const sampleRate = kIABSampleRate_48000Hz;
     iabFrameInterface_->SetSampleRate(sampleRate);
 
     // Set Frame rate
-    IABFrameRateType frameRate = kIABFrameRate_24FPS;
+    IABFrameRateType const frameRate = kIABFrameRate_24FPS;
     iabFrameInterface_->SetFrameRate(frameRate);
 
     iabFrameSampleCount_ = GetIABNumFrameSamples(frameRate, sampleRate);
@@ -478,7 +483,7 @@ protected:
         iabFrameSampleCount_, renderedOutputSampleCount);
     REQUIRE((returnCode == kIABNoError));
 
-    std::vector<IABChannel *> bedChannels;
+    std::vector<IABChannel *> const bedChannels;
     std::vector<IABElement *> frameSubElements;
 
     // Pass output pointers as NULL
@@ -613,7 +618,7 @@ protected:
       iabFrameInterface_->SetFrameRate(iFrameRate);
 
       // Create a PCM element and use it for all bed channels
-      IABAudioDataIDType audioID = 10;
+      IABAudioDataIDType const audioID = 10;
       IABAudioDataPCM *pcmAudioElement = createPCMDefinitionElement(
           iSampleRate, iFrameRate, iBitDepth, iabFrameSampleCount_);
       pcmAudioElement->SetAudioDataID(audioID);
@@ -664,7 +669,7 @@ protected:
       std::vector<IABElement *> frameSubElements;
 
       // Create a PCM element and use it for all bed channels
-      IABAudioDataIDType audioID = 10;
+      IABAudioDataIDType const audioID = 10;
       IABAudioDataPCM *pcmAudioElement = createPCMDefinitionElement(
           iSampleRate, iFrameRate, iBitDepth, iabFrameSampleCount_);
       pcmAudioElement->SetAudioDataID(audioID);
@@ -776,7 +781,7 @@ protected:
     iabFrameInterface_->SetFrameRate(iFrameRate);
 
     // Create a PCM element and use it for all bed channels
-    IABAudioDataIDType audioID = 10;
+    IABAudioDataIDType const audioID = 10;
     IABAudioDataPCM *pcmAudioElement = createPCMDefinitionElement(
         iSampleRate, iFrameRate, iBitDepth, iabFrameSampleCount_);
     pcmAudioElement->SetAudioDataID(audioID);
@@ -790,7 +795,7 @@ protected:
     objectDefinitionElement->SetMetadataID(1);
     objectDefinitionElement->SetAudioDataID(10);
 
-    uint8_t numPanSubBlocks = GetIABNumSubBlocks(iFrameRate);
+    uint8_t const numPanSubBlocks = GetIABNumSubBlocks(iFrameRate);
 
     std::vector<IABObjectSubBlock *> panSubBlocks;
 
@@ -856,7 +861,7 @@ protected:
     IABRenderedOutputSampleCountType renderedOutputSampleCount = 0;
     iabError returnCode = kIABNoError;
 
-    std::vector<IABElement *> frameSubElements;
+    std::vector<IABElement *> const frameSubElements;
 
     // Set empty sub-elment vector
     iabFrameInterface_->SetSubElements(frameSubElements);
@@ -874,11 +879,11 @@ protected:
     REQUIRE((iabFrameInterface_ != NULL));
 
     // Set audio sampling rate
-    IABSampleRateType sampleRate = kIABSampleRate_48000Hz;
+    IABSampleRateType const sampleRate = kIABSampleRate_48000Hz;
     CHECK((kIABNoError) == (iabFrameInterface_->SetSampleRate(sampleRate)));
 
     // Set Frame rate
-    IABFrameRateType frameRate = kIABFrameRate_24FPS;
+    IABFrameRateType const frameRate = kIABFrameRate_24FPS;
     CHECK((kIABNoError) == (iabFrameInterface_->SetFrameRate(frameRate)));
 
     iabFrameSampleCount_ = GetIABNumFrameSamples(frameRate, sampleRate);
@@ -925,11 +930,11 @@ protected:
     REQUIRE((iabFrameInterface_ != NULL));
 
     // Set audio sampling rate
-    IABSampleRateType sampleRate = kIABSampleRate_48000Hz;
+    IABSampleRateType const sampleRate = kIABSampleRate_48000Hz;
     CHECK((kIABNoError) == (iabFrameInterface_->SetSampleRate(sampleRate)));
 
     // Set Frame rate
-    IABFrameRateType frameRate = kIABFrameRate_24FPS;
+    IABFrameRateType const frameRate = kIABFrameRate_24FPS;
     CHECK((kIABNoError) == (iabFrameInterface_->SetFrameRate(frameRate)));
 
     iabFrameSampleCount_ = GetIABNumFrameSamples(frameRate, sampleRate);
@@ -955,8 +960,8 @@ protected:
       userData.push_back(static_cast<uint8_t>(i));
     }
 
-    uint8_t userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,
-                          0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
+    uint8_t const userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,
+                                0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
     userDataElement->SetUserID(userID);
     userDataElement->SetUserDataBytes(userData);
 

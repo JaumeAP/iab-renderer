@@ -487,7 +487,7 @@ iabError IABPacker::AddObjectDefinition(
     packerObjectSubBlock->SetPanInfoExists(panInfoExists);
 
     // Preset to defaults, They will be updated in every frame
-    IABGain objectGain = IABGain();
+    IABGain const objectGain = IABGain();
 
     IABObjectSnap objectSnap;
     objectSnap.objectSnapPresent_ = 0;
@@ -511,7 +511,7 @@ iabError IABPacker::AddObjectDefinition(
 
     // Set position to zero during construction. It will be updated for every
     // frame
-    CartesianPosInUnitCube objectPositionUC = CartesianPosInUnitCube();
+    CartesianPosInUnitCube const objectPositionUC = CartesianPosInUnitCube();
     packerObjectSubBlock->SetObjectGain(objectGain);
     packerObjectSubBlock->SetObjectPositionFromUnitCube(objectPositionUC);
     packerObjectSubBlock->SetObjectSnap(objectSnap);
@@ -618,7 +618,7 @@ iabError IABPacker::UpdateObjectMetaData(
   for (iterFSE = frameSbElements.begin(); iterFSE != frameSbElements.end();
        iterFSE++) {
     IABMetadataIDType objectMetaID;
-    IABObjectDefinition *objectElement =
+    IABObjectDefinition const *objectElement =
         dynamic_cast<IABObjectDefinition *>(*iterFSE);
 
     if (objectElement != nullptr) {
@@ -661,11 +661,11 @@ iabError IABPacker::UpdateObjectMetaData(
 // IABPacker::UpdateBedChannelGain() implementation
 iabError IABPacker::UpdateBedChannelGain(IABChannelIDType chanId,
                                          IABGain iChannelGain) {
-  IABBedDefinition *bedElement = nullptr;
+  IABBedDefinition const *bedElement = nullptr;
   std::vector<IABChannel *> bedChannels;
   std::vector<IABChannel *>::const_iterator iterBC;
   IABChannelIDType channelID;
-  bool found = false;
+  bool const found = false;
 
   std::vector<IABElement *> frameSbElements;
   iabPackerFrame_->GetSubElements(frameSbElements);

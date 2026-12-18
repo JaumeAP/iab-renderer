@@ -27,10 +27,14 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include <cstdint>
 #include <cstring>
 
 #include "RawStream.h"
+#include "commonstream/stream/StreamDefines.h"
+#include <ios>
 #include <limits>
+#include <new>
 
 namespace CommonStream {
 RawStream::RawStream()
@@ -38,14 +42,14 @@ RawStream::RawStream()
       own_storage_(false) {}
 
 RawStream::RawStream(const char *buf, BitCount_t buf_size) {
-  ReturnCode rc = Init(buf, buf_size);
+  ReturnCode const rc = Init(buf, buf_size);
   if (rc) {
     // throw
   }
 }
 
 RawStream::RawStream(char *buf, BitCount_t buf_size) {
-  ReturnCode rc = Init(buf, buf_size);
+  ReturnCode const rc = Init(buf, buf_size);
   if (rc) {
     // throw
   }
@@ -54,7 +58,7 @@ RawStream::RawStream(char *buf, BitCount_t buf_size) {
 RawStream::RawStream(BitCount_t buf_size)
     : index_(0), buffer_(0), buffer_size_(0), gcount_(0), state_(goodstate_),
       own_storage_(false) {
-  ReturnCode rc = Init(buf_size);
+  ReturnCode const rc = Init(buf_size);
   if (rc) {
     // throw
   }
@@ -63,7 +67,7 @@ RawStream::RawStream(BitCount_t buf_size)
 RawStream::RawStream(const RawStream &stream2)
     : index_(0), buffer_(0), buffer_size_(0), gcount_(0), state_(goodstate_),
       own_storage_(false) {
-  int rc = Init(stream2);
+  int const rc = Init(stream2);
   if (rc) {
     // should throw
   }
@@ -137,9 +141,9 @@ ReturnCode RawStream::Init(BitCount_t buf_size) {
 /// Always allocates new storage
 ///
 ReturnCode RawStream::Init(const RawStream &stream2) {
-  BitCount_t newsize = stream2.buffer_size_;
+  BitCount_t const newsize = stream2.buffer_size_;
   Dealloc();
-  ReturnCode rc = Init(newsize);
+  ReturnCode const rc = Init(newsize);
   if (rc) {
     // should throw
     Init();            // clear everything
@@ -167,11 +171,11 @@ ReturnCode RawStream::Init(const RawStream &stream2) {
 /// owned or not) is large enough.
 ///
 ReturnCode RawStream::InitReuse(const RawStream &stream2) {
-  BitCount_t newsize = stream2.buffer_size_;
+  BitCount_t const newsize = stream2.buffer_size_;
   if (buffer_size_ < newsize) {
     // cannot reuse
     Dealloc();
-    ReturnCode rc = Init(newsize);
+    ReturnCode const rc = Init(newsize);
     if (rc) {
       // should throw
       Init();            // clear everything
@@ -201,7 +205,7 @@ ReturnCode RawStream::InitReuse(const RawStream &stream2) {
 ///
 RawStream &RawStream::operator=(const RawStream &stream2) {
   if (this != &stream2) {
-    ReturnCode rc = InitReuse(stream2);
+    ReturnCode const rc = InitReuse(stream2);
     if (rc) {
       // throw
     }

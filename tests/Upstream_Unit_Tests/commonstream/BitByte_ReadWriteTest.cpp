@@ -35,15 +35,14 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <fstream>
+#include <cstdint>
 
 #include "commonstream/bitstream/BitStreamWriterT.h"
 #include "commonstream/bitstream/BitStreamReaderT.h"
-#include "commonstream/bitstream/BitStreamIOHelpers.h"
 
 #include "commonstream/bytestream/ByteStreamWriterT.h"
 #include "commonstream/bytestream/ByteStreamReaderT.h"
-#include "commonstream/bytestream/ByteStreamIOHelpers.h"
 
 using namespace CommonStream;
 

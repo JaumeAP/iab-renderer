@@ -5,13 +5,18 @@
 // fixed thread. A characterisation test for the per-thread accumulation of the
 // outputs and for the job assignment.
 
+#include <algorithm>
+#include <catch2/catch_message.hpp>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <memory>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
 #include "IABRendererAPI.h"
 #include "renderutils/IRendererConfiguration.h"
@@ -72,14 +77,14 @@ std::vector<ObjectSpec> Objects(uint32_t iFrame) {
   std::vector<ObjectSpec> objects;
   for (uint32_t j = 0; j < 16; ++j) {
     float const t = 0.05f * static_cast<float>(iFrame);
-    ObjectSpec o = {std::fmod(0.07f * j + t, 1.0f),
-                    std::fmod(0.13f * j + 0.5f * t, 1.0f),
-                    (j % 3) * 0.5f,
-                    0.5f + 0.03f * j,
-                    0.0f,
-                    false,
-                    false,
-                    false};
+    ObjectSpec const o = {std::fmod(0.07f * j + t, 1.0f),
+                          std::fmod(0.13f * j + 0.5f * t, 1.0f),
+                          (j % 3) * 0.5f,
+                          0.5f + 0.03f * j,
+                          0.0f,
+                          false,
+                          false,
+                          false};
     objects.push_back(o);
   }
   objects[1].spread = 0.3f;
@@ -356,7 +361,7 @@ TEST_CASE("IABRendererMTAccumulation.VBAPCacheResetKeepsTheRender") {
 // Each object and bed goes to a fixed thread, so renders of the same pool size
 // are bit identical, whichever thread the system runs first.
 TEST_CASE("IABRendererMTAccumulation.RepeatedRendersAreBitIdentical") {
-  for (uint32_t threads : {2u, 4u, 8u}) {
+  for (uint32_t const threads : {2u, 4u, 8u}) {
     ExpectBitIdentical(threads, 5);
   }
 }
@@ -383,7 +388,7 @@ TEST_CASE("IABRendererMTAccumulation.PcmAssetsRepeatedRendersAreBitIdentical") {
 // renderer that never saw it, bit for bit. (Jobs left behind would run on the
 // refused frame's freed elements.)
 TEST_CASE("IABRendererMTAccumulation.ErrorFrameIsRefused") {
-  for (uint32_t threads : {2u, 4u}) {
+  for (uint32_t const threads : {2u, 4u}) {
     std::vector<float> const clean =
         Render(threads, true, true, kIABSampleRate_48000Hz, 2000);
     ScopedSet<bool> const refused(gRefusedFirst, true);

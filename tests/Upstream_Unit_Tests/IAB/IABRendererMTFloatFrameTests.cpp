@@ -3,12 +3,17 @@
 // spread, snap, zone gains and decorrelation, and a bed, over several frames
 // (the gain smoothing across frames), at 24 and 25 fps.
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <cstddef>
 #include <memory>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
 #include "IABRendererAPI.h"
 #include "renderutils/IRendererConfiguration.h"

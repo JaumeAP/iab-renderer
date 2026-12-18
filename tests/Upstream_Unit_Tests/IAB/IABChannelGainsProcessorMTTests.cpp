@@ -3,11 +3,15 @@
 // would leave.
 
 #include <algorithm>
+#include <catch2/matchers/catch_matchers.hpp>
+#include <catch2/catch_message.hpp>
 #include <cmath>
+#include <cstdint>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "renderer/ChannelGainsProcessor/ChannelGainsProcessor.h"
 #include "renderer/IABRendererMT.h"
 
 using namespace IABGAINSPROC;
@@ -65,7 +69,7 @@ TEST_CASE("ChannelGainsProcessorMT.SilentChannelsWithSmoothing") {
   state.channelGains_ = {0.0f, 0.0f, 1.0f, 0.0f};
   state.gainsValid_ = true;
   state.touched_ = false;
-  std::vector<float> target = {0.0f, 0.5f, 1.0f, 0.0f};
+  std::vector<float> const target = {0.0f, 0.5f, 1.0f, 0.0f};
   REQUIRE((kGainsProcNoError) ==
           (f.processor.ApplyChannelGains(1, state, f.input.data(), kSamples,
                                          f.outputPointers, kChannels, true,
@@ -134,7 +138,7 @@ TEST_CASE("ChannelGainsProcessorMT.SmoothingMatchesTheReference") {
   std::vector<float> const targets = {0.8f, 0.1f, 0.25f, 0.0f, 0.3f, 0.95f};
   uint32_t const channels = static_cast<uint32_t>(starts.size());
 
-  for (uint32_t samples : {250u, 2000u}) {
+  for (uint32_t const samples : {250u, 2000u}) {
     std::vector<IABMutex> mutexes(channels);
     ChannelGainsProcessorMT processor(mutexes);
     std::vector<float> input(samples);
