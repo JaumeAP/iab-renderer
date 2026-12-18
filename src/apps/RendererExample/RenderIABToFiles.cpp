@@ -47,6 +47,13 @@ unsigned long getTimeMS() {
 unsigned long getTimeMS() { return 0UL; }
 #endif
 
+#ifdef MT_RENDERER_ENABLED
+// Converts a time in ms to seconds for display
+static double msToSeconds(unsigned long ms) {
+  return static_cast<double>(ms) / 1000.0;
+}
+#endif
+
 #define RENDERER_SAMPLERATE 48000
 
 // Constructor
@@ -908,12 +915,10 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
                   << std::flush;
 #ifdef MT_RENDERER_ENABLED
         std::cout << "Total parsing time so far: "
-                  << (static_cast<double>(frameParsingTotal) / 1000.0)
-                  << std::endl
+                  << msToSeconds(frameParsingTotal) << std::endl
                   << std::flush;
         std::cout << "Total rendering time so far: "
-                  << (static_cast<double>(frameRenderingTotal) / 1000.0)
-                  << std::endl
+                  << msToSeconds(frameRenderingTotal) << std::endl
                   << std::flush;
 #endif
       }
@@ -926,13 +931,12 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
   // Show total frames processed
   std::cout << "Total frames processed: " << inputFrameCount_ << std::endl
             << std::endl;
-  std::cout << "Total processing time: "
-            << (static_cast<double>(totalAppTime) / 1000.0) << std::endl
+  std::cout << "Total processing time: " << msToSeconds(totalAppTime)
+            << std::endl
             << std::endl;
-  std::cout << "Total parsing time: "
-            << (static_cast<double>(frameParsingTotal) / 1000.0) << std::endl;
-  std::cout << "Total rendering time: "
-            << (static_cast<double>(frameRenderingTotal) / 1000.0)
+  std::cout << "Total parsing time: " << msToSeconds(frameParsingTotal)
+            << std::endl;
+  std::cout << "Total rendering time: " << msToSeconds(frameRenderingTotal)
             << std::endl
             << std::endl;
 #else
