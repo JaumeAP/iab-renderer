@@ -1459,7 +1459,8 @@ iabError IABRenderer::RenderIABChannel(
     }
 
     // Add asset to the buffer
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABSampleType *ptrChannelBuffer =
         oOutputChannels[iterChannelIndexMap->second];
 
@@ -1515,7 +1516,10 @@ iabError IABRenderer::RenderIABChannel(
         return kIABRendererDownmixChannelError;
       }
 
-      // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+      // The pointee is written through this pointer, which clang-tidy does not
+      // see.
+
+      // NOLINTNEXTLINE(misc-const-correctness)
       IABSampleType *ptrOutputChannelBuffer =
           oOutputChannels[speakerIndexToOutputIndexMap_.at(
               aggregatedDownmixMap[i].ch_)]; // pointer to downmix output
@@ -2258,7 +2262,8 @@ IABRenderer::UpdateAudioSampleBuffer(IABAudioDataIDType iAudioDataID,
       const float scaleFactor =
           kInt32BitMaxValue; // scale to 32-bit signed integer range
       const int32_t *decodedSample = sampleBufferInt_;
-      // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+      // The pointee is written through this pointer, which clang-tidy does not
+      // see. NOLINTNEXTLINE(misc-const-correctness)
       IABSampleType *convertedSample = iOutputSampleBuffer;
 
       for (uint32_t i = 0; i < numSamplePerRendererOutputChannel_; i++) {

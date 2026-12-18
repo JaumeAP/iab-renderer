@@ -198,23 +198,29 @@ protected:
 
     // Valid sub-element type for object definition, these will be deleted by
     // IABObjectDefinition destructor
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *objectDefinitionElement =
         new IABElement(kIABElementID_ObjectDefinition);
     IABElement *objectZoneElement =
         new IABElement(kIABElementID_ObjectZoneDefinition19);
 
     // Invalid sub-element type for bed definition
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *frameElement = new IABElement(kIABElementID_IAFrame);
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *bedDefinitionElement =
         new IABElement(kIABElementID_BedDefinition);
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *remapElement = new IABElement(kIABElementID_BedRemap);
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *dlcAudioElement = new IABElement(kIABElementID_AudioDataDLC);
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *pcmAudioElement = new IABElement(kIABElementID_AudioDataPCM);
 
     // Only object definition and object zone definition allowed as sub-elements

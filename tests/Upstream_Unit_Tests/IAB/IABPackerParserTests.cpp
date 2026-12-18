@@ -87,7 +87,10 @@ protected:
     authoringToolInfo_.clear();
     userDataBytes_.clear();
 
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see.
+
+    // NOLINTNEXTLINE(misc-const-correctness)
     uint8_t *userID = userID_;
 
     for (uint8_t i = 0; i < 16; i++) {
@@ -643,7 +646,8 @@ protected:
                           0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
 
     const uint8_t *srcUserID = userID;
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     uint8_t *destUserID = userID_;
     for (uint8_t i = 0; i < 16; i++) {
       *destUserID++ = *srcUserID++;

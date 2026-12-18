@@ -7252,7 +7252,9 @@ bool IABAuthoringToolInfo::Validate(IABEventHandler &iEvenHandler,
 IABUserData::IABUserData() : IABElement(kIABElementID_UserData) {
   userDataBytes_.clear(); // Default: empty
 
-  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+  // The pointee is written through this pointer, which clang-tidy does not see.
+
+  // NOLINTNEXTLINE(misc-const-correctness)
   uint8_t *userID = userID_;
 
   for (uint8_t i = 0; i < 16; i++) {
@@ -7264,7 +7266,8 @@ IABUserData::IABUserData() : IABElement(kIABElementID_UserData) {
 void IABUserData::GetUserID(uint8_t (&oUserID)[16]) const {
   // Copy out UserID UL
   const uint8_t *srcUserID = userID_;
-  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+  // The pointee is written through this pointer, which clang-tidy does not see.
+  // NOLINTNEXTLINE(misc-const-correctness)
   uint8_t *destUserID = oUserID;
 
   for (uint8_t i = 0; i < 16; i++) {
@@ -7276,7 +7279,8 @@ void IABUserData::GetUserID(uint8_t (&oUserID)[16]) const {
 iabError IABUserData::SetUserID(const uint8_t (&iUserID)[16]) {
   // Copy in UserID UL
   const uint8_t *srcUserID = iUserID;
-  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+  // The pointee is written through this pointer, which clang-tidy does not see.
+  // NOLINTNEXTLINE(misc-const-correctness)
   uint8_t *destUserID = userID_;
 
   for (uint8_t i = 0; i < 16; i++) {
@@ -8080,7 +8084,8 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
 
       const uint32_t subBlockSize =
           pcmResidualsSubBlock->getSize(); // Get residual block size
-      // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+      // The pointee is written through this pointer, which clang-tidy does not
+      // see. NOLINTNEXTLINE(misc-const-correctness)
       int32_t *pResiduals =
           pcmResidualsSubBlock
               ->getResiduals();  // Get pointer to beginning of residual samples
@@ -8261,7 +8266,8 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
 
         const uint32_t subBlockSize =
             pcmResidualsSubBlock->getSize(); // Get residual block size
-        // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+        // The pointee is written through this pointer, which clang-tidy does
+        // not see. NOLINTNEXTLINE(misc-const-correctness)
         int32_t *pResiduals =
             pcmResidualsSubBlock->getResiduals(); // Get pointer to beginning of
                                                   // residual samples
@@ -8645,7 +8651,8 @@ iabError IABAudioDataPCM::PackMonoSamplesToPCM(const int32_t *iSamples,
   // Packing PCM samples to sequence of bytes
   // Little endian format
   const int32_t *packSourceSample = iSamples;
-  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+  // The pointee is written through this pointer, which clang-tidy does not see.
+  // NOLINTNEXTLINE(misc-const-correctness)
   uint8_t *packDestination = pcmBytes_;
 
   // Clear pcmBytes_ buffer packing PCM samples into it

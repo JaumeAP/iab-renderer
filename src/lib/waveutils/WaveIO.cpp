@@ -234,7 +234,9 @@ int WAVFile::writeSamplesToFile(int numChannels, int *sampleBuffer[],
 
   int nVal;
 
-  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+  // The pointee is written through this pointer, which clang-tidy does not see.
+
+  // NOLINTNEXTLINE(misc-const-correctness)
   char *ptrDest = tempBuf;
   char temp1, temp2, temp3;
 

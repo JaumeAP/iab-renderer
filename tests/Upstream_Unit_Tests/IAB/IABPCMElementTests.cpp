@@ -265,7 +265,8 @@ protected:
 
     // Test samples
     int32_t *sourceAudioSamples = new int32_t[frameSampleCount_];
-    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     int32_t *inputSample = sourceAudioSamples;
 
     // Generate random int32_t samples between [-2147483648, 2147483647]
