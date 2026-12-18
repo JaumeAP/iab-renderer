@@ -431,6 +431,7 @@ IABRendererMT::IABRendererMT(RenderUtils::IRendererConfiguration &iConfig,
   vectDSP_ = NULL;
 
   doTerminate_ = false;
+  nextJobThread_ = 0;
   errorCode_ = kIABNoError;
   warningCode_ = kIABNoError;
 
