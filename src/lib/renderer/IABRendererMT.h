@@ -68,22 +68,27 @@ public:
     IABCondition() {
       int retval = pthread_cond_init(&condVar_, NULL);
       assert(retval == 0);
+      (void)retval; // unused when assert is compiled out (NDEBUG)
     }
     ~IABCondition() {
       int retval = pthread_cond_destroy(&condVar_);
       assert(retval == 0);
+      (void)retval;
     }
     void signal() {
       int retval = pthread_cond_signal(&condVar_);
       assert(retval == 0);
+      (void)retval;
     }
     void broadcast() {
       int retval = pthread_cond_broadcast(&condVar_);
       assert(retval == 0);
+      (void)retval;
     }
     void wait(IABMutex &mutex) {
       int retval = pthread_cond_wait(&condVar_, &mutex.mutex_);
       assert(retval == 0);
+      (void)retval;
     }
 
   private:
@@ -93,10 +98,12 @@ public:
   IABMutex() {
     int retval = pthread_mutex_init(&mutex_, NULL);
     assert(retval == 0);
+    (void)retval;
   }
   ~IABMutex() {
     int retval = pthread_mutex_destroy(&mutex_);
     assert(retval == 0);
+    (void)retval;
   }
   void lock() {
     // Most holders keep it for one short vector add: spin a little before
@@ -111,10 +118,12 @@ public:
     }
     int retval = pthread_mutex_lock(&mutex_);
     assert(retval == 0);
+    (void)retval;
   }
   void unlock() {
     int retval = pthread_mutex_unlock(&mutex_);
     assert(retval == 0);
+    (void)retval;
   }
 
 private:
