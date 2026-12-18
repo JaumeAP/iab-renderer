@@ -99,6 +99,8 @@ std::string UTF8::uc2utf8(unsigned int uc) {
   return str;
 }
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 std::string UTF8::uctail(unsigned int cnt, unsigned int uc) {
   char c;
 

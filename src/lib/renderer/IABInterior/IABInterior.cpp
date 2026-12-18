@@ -101,6 +101,8 @@ void IABInterior::initGainTable() {
 // oVBAPExtendedSources - vector of pointers to vbap extend source
 // iabError - returns the error if any error occurs during the conversion.
 iabError IABInterior::MapExtendedSourceToVBAPExtendedSources(
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     const float &iAzimuth, const float &iElevation, const float &iRadius,
     const float &iAperture, const float &iDivergence,
     std::vector<IABVBAP::vbapRendererExtendedSource> &oVBAPExtendedSources) {
@@ -299,6 +301,8 @@ void IABInterior::PutExtendedSource(
 }
 
 iabError IABInterior::CreateExtendSource(
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     const float &iElevation, const float &iAzimuth, const float &iGain,
     const float &iAperture, const float &iDivergence,
     IABVBAP::vbapRendererExtendedSource &oExtendedSource) {

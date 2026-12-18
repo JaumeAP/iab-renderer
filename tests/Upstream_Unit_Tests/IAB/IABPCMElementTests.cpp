@@ -265,6 +265,7 @@ protected:
 
     // Test samples
     int32_t *sourceAudioSamples = new int32_t[frameSampleCount_];
+    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
     int32_t *inputSample = sourceAudioSamples;
 
     // Generate random int32_t samples between [-2147483648, 2147483647]
@@ -365,7 +366,7 @@ protected:
 
     // Buffer for unpacked samples
     int32_t *unpackedAudioSamples = new int32_t[frameSampleCount_];
-    int32_t *outputSample = unpackedAudioSamples;
+    const int32_t *outputSample = unpackedAudioSamples;
     inputSample = sourceAudioSamples;
 
     // Unpack PCM samples

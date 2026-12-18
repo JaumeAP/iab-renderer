@@ -40,6 +40,8 @@
 
 namespace RenderUtils {
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 DownmixValue::DownmixValue(int32_t chan, float coef)
     : ch_(chan), coefficient_(coef) {}
 
@@ -49,6 +51,8 @@ bool RenderSpeaker::hasDownmix() const {
           ((ch_ >= 0) && (downmix_.size() == 1)));
 }
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 RenderSpeaker::RenderSpeaker(const std::string &pName, int32_t pChan,
                              int32_t pOutputIndex, float pAzimuth,
                              float pElevation, const std::string &pUri)

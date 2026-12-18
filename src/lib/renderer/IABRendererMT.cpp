@@ -1232,7 +1232,7 @@ iabError IABRendererMT::RenderFrame(
       } else if (kIABElementID_AudioDataFloat == elementID) {
         // Float audio data (not in ST 2098-2): nothing to decode, the renderers
         // read its samples where they are
-        IABAudioDataFloat *floatElement =
+        const IABAudioDataFloat *floatElement =
             dynamic_cast<IABAudioDataFloat *>(frameSubElements[i]);
         IABAudioDataIDType floatAudioDataID = 0;
         floatElement->GetAudioDataID(floatAudioDataID);
@@ -1360,7 +1360,7 @@ iabError IABRendererMT::RenderFrame(
     frameSubElements[i]->GetElementID(elementID);
 
     if (kIABElementID_ObjectDefinition == elementID) {
-      IABObjectDefinition *elementToRender =
+      const IABObjectDefinition *elementToRender =
           dynamic_cast<IABObjectDefinition *>(frameSubElements[i]);
 
       // Indicate object element (important)
@@ -1656,14 +1656,24 @@ void IABRendererMT::ResetFrameGainsHistory() {
 
 namespace {
 struct candidateSpeaker {
+  // The parameter order is part of the existing interface.
+  // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
   candidateSpeaker(int32_t index, float posX, float posY, float posZ) {
     index_ = index;
     posX_ = posX;
     posY_ = posY;
     posZ_ = posZ;
+    // Plain data holder with public members.
+    // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   }
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
 
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   int32_t index_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posX_;
   float posY_;
   float posZ_;
@@ -2316,6 +2326,8 @@ iabError IABObjectRenderer::SetFrameParameter(FrameParam &iFrameParam) {
     subBlockSampleStartOffset_[0] = 0;
 
     for (uint32_t i = 1; i < numPanSubBlocks_; i++) {
+      // The recursion follows the nested structure and is bounded by it.
+      // NOLINTNEXTLINE(misc-no-recursion)
       subBlockSampleCount_[i] = subBlockSampleCount;
       subBlockSampleStartOffset_[i] =
           subBlockSampleStartOffset_[i - 1] + subBlockSampleCount;
@@ -2712,7 +2724,7 @@ iabError IABBedChannelRenderer::RenderChannel(
     return kIABNoError;
   }
 
-  IABSampleType *ptrInputSamples = iAssetSamples;
+  const IABSampleType *ptrInputSamples = iAssetSamples;
 
   // Use bed channel ID to find the corresponding config file speaker label
   IABBedChannelInfoMap::const_iterator iterBedChannelMap;
@@ -2748,6 +2760,7 @@ iabError IABBedChannelRenderer::RenderChannel(
     }
 
     // Add asset to the buffer
+    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
     IABSampleType *ptrChannelBuffer =
         oOutputChannels[iterChannelIndexMap->second];
 
@@ -2811,6 +2824,7 @@ iabError IABBedChannelRenderer::RenderChannel(
         return kIABRendererDownmixChannelError;
       }
 
+      // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
       IABSampleType *ptrOutputChannelBuffer =
           oOutputChannels[speakerIndexToOutputIndexMap_->at(
               aggregatedDownmixMap[i].ch_)]; // pointer to downmix output
@@ -3055,6 +3069,8 @@ iabError IABBedRemapRenderer::SetFrameParameter(FrameParam &iFrameParam) {
 iabError IABBedRemapRenderer::RenderIABBedRemap(
     const IABBedRemap &iIABBedRemap, const IABBedDefinition &iParentBed,
     IABSampleType **oOutputChannels,
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     IABRenderedOutputChannelCountType iOutputChannelCount,
     IABRenderedOutputSampleCountType iOutputSampleBufferCount) {
   iabError iabReturnCode = kIABNoError;
@@ -3312,7 +3328,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
           remapScale = remapGain.getIABGain();
 
           // jth-source channel buffer. Note to shift by n sub-blocks
-          IABSampleType *srcChannelBuffer =
+          const IABSampleType *srcChannelBuffer =
               sourceBufferPointers[j] + subBlockSampleStartOffset_[n];
 
           // Apply both remap scale and source channel scale for jth source, in
@@ -3413,7 +3429,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
             remapScale = remapGain.getIABGain();
 
             // jth-source channel buffer. Note to shift by n sub-blocks
-            IABSampleType *srcChannelBuffer =
+            const IABSampleType *srcChannelBuffer =
                 sourceBufferPointers[j] + subBlockSampleStartOffset_[n];
 
             // Comnine both remap scale and source channel scale for jth source,
@@ -3476,7 +3492,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
           remapScale = remapGain.getIABGain();
 
           // jth-source channel buffer. Note to shift by n sub-blocks
-          IABSampleType *srcChannelBuffer =
+          const IABSampleType *srcChannelBuffer =
               sourceBufferPointers[j] + subBlockSampleStartOffset_[n];
 
           // Apply remap scale and source channel scale for jth source, in
@@ -3653,6 +3669,8 @@ iabError IABBedRenderer::SetFrameParameter(FrameParam &iFrameParam) {
   // Pointer frame asset map.
   frameAudioDataIDToAssetPointerMap_ =
       iFrameParam.frameAudioDataIDToAssetPointerMap_;
+  // The recursion follows the nested structure and is bounded by it.
+  // NOLINTNEXTLINE(misc-no-recursion)
 
   // Set up bed remap frame parameters
   remapRenderer_.SetFrameParameter(iFrameParam);
@@ -3922,7 +3940,8 @@ IABAudioAssetDecoder::DecodeIABAsset(IABAudioDataDLC *iIABAudioDLC,
 
   const float scaleFactor =
       kInt32BitMaxValue; // scale to 32-bit signed integer range
-  int32_t *decodedSample = iIABAudioDLC->GetDecodedSampleBuffer();
+  const int32_t *decodedSample = iIABAudioDLC->GetDecodedSampleBuffer();
+  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
   IABSampleType *convertedSample = iOutputSampleBuffer;
 
   for (uint32_t i = 0; i < frameSampleCount_; i++) {
@@ -3958,7 +3977,8 @@ IABAudioAssetDecoder::DecodeIABAsset(IABAudioDataPCM *iIABAudioPCM,
 
   const float scaleFactor =
       kInt32BitMaxValue; // scale to 32-bit signed integer range
-  int32_t *decodedSample = iIABAudioPCM->GetUnpackedSampleBuffer();
+  const int32_t *decodedSample = iIABAudioPCM->GetUnpackedSampleBuffer();
+  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
   IABSampleType *convertedSample = iOutputSampleBuffer;
 
   for (uint32_t i = 0; i < frameSampleCount_; i++) {

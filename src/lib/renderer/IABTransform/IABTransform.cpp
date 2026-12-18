@@ -331,6 +331,8 @@ void IABTransform::initMDAToIABConversionTables() {
 //
 iabError IABTransform::TransformIABToSphericalVBAP(
     const IABValueX &iX, const IABValueY &iY, const IABValueZ &iZ,
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     VBAPValueAzimuth &oAzimuth, VBAPValueElevation &oElevation,
     VBAPValueRadius &oRadius) const {
   // Check input range first
@@ -401,6 +403,8 @@ iabError IABTransform::TransformIABToCartesianVBAP(
 // ------------------------------------------------------------
 //
 iabError IABTransform::TransformIAB1DSpreadToVBAPExtent(
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     const float &iSpreadXYZ, float &oAperture, float &oDivergence) const {
   // Check input range first
   //
@@ -560,9 +564,13 @@ void IABTransform::toRoomCenterOrigin(float xIn, float yIn, float zIn,
 
 // ------------------------------------------------------------
 //
-void IABTransform::shoeboxTransform(float frontPos, float frPos, float zPos,
-                                    float &azimuth, float &elevation,
-                                    float &radius) const {
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+void IABTransform::shoeboxTransform(
+    float frontPos, float frPos, float zPos,
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    float &azimuth, float &elevation, float &radius) const {
   float x, y, z;
   float x1, y1, z1;
   float x2, y2;

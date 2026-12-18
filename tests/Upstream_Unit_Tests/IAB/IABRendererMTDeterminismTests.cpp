@@ -38,6 +38,8 @@ IABChannelIDType const kBed[kBedChannels] = {kIABChannelID_Left,
                                              kIABChannelID_LeftTopSurround,
                                              kIABChannelID_RightTopSurround};
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 float Tone(uint32_t iFrame, uint32_t iSource, uint32_t iSample) {
   double const n = double(iFrame) * kFrameSamples + iSample;
   return static_cast<float>(0.03 * std::sin(n * (0.001 + 0.0007 * iSource)));

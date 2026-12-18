@@ -54,6 +54,8 @@ public:
 protected:
   // The frame size of a test that takes one (GENERATE over kFS48FrameSizes).
   uint32_t GetParam() const { return param_; }
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint32_t param_ = 0;
 
   void SetUp() {
@@ -80,7 +82,11 @@ protected:
     frameSizeToFrameRateMap96k_[800] = dlc::eFrameRate_120;
   }
 
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   std::map<uint32_t, dlc::FrameRate> frameSizeToFrameRateMap48k_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   std::map<uint32_t, dlc::FrameRate> frameSizeToFrameRateMap96k_;
 };
 

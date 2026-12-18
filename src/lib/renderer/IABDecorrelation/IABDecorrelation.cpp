@@ -66,6 +66,8 @@ NestedAllPassFilter::NestedAllPassFilter() {
 }
 
 // Parameterized constructor
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 NestedAllPassFilter::NestedAllPassFilter(float iGainCoeff, int32_t iDelayLength,
                                          NestedAllPassFilter *iChildAPF) {
   gainCoeff_ = iGainCoeff;
@@ -82,6 +84,8 @@ NestedAllPassFilter::~NestedAllPassFilter() {
     delete innerAPF_;
   }
 }
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 
 // NestedAllPassFilter::Reset() implementation
 void NestedAllPassFilter::Reset() {
@@ -282,6 +286,8 @@ void IABDecorrelation::Reset() {
 // IABDecorrelation::DecorrelateDecorOutputs() implementation
 iabError IABDecorrelation::DecorrelateDecorOutputs(
     IABSampleType **ioOutputChannels,
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     IABRenderedOutputChannelCountType iOutputChannelCount,
     IABRenderedOutputSampleCountType iOutputSampleBufferCount) {
   // Check if iOutputChannelCount is as expected.

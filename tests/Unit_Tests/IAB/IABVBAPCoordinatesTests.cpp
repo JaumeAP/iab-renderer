@@ -169,6 +169,8 @@ protected:
   }
 
   IABVBAP::vbapError
+  // The parameter order is part of the existing interface.
+  // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
   SetupExtendSource(float radius, float azimuth, float elevation, float gain,
                     IABVBAP::vbapRendererExtendedSource *extendedSource) {
     // Convert Polar back to Cartesian

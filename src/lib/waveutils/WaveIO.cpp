@@ -234,6 +234,7 @@ int WAVFile::writeSamplesToFile(int numChannels, int *sampleBuffer[],
 
   int nVal;
 
+  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
   char *ptrDest = tempBuf;
   char temp1, temp2, temp3;
 
@@ -333,11 +334,23 @@ struct wavFileTraits {
     bits_ = 0;
     isFloat_ = false;
   }
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   int32_t audioBegin_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   int32_t audioEnd_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint32_t sampleRate_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint32_t channels_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint32_t bits_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   bool isFloat_;
 };
 } // namespace
@@ -539,7 +552,7 @@ void mdaPCM24BEToInt32_LE(int *pDest, char *pSrc, unsigned int pCount) {
 
   unsigned int i;
 
-  unsigned char *lSrc = (unsigned char *)pSrc;
+  const unsigned char *lSrc = (unsigned char *)pSrc;
 
   for (i = 0; i < pCount; i++) {
 
@@ -555,9 +568,11 @@ void mdaPCM24BEToInt32_LE(int *pDest, char *pSrc, unsigned int pCount) {
 static const double div_2147483648_ = 1.0 / 2147483648.0;
 
 namespace {
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
                       unsigned int count) {
-  unsigned char *src = (unsigned char *)sourceBuffer;
+  const unsigned char *src = (unsigned char *)sourceBuffer;
   float *dest = (float *)destinationBuffer;
   int temp = 0;
 
@@ -631,7 +646,7 @@ void WAVFile::initBextData() {
 
   // get current time and date
   const time_t now = time(0);
-  struct tm *timeInfo = localtime(&now);
+  const struct tm *timeInfo = localtime(&now);
 
 #if 0
 

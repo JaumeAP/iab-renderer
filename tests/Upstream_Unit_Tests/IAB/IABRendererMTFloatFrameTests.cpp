@@ -39,6 +39,8 @@ uint32_t const kObjects = 12;
 // The pan of object iObject in sub-block iSub of frame iFrame: moving
 // positions, one with spread, one with snap, one with zone gains, one
 // decorrelated, gains below 1.
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 IABFloatPan Pan(uint32_t iFrame, uint32_t iObject, uint32_t iSub) {
   IABFloatPan pan;
   float const t = 0.01f * static_cast<float>(iFrame * 8 + iSub);
@@ -58,6 +60,8 @@ IABFloatPan Pan(uint32_t iFrame, uint32_t iObject, uint32_t iSub) {
   return pan;
 }
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 float Sample(uint32_t iFrame, uint32_t iChannel, uint32_t iSample,
              uint32_t iFrameSamples) {
   double const n = double(iFrame) * iFrameSamples + iSample;

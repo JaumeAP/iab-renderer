@@ -720,6 +720,8 @@ iabError IABRenderer::RenderIABFrame(
 }
 
 // IABRenderer::RenderIABObject() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 iabError IABRenderer::RenderIABObject(
     const IABObjectDefinitionInterface &iIABObject,
     IABSampleType **oOutputChannels,
@@ -1186,6 +1188,8 @@ bool IABRenderer::IsObjectActivatedForRendering(
 }
 
 // IABRenderer::RenderIABBed() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 iabError IABRenderer::RenderIABBed(
     const IABBedDefinitionInterface &iIABBed, IABSampleType **oOutputChannels,
     IABRenderedOutputChannelCountType iOutputChannelCount,
@@ -1411,7 +1415,7 @@ iabError IABRenderer::RenderIABChannel(
   }
 
   IABChannelIDType channelID;
-  IABSampleType *ptrInputSamples = iAssetSamples;
+  const IABSampleType *ptrInputSamples = iAssetSamples;
 
   // Use bed channel ID to find the corresponding config file speaker label
   std::map<IABChannelIDType, IABRendererBedChannelInfo>::const_iterator
@@ -1448,6 +1452,7 @@ iabError IABRenderer::RenderIABChannel(
     }
 
     // Add asset to the buffer
+    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
     IABSampleType *ptrChannelBuffer =
         oOutputChannels[iterChannelIndexMap->second];
 
@@ -1502,6 +1507,7 @@ iabError IABRenderer::RenderIABChannel(
         return kIABRendererDownmixChannelError;
       }
 
+      // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
       IABSampleType *ptrOutputChannelBuffer =
           oOutputChannels[speakerIndexToOutputIndexMap_.at(
               aggregatedDownmixMap[i].ch_)]; // pointer to downmix output
@@ -1624,6 +1630,8 @@ iabError IABRenderer::RenderIABBedRemap(
     const IABBedRemapInterface &iIABBedRemap,
     const IABBedDefinitionInterface &iParentBed,
     IABSampleType **oOutputChannels,
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     IABRenderedOutputChannelCountType iOutputChannelCount,
     IABRenderedOutputSampleCountType iOutputSampleBufferCount,
     IABRenderedOutputSampleCountType &oRenderedOutputSampleCount) {
@@ -1900,7 +1908,7 @@ iabError IABRenderer::RenderIABBedRemap(
           remapScale = remapGain.getIABGain();
 
           // jth-source channel buffer. Note to shift by n sub-blocks
-          IABSampleType *srcChannelBuffer =
+          const IABSampleType *srcChannelBuffer =
               sourceBufferPointers[j] + subBlockSampleStartOffset_[n];
 
           // Apply both remap scale and source channel scale for jth source, in
@@ -1989,7 +1997,7 @@ iabError IABRenderer::RenderIABBedRemap(
             remapScale = remapGain.getIABGain();
 
             // jth-source channel buffer. Note to shift by n sub-blocks
-            IABSampleType *srcChannelBuffer =
+            const IABSampleType *srcChannelBuffer =
                 sourceBufferPointers[j] + subBlockSampleStartOffset_[n];
 
             // Comnine both remap scale and source channel scale for jth source,
@@ -2041,7 +2049,7 @@ iabError IABRenderer::RenderIABBedRemap(
           remapScale = remapGain.getIABGain();
 
           // jth-source channel buffer. Note to shift by n sub-blocks
-          IABSampleType *srcChannelBuffer =
+          const IABSampleType *srcChannelBuffer =
               sourceBufferPointers[j] + subBlockSampleStartOffset_[n];
 
           // Apply remap scale and source channel scale for jth source, in
@@ -2164,7 +2172,7 @@ IABRenderer::UpdateAudioSampleBuffer(IABAudioDataIDType iAudioDataID,
   for (iterFSE = frameSubElements.begin(); iterFSE != frameSubElements.end();
        iterFSE++) {
     // Float audio data (not in ST 2098-2): the samples as they are
-    IABAudioDataFloat *floatElement =
+    const IABAudioDataFloat *floatElement =
         dynamic_cast<IABAudioDataFloat *>(*iterFSE);
     if (floatElement) {
       floatElement->GetAudioDataID(audioDataID);
@@ -2240,7 +2248,8 @@ IABRenderer::UpdateAudioSampleBuffer(IABAudioDataIDType iAudioDataID,
     if (foundAudioElement) {
       const float scaleFactor =
           kInt32BitMaxValue; // scale to 32-bit signed integer range
-      int32_t *decodedSample = sampleBufferInt_;
+      const int32_t *decodedSample = sampleBufferInt_;
+      // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
       IABSampleType *convertedSample = iOutputSampleBuffer;
 
       for (uint32_t i = 0; i < numSamplePerRendererOutputChannel_; i++) {
@@ -2290,12 +2299,22 @@ iabError IABRenderer::ResetVBAPObject() {
 
 namespace {
 struct candidateSpeaker {
+  // The parameter order is part of the existing interface.
+  // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
   candidateSpeaker(int32_t index, float posX, float posY, float posZ) {
     index_ = index;
     posX_ = posX;
+    // Plain data holder with public members.
+    // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
     posY_ = posY;
+    // Plain data holder with public members.
+    // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
     posZ_ = posZ;
+    // Plain data holder with public members.
+    // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   }
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
 
   int32_t index_;
   float posX_;

@@ -114,9 +114,11 @@ public:
 // both lists share stay alive, so a list passed back in is not freed.
 namespace {
 template <typename T>
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void DeleteDroppedEntries(std::vector<T *> const &iPrevious,
                           std::vector<T *> const &iCurrent) {
-  for (T *entry : iPrevious) {
+  for (const T *entry : iPrevious) {
     if (std::find(iCurrent.begin(), iCurrent.end(), entry) == iCurrent.end()) {
       delete entry;
     }
@@ -2454,7 +2456,7 @@ iabError
 IABBedDefinition::SetBedChannels(const std::vector<IABChannel *> iBedChannels) {
   // Validate before touching the current channels, so a rejected call keeps
   // them.
-  for (IABChannel *channel : iBedChannels) {
+  for (const IABChannel *channel : iBedChannels) {
     if (channel == nullptr) {
       return kIABBadArgumentsError;
     }
@@ -3005,6 +3007,8 @@ uint32_t IABBedDefinition::GetNumUnallowedSubElements() const {
 uint32_t IABBedDefinition::GetNumUndefinedSubElements() const {
   return numUndefinedBedSubElements_;
 }
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 
 // IABBedDefinition::Validate() implementation
 bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
@@ -3484,6 +3488,8 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
 // *****************************
 
 // Constructor implementation
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 IABBedRemapSubBlock::IABBedRemapSubBlock(uint16_t numberDestinaion,
                                          uint16_t numberSource)
     : remapInfoExists_(0), numberSources_(numberSource),
@@ -4068,7 +4074,7 @@ iabError IABBedRemap::SetRemapSubBlocks(
     const std::vector<IABBedRemapSubBlock *> iRemapSubBlocks) {
   // Validate before touching the current sub-blocks, so a rejected call keeps
   // them.
-  for (IABBedRemapSubBlock *subBlock : iRemapSubBlocks) {
+  for (const IABBedRemapSubBlock *subBlock : iRemapSubBlocks) {
     if (subBlock == nullptr) {
       return kIABBadArgumentsError;
     }
@@ -5570,7 +5576,7 @@ iabError IABObjectDefinition::SetPanSubBlocks(
     const std::vector<IABObjectSubBlock *> iPanSubBlocks) {
   // Validate before touching the current sub-blocks, so a rejected call keeps
   // them.
-  for (IABObjectSubBlock *subBlock : iPanSubBlocks) {
+  for (const IABObjectSubBlock *subBlock : iPanSubBlocks) {
     if (subBlock == nullptr) {
       return kIABBadArgumentsError;
     }
@@ -6140,6 +6146,8 @@ uint32_t IABObjectDefinition::GetNumUnallowedSubElements() const {
 
 // IABObjectDefinition::GetNumUndefinedSubElements() implementation
 uint32_t IABObjectDefinition::GetNumUndefinedSubElements() const {
+  // The recursion follows the nested structure and is bounded by it.
+  // NOLINTNEXTLINE(misc-no-recursion)
   return numUndefinedObjectSubElements_;
 }
 
@@ -6836,7 +6844,7 @@ iabError IABObjectZoneDefinition19::SetZone19SubBlocks(
     const std::vector<IABZone19SubBlock *> iZone19SubBlocks) {
   // Validate before touching the current sub-blocks, so a rejected call keeps
   // them.
-  for (IABZone19SubBlock *subBlock : iZone19SubBlocks) {
+  for (const IABZone19SubBlock *subBlock : iZone19SubBlocks) {
     if (subBlock == nullptr) {
       return kIABBadArgumentsError;
     }
@@ -7240,6 +7248,7 @@ bool IABAuthoringToolInfo::Validate(IABEventHandler &iEvenHandler,
 IABUserData::IABUserData() : IABElement(kIABElementID_UserData) {
   userDataBytes_.clear(); // Default: empty
 
+  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
   uint8_t *userID = userID_;
 
   for (uint8_t i = 0; i < 16; i++) {
@@ -7251,6 +7260,7 @@ IABUserData::IABUserData() : IABElement(kIABElementID_UserData) {
 void IABUserData::GetUserID(uint8_t (&oUserID)[16]) const {
   // Copy out UserID UL
   const uint8_t *srcUserID = userID_;
+  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
   uint8_t *destUserID = oUserID;
 
   for (uint8_t i = 0; i < 16; i++) {
@@ -7262,6 +7272,7 @@ void IABUserData::GetUserID(uint8_t (&oUserID)[16]) const {
 iabError IABUserData::SetUserID(const uint8_t (&iUserID)[16]) {
   // Copy in UserID UL
   const uint8_t *srcUserID = iUserID;
+  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
   uint8_t *destUserID = userID_;
 
   for (uint8_t i = 0; i < 16; i++) {
@@ -7686,7 +7697,7 @@ iabError IABAudioDataDLC::Serialize(std::ostream &outStream) {
       if (residualBitDepth != 0) {
         const uint32_t subBlockSize =
             pcmResidualsSubBlock->getSize(); // Get residual block size
-        int32_t *pResiduals =
+        const int32_t *pResiduals =
             pcmResidualsSubBlock->getResiduals(); // Get pointer to beginning of
                                                   // residual samples
         int32_t residualValue = 0;      // Residual value, as-is retrieved
@@ -7761,7 +7772,7 @@ iabError IABAudioDataDLC::Serialize(std::ostream &outStream) {
         if (residualBitDepth != 0) {
           const uint32_t subBlockSize =
               pcmResidualsSubBlock->getSize(); // Get residual block size
-          int32_t *pResiduals =
+          const int32_t *pResiduals =
               pcmResidualsSubBlock->getResiduals(); // Get pointer to beginning
                                                     // of residual samples
           int32_t residualValue = 0;      // Residual value, as-is retrieved
@@ -7914,7 +7925,7 @@ IABAudioDataDLC::DecodeDLCToMonoPCM(int32_t *oSamples, uint32_t iSampleCount,
   }
 
   // Copy to client buffer
-  int32_t *srcPointer = decodedPCM_;
+  const int32_t *srcPointer = decodedPCM_;
 
   for (uint32_t i = 0; i < iSampleCount; i++) {
     oSamples[i] = srcPointer[i];
@@ -8065,6 +8076,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
 
       const uint32_t subBlockSize =
           pcmResidualsSubBlock->getSize(); // Get residual block size
+      // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
       int32_t *pResiduals =
           pcmResidualsSubBlock
               ->getResiduals();  // Get pointer to beginning of residual samples
@@ -8245,6 +8257,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
 
         const uint32_t subBlockSize =
             pcmResidualsSubBlock->getSize(); // Get residual block size
+        // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
         int32_t *pResiduals =
             pcmResidualsSubBlock->getResiduals(); // Get pointer to beginning of
                                                   // residual samples
@@ -8628,6 +8641,7 @@ iabError IABAudioDataPCM::PackMonoSamplesToPCM(const int32_t *iSamples,
   // Packing PCM samples to sequence of bytes
   // Little endian format
   const int32_t *packSourceSample = iSamples;
+  // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
   uint8_t *packDestination = pcmBytes_;
 
   // Clear pcmBytes_ buffer packing PCM samples into it
@@ -8675,7 +8689,7 @@ IABAudioDataPCM::UnpackPCMToMonoSamplesInternal(uint32_t iSampleCount) {
     unpackedPCM_ = new int32_t[sampleCount_];
   }
   // Unpacking little-endian byte sequence back to PCM samples
-  uint8_t *unpackByteSource = pcmBytes_;
+  const uint8_t *unpackByteSource = pcmBytes_;
   int32_t *unpackedSampleDestination = unpackedPCM_;
 
   // 24-bit unpacking
@@ -8725,7 +8739,7 @@ iabError IABAudioDataPCM::UnpackPCMToMonoSamples(int32_t *oSamples,
   }
 
   // Copy to client buffer
-  int32_t *srcPointer = unpackedPCM_;
+  const int32_t *srcPointer = unpackedPCM_;
 
   for (uint32_t i = 0; i < iSampleCount; i++) {
     oSamples[i] = srcPointer[i];

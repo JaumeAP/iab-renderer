@@ -268,6 +268,8 @@ IABMaxRenderedRangeType IABParser::GetMaximumAssetsToBeRendered() {
   return maxRendered;
 }
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 iabError IABParser::GetAudioAssetFromDLC(IABAudioDataIDType iAudioDataID,
                                          uint32_t iNumSamples,
                                          int32_t *oAudioSamples) {

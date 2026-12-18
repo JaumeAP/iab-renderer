@@ -77,6 +77,8 @@ protected:
    */
   static const float InteriorToMDAextendedSourcesTestData_[1309][12];
 
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   IABInterior iabInterior_;
 
   void PolarToCartesian(float iElevation, float iAzhimuth, float iRadius,

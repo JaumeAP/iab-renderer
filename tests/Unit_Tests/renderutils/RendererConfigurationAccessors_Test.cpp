@@ -29,6 +29,8 @@ struct RendererConfigurationAccessors_Test {
   RendererConfigurationAccessors_Test &
   operator=(RendererConfigurationAccessors_Test const &) = delete;
 
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   IRendererConfigurationFile *config_;
 };
 } // namespace

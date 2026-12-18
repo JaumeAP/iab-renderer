@@ -92,6 +92,8 @@ TEST_CASE("IABElementsBoundary.BedNestingOneBeyondLimitIsRefused") {
 // Serializes a valid square remap (n sources, n destinations) and rewrites the
 // declared element size. Both the element ID and the size take one byte here,
 // so the size is the second byte of the stream.
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 std::string RemapBytes(uint16_t iChannels, uint8_t iDeclaredSize) {
   std::vector<IABChannelIDType> const destinations = {
       kIABChannelID_Left, kIABChannelID_Center, kIABChannelID_Right,

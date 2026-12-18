@@ -23,10 +23,20 @@ const uint32_t kSamples = 250;
 const uint32_t kChannels = 4;
 
 struct Fixture {
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   std::vector<IABMutex> mutexes;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   std::vector<float> input;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   std::vector<std::vector<float>> output;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float *outputPointers[kChannels];
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   ChannelGainsProcessorMT processor;
 
   Fixture()

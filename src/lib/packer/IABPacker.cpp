@@ -58,8 +58,8 @@
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
-// Kept with external linkage on purpose: the version string must stay in the binary.
-// NOLINTNEXTLINE(misc-use-internal-linkage)
+// Kept with external linkage on purpose: the version string must stay in the
+// binary. NOLINTNEXTLINE(misc-use-internal-linkage)
 const char *gpEmbeddedPckrVersionString = IAB_PACKERLIB_EMBEDDED_STRFILEVER;
 
 // ****************************************************************************
@@ -447,6 +447,8 @@ IABPacker::AddBedDefinition91OH(IABMetadataIDType iBedID,
 
 // IABPacker::AddObjectDefinition() implementation
 iabError IABPacker::AddObjectDefinition(
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     IABMetadataIDType iObjectID, IABAudioDataIDType iAudioDataID,
     IABObjectDefinitionInterface *&oObjectDefinition) {
   IABObjectDefinition *packerObjectDefinition =

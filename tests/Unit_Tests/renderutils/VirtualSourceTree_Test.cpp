@@ -126,6 +126,8 @@ protected:
   // Need to be protected as the base class implementation
   // needs to access these member variables
   //
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   LongitudeVirtualSources *rendererVirtualSource_;
 
 private:
@@ -213,6 +215,8 @@ void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody() {
 }
 
 // The walk over the linked nodes, as a reference for the prefix sums that
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 // averageGainsOverRange uses.
 namespace {
 int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree, int low,

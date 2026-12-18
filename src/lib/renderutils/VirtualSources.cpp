@@ -111,6 +111,8 @@ void VirtualSourceTree::build(
   }
 }
 
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 void VirtualSourceTree::build(
     const std::vector<VirtualSource>::const_iterator &fStart,
     const std::vector<VirtualSource>::const_iterator &fEnd,
@@ -166,6 +168,8 @@ void VirtualSourceTree::build(
   }
 }
 
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 int VirtualSourceTree::averageGainsOverRange(
     int pQueryLow, int pQueryHigh, int pMin, int pMax,
     std::vector<float> &pSpeakerGains) const {
@@ -268,6 +272,8 @@ std::ostream &operator<<(std::ostream &os, const VirtualSourceTree &q) {
   return os;
 }
 
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 void VirtualSourceTree::print(std::ostream &os, int depth) const {
   std::string const tabs(static_cast<std::size_t>(depth * 4), ' ');
 

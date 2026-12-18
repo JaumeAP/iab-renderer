@@ -63,6 +63,8 @@ struct RiceValue {
   char sign;
 };
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void setRice(dlc::AudioData &iAd, bool i96, uint8_t iBlock,
              dlc::uint5_t iRemBits, const std::vector<RiceValue> &iValues) {
   const uint32_t size = static_cast<uint32_t>(iValues.size());
@@ -99,6 +101,8 @@ void setRunningSumRegion(dlc::PredRegion &iPr, dlc::uint4_t iLength) {
 // An AudioData that reports a sample count of its own, as a damaged or
 // foreign implementation of the virtual interface may.
 class LyingAudioData : public dlc::AudioData {
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
 public:
   uint32_t getSampleCount96() const override { return count96_; }
   uint32_t count96_ = 0;

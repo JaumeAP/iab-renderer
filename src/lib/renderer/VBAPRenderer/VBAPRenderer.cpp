@@ -604,8 +604,11 @@ inline float _renderer_atan2(float value1, float value2) {
 } // namespace
 
 // VBAPRenderer::ConfigureVBAP() implementation
-bool VBAPRenderer::ConfigureVBAP(RenderUtils::IRendererConfiguration *iConfig,
-                                 int32_t iThetaDivs, int32_t iPhiDivs) {
+bool VBAPRenderer::ConfigureVBAP(
+    RenderUtils::IRendererConfiguration *iConfig,
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    int32_t iThetaDivs, int32_t iPhiDivs) {
   const std::vector<RenderUtils::RenderSpeaker> *speakersVBAP = NULL;
 
   iConfig->GetSpeakers(speakersVBAP);
@@ -630,6 +633,8 @@ bool VBAPRenderer::ConfigureVBAP(RenderUtils::IRendererConfiguration *iConfig,
 // VBAPRenderer::BuildHemisphere() implementation
 void VBAPRenderer::BuildHemisphere(
     RenderUtils::HemisphereVirtualSources *oHemisphere,
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     std::vector<float> &oTotalSpeakerGains, int32_t iThetaDivs,
     int32_t iPhiDivs) {
   oHemisphere->fDeltaPhi = CoreUtils::kPI / 2.0f / static_cast<float>(iPhiDivs);
@@ -760,6 +765,8 @@ vbapError VBAPRenderer::RenderExtent(const CoreUtils::Vector3 &iSource,
 
 // VBAPRenderer::RenderHemisphere() implementation
 vbapError VBAPRenderer::RenderHemisphere(
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     float iTheta, float iPhi, float iAperture, float iDivergence,
     int32_t &oFoundSources, std::vector<float> &oSpeakerGains,
     const RenderUtils::HemisphereVirtualSources &iVirtualSources) const {
@@ -834,6 +841,8 @@ vbapError VBAPRenderer::RenderHemisphere(
 }
 
 // VBAPRenderer::ComputeLatitudeSigma() implementation
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void VBAPRenderer::ComputeLatitudeSigma(float iPhi, float iAperture,
                                         float iLatitude, float &oSigma) {
   // ===============================================================================================

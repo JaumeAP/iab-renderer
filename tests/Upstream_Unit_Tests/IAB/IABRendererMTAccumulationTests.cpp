@@ -101,6 +101,8 @@ std::vector<ObjectSpec> Objects(uint32_t iFrame) {
 }
 
 // The samples of channel iChannel of frame iFrame: a distinct tone per channel.
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 float Sample(uint32_t iFrame, uint32_t iChannel, uint32_t iSample,
              uint32_t iFrameSamples) {
   double const n = double(iFrame) * iFrameSamples + iSample;
@@ -287,6 +289,8 @@ void ExpectSame(std::vector<float> const &iOne, std::vector<float> const &iMany,
 
 // iRepeats more renders of the same pool size give exactly the samples of the
 // first.
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void ExpectBitIdentical(uint32_t iThreads, int iRepeats) {
   std::vector<float> const first =
       Render(iThreads, true, true, kIABSampleRate_48000Hz, 2000);

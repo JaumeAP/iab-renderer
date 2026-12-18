@@ -299,6 +299,8 @@ iabError IABObjectZone9::SetupZoneOutputIndexMap(
 }
 
 // IABObjectZone9::MapSpeakerPositionToZoneIndex() implementation
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void IABObjectZone9::MapSpeakerPositionToZoneIndex(IABValueX iXCoord,
                                                    IABValueY iYCoord,
                                                    IABValueZ iZCoord,

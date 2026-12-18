@@ -198,17 +198,23 @@ protected:
 
     // Valid sub-element type for object definition, these will be deleted by
     // IABObjectDefinition destructor
+    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
     IABElement *objectDefinitionElement =
         new IABElement(kIABElementID_ObjectDefinition);
     IABElement *objectZoneElement =
         new IABElement(kIABElementID_ObjectZoneDefinition19);
 
     // Invalid sub-element type for bed definition
+    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
     IABElement *frameElement = new IABElement(kIABElementID_IAFrame);
+    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
     IABElement *bedDefinitionElement =
         new IABElement(kIABElementID_BedDefinition);
+    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
     IABElement *remapElement = new IABElement(kIABElementID_BedRemap);
+    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
     IABElement *dlcAudioElement = new IABElement(kIABElementID_AudioDataDLC);
+    // NOLINTNEXTLINE(misc-const-correctness): the pointee is written later
     IABElement *pcmAudioElement = new IABElement(kIABElementID_AudioDataPCM);
 
     // Only object definition and object zone definition allowed as sub-elements
@@ -618,7 +624,7 @@ protected:
     REQUIRE((count) == (2)); // skip remaining tests if number of elements is
                              // not the expected value
 
-    IABObjectDefinition *subElement_object =
+    const IABObjectDefinition *subElement_object =
         dynamic_cast<IABObjectDefinition *>(subElements[0]);
     CHECK((NULL != subElement_object));
     if (subElement_object) {
@@ -633,7 +639,7 @@ protected:
       CHECK((objectAudioDataID) == (5678));
     }
 
-    IABObjectZoneDefinition19 *subElement_zoneDefinition19 =
+    const IABObjectZoneDefinition19 *subElement_zoneDefinition19 =
         dynamic_cast<IABObjectZoneDefinition19 *>(subElements[1]);
     CHECK((NULL != subElement_zoneDefinition19));
     if (subElement_zoneDefinition19) {

@@ -82,6 +82,8 @@ void VectDSPMacAccelerate::mult(const float *iVectorA, const float *iVectorB,
  * slower in computation time. The precision is more accurate.
  *
  */
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void VectDSPMacAccelerate::ramp(const float iStartValue, const float iEndValue,
                                 float *oVector, long iLength) {
   // Exit early for the following case.

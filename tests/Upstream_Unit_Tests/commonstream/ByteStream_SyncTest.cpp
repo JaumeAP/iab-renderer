@@ -61,7 +61,11 @@ public:
   ~ByteStream_SyncTest() { TearDown(); }
 
 protected:
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint8_t *syncword;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint8_t *mask;
 
   // void SetUp() to init variables
