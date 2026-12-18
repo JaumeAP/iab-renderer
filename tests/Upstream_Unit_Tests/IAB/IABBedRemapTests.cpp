@@ -512,7 +512,7 @@ protected:
       std::vector<IABChannelIDType>::iterator iterDest =
           destinationList_.begin();
 
-      for (uint8_t j = 0; j < numberDestination_; j++) {
+      for (uint16_t j = 0; j < numberDestination_; j++) {
         // Gain coeffiecent array for each destination channel
         IABRemapCoeff *destChannelRemapCoeff = new IABRemapCoeff();
         remapGainCoeffs.clear();
@@ -520,7 +520,7 @@ protected:
         float gain = 0.1f;
 
         // Set up some non-zero gains at 0.1f increments
-        for (uint8_t k = 0; k < numberSource_; k++) {
+        for (uint16_t k = 0; k < numberSource_; k++) {
           gainCoeff.setIABGain(gain);
           remapGainCoeffs.push_back(gainCoeff);
           gain += 0.1f;
@@ -584,7 +584,7 @@ protected:
           destinationList_.begin();
 
       // Get remap coeff array in this subBlock and verify
-      for (uint8_t j = 0; j < numberDestination_; j++) {
+      for (uint16_t j = 0; j < numberDestination_; j++) {
         REQUIRE((remapCoeffArrayParser[j] != NULL));
 
         // Check against the expected channel ID list
@@ -599,7 +599,7 @@ protected:
         // quantized values instead of comparing float directly
         float gain = 0.1f;
         IABGain iabGain;
-        for (uint8_t k = 0; k < numberSource_; k++) {
+        for (uint16_t k = 0; k < numberSource_; k++) {
           iabGain.setIABGain(gain);
           CHECK(((remapGainCoeffsParser[k] == iabGain)) == (true));
           gain += 0.1f;

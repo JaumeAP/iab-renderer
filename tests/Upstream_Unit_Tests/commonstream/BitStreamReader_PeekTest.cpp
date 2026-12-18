@@ -45,6 +45,8 @@ class BitStreamReader_PeekTest {
 
 protected:
   void MakePeekStream() {
+    // Test data, not security relevant.
+    // NOLINTNEXTLINE(bugprone-random-generator-seed,cert-msc32-c,cert-msc51-cpp)
     srand((unsigned int)time(NULL));
 
     std::ofstream outputStream("peekstream.bin",

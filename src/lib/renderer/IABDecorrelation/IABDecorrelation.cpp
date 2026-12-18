@@ -88,6 +88,8 @@ NestedAllPassFilter::~NestedAllPassFilter() {
 // NOLINTNEXTLINE(misc-no-recursion)
 
 // NestedAllPassFilter::Reset() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 void NestedAllPassFilter::Reset() {
   // Clear delay line/buffer to 0s
   for (uint32_t i = 0; i < kNestedAllpassL2LengthMax; i++) {

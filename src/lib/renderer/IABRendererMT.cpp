@@ -33,6 +33,7 @@
  * @file
  */
 
+#include <cmath>
 #include <queue>
 #include "IABErrors.h"
 #include <cstring>
@@ -276,6 +277,8 @@ bool IsObjectActivatedForRendering(const IABObjectDefinition *iIABObject,
     IABUseCaseType objectUseCase = kIABUseCase_NoUseCase;
     iIABObject->GetObjectUseCase(objectUseCase);
 
+    // The branches are kept separate on purpose.
+    // NOLINTNEXTLINE(bugprone-branch-clone)
     if (objectUseCase == kIABUseCase_Always) {
       // If always use - activated
       return true;
@@ -305,6 +308,8 @@ bool IsBedActivatedForRendering(const IABBedDefinition *iIABBed,
     IABUseCaseType bedUseCase = kIABUseCase_NoUseCase;
     iIABBed->GetBedUseCase(bedUseCase);
 
+    // The branches are kept separate on purpose.
+    // NOLINTNEXTLINE(bugprone-branch-clone)
     if (bedUseCase == kIABUseCase_Always) {
       // If always use - activated
       return true;
@@ -326,6 +331,8 @@ bool IsBedRemapActivatedForRendering(const IABBedRemap *iIABBedRemap,
   IABUseCaseType remapUseCase = kIABUseCase_NoUseCase;
   iIABBedRemap->GetRemapUseCase(remapUseCase);
 
+  // The branches are kept separate on purpose.
+  // NOLINTNEXTLINE(bugprone-branch-clone)
   if (remapUseCase == kIABUseCase_Always) {
     // If always use - activated (This is logically true, but practically may
     // not exist.)
@@ -632,14 +639,15 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // output back to caller in RenderIABFrame() call.
   //
   decorrOutputBuffer_ =
-      new IABSampleType[numRendererOutputChannels_ * kIABMaxFrameSampleCount];
+      new IABSampleType[static_cast<size_t>(numRendererOutputChannels_) *
+                        kIABMaxFrameSampleCount];
   decorrOutputChannelPointers_ =
       new IABSampleType *[numRendererOutputChannels_];
 
   // Set up decorr output buffer pointer array
   for (uint32_t i = 0; i < numRendererOutputChannels_; i++) {
     decorrOutputChannelPointers_[i] =
-        decorrOutputBuffer_ + i * kIABMaxFrameSampleCount;
+        decorrOutputBuffer_ + static_cast<size_t>(i) * kIABMaxFrameSampleCount;
   }
 
   // Create an IABDecorrelation instance
@@ -675,7 +683,8 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // kIABMaxAudioDataElementsInFrame48000Hz = 128, Max number of asset element
   // per frame
   assetSampleBuffer_ =
-      new IABSampleType[kIABMaxAudioDataElementsInFrame48000Hz *
+      new IABSampleType[static_cast<size_t>(
+                            kIABMaxAudioDataElementsInFrame48000Hz) *
                         kIABMaxFrameSampleCount];
   assetSampleBufferPointers_ =
       new IABSampleType *[kIABMaxAudioDataElementsInFrame48000Hz];
@@ -683,7 +692,7 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // Set up deccode asset buffer pointer array
   for (uint32_t i = 0; i < kIABMaxAudioDataElementsInFrame48000Hz; i++) {
     assetSampleBufferPointers_[i] =
-        assetSampleBuffer_ + i * kIABMaxFrameSampleCount;
+        assetSampleBuffer_ + static_cast<size_t>(i) * kIABMaxFrameSampleCount;
   }
 
   // Convert config file speaker VBAP coordinates to IAB unit cube coordinates
@@ -853,9 +862,9 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   //
   for (uint32_t i = 0; i < threadPoolSize_; i++) {
     threadFunctionParameters_[i]->threadOutput_ =
-        &threadOutputPointers_[(2 * i) * threadChannels];
+        &threadOutputPointers_[static_cast<size_t>(2 * i) * threadChannels];
     threadFunctionParameters_[i]->threadDecorrOutput_ =
-        &threadOutputPointers_[(2 * i + 1) * threadChannels];
+        &threadOutputPointers_[static_cast<size_t>(2 * i + 1) * threadChannels];
     threadFunctionParameters_[i]->wroteOutput_ = false;
     threadFunctionParameters_[i]->wroteDecorr_ = false;
     threadFunctionParameters_[i]->workedFrame_ = 0; // frames count from 1
@@ -1675,7 +1684,11 @@ struct candidateSpeaker {
   // Plain data holder with public members.
   // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posX_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posY_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posZ_;
 };
 } // namespace
@@ -1876,7 +1889,7 @@ void IABObjectSubBlockRenderer::PanOf(const IABFloatPan &iPan,
           ? 0.0f
           : (iPan.snapTolerance > 1.0f ? 1.0f : iPan.snapTolerance);
   oPan.snap.objectSnapTolerance_ =
-      static_cast<uint16_t>(tolerance * 4095.0f + 0.5f);
+      static_cast<uint16_t>(std::lround(tolerance * 4095.0f));
   oPan.zones = IABObjectZoneGain9();
   oPan.zones.objectZoneControl_ = iPan.zoneControl ? 1 : 0;
   for (int z = 0; z < 9 && iPan.zoneControl; z++) {
@@ -1985,7 +1998,7 @@ iabError IABObjectSubBlockRenderer::RenderSubBlockPan(
       if (objectSnap.objectSnapPresent_) {
         // Convert quantized value to float range [0.0, 1.0]
         const float snapTolerance =
-            static_cast<float>((objectSnap.objectSnapTolerance_) / 4095.0f);
+            static_cast<float>(objectSnap.objectSnapTolerance_) / 4095.0f;
 
         // Find speaker that satisfies the snap criteria
         // Return value of -1 means no speaker satisfies the criteria and snap
@@ -2334,10 +2347,14 @@ iabError IABObjectRenderer::SetFrameParameter(FrameParam &iFrameParam) {
     }
   }
 
+  // The recursion follows the nested structure and is bounded by it.
+  // NOLINTNEXTLINE(misc-no-recursion)
   return kIABNoError;
 }
 
 // IABObjectRenderer::RenderIABObject() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 iabError IABObjectRenderer::RenderIABObject(
     const IABObjectDefinition &iIABObject, IABSampleType **oOutputChannels,
     IABRenderedOutputChannelCountType iOutputChannelCount,
@@ -2803,6 +2820,7 @@ iabError IABBedChannelRenderer::RenderChannel(
     std::vector<RenderUtils::DownmixValue> aggregatedDownmixMap;
     const uint32_t sizeDownmixMap = static_cast<uint32_t>(downmixMap.size());
 
+    aggregatedDownmixMap.reserve(aggregatedDownmixMap.size() + sizeDownmixMap);
     for (uint32_t i = 0; i < sizeDownmixMap; i++) {
       aggregatedDownmixMap.push_back(RenderUtils::DownmixValue(
           downmixMap[i].ch_, (downmixMap[i].coefficient_ * gain)));
@@ -3679,10 +3697,14 @@ iabError IABBedRenderer::SetFrameParameter(FrameParam &iFrameParam) {
   frameSampleCount_ = iFrameParam.frameSampleCount_;
   channelRenderer_.SetSampleRateFactor(iFrameParam.sampleRateFactor_);
 
+  // The recursion follows the nested structure and is bounded by it.
+  // NOLINTNEXTLINE(misc-no-recursion)
   return kIABNoError;
 }
 
 // IABBedRenderer::RenderIABBed() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 iabError IABBedRenderer::RenderIABBed(
     const IABBedDefinition &iIABBed, IABSampleType **oOutputChannels,
     IABRenderedOutputChannelCountType iOutputChannelCount,

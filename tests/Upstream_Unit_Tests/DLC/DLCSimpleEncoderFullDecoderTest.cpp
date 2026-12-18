@@ -44,6 +44,8 @@ namespace {
 
 // The frame sizes at 48 kHz that ST 2098-2 specifies: the parameter of the
 // tests that take one.
+// The table is built once at start up from constant data.
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization,cert-err58-cpp)
 const std::vector<uint32_t> kFS48FrameSizes = {2000, 1920, 1600, 1000, 960,
                                                800,  500,  480,  400};
 
@@ -326,7 +328,7 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
 TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
                  "FS48FrameSizes/SimpleEncoderFullDecoderTest.Silent_96k") {
   param_ = GENERATE(from_range(kFS48FrameSizes));
-  std::vector<int32_t> in_samples((2 * GetParam()),
+  std::vector<int32_t> in_samples((2 * static_cast<size_t>(GetParam())),
                                   0); // Double size for 96k tests
   std::vector<int32_t> out_samples(in_samples.size());
 
@@ -372,7 +374,8 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
   param_ = GENERATE(from_range(kFS48FrameSizes));
   uint32_t i = 0;
 
-  std::vector<int32_t> in_samples(2 * GetParam()); // Double size for 96k tests
+  std::vector<int32_t> in_samples(
+      2 * static_cast<size_t>(GetParam())); // Double size for 96k tests
   uint32_t const frameSize = static_cast<uint32_t>(in_samples.size());
   std::vector<int32_t> out_samples(frameSize);
 

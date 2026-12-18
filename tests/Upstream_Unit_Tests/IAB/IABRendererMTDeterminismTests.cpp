@@ -96,7 +96,7 @@ std::vector<float> Render(uint32_t iThreads) {
         float const t = 0.01f * static_cast<float>(f * kPansPerFrame + s);
         pan.x = std::fmod(0.07f * index + t, 1.0f);
         pan.y = std::fmod(0.11f * index + 0.5f * t, 1.0f);
-        pan.z = (j % 3) * 0.5f;
+        pan.z = static_cast<float>(j % 3) * 0.5f;
         pan.gain = 0.3f + 0.01f * index;
         pan.decorrelate = j % 4 == 0;
         pan.snap = j % 7 == 1;

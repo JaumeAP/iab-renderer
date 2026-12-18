@@ -44,7 +44,7 @@ namespace {
 void DisplayProgramID(void) {
   printf("\n\t-----   Xperi ProAudio IABRender Example   %s, %s ------\n\n",
          __DATE__, __TIME__);
-  fflush(stdout);
+  (void)fflush(stdout);
 };
 } // namespace
 
@@ -210,7 +210,7 @@ bool ExtractCommandlineParams(int argc, char *argv[],
         }
 
         cliParams.threadPoolSize_ =
-            static_cast<uint32_t>(atoi(TPCharArray + 2));
+            static_cast<uint32_t>(strtol(TPCharArray + 2, nullptr, 10));
       }
 
       // Check range
@@ -317,6 +317,8 @@ bool ExtractCommandlineParams(int argc, char *argv[],
 }
 } // namespace
 
+// The example application lets an exception terminate it.
+// NOLINTNEXTLINE(bugprone-exception-escape)
 int main(int argc, char *argv[]) {
   int error = 0;
   CommandLineParams cParams;

@@ -287,14 +287,15 @@ void IABRenderer::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // output back to caller in RenderIABFrame() call.
   //
   decorrOutputBuffer_ =
-      new IABSampleType[numRendererOutputChannels_ * kIABMaxFrameSampleCount];
+      new IABSampleType[static_cast<size_t>(numRendererOutputChannels_) *
+                        kIABMaxFrameSampleCount];
   decorrOutputChannelPointers_ =
       new IABSampleType *[numRendererOutputChannels_];
 
   // Set up decorr output buffer pointer array
   for (uint32_t i = 0; i < numRendererOutputChannels_; i++) {
     decorrOutputChannelPointers_[i] =
-        decorrOutputBuffer_ + i * kIABMaxFrameSampleCount;
+        decorrOutputBuffer_ + static_cast<size_t>(i) * kIABMaxFrameSampleCount;
   }
 
   // Create an IABDecorrelation instance
@@ -1001,7 +1002,7 @@ iabError IABRenderer::RenderIABObjectSubBlock(
       if (objectSnap.objectSnapPresent_) {
         // Convert quantized value to float range [0.0, 1.0]
         const float snapTolerance =
-            static_cast<float>((objectSnap.objectSnapTolerance_) / 4095.0f);
+            static_cast<float>(objectSnap.objectSnapTolerance_) / 4095.0f;
 
         // Find speaker that satisfies the snap criteria
         // Return value of -1 means no speaker satisfies the criteria and snap
@@ -1173,6 +1174,8 @@ bool IABRenderer::IsObjectActivatedForRendering(
     IABUseCaseType objectUseCase = kIABUseCase_NoUseCase;
     iIABObject->GetObjectUseCase(objectUseCase);
 
+    // The branches are kept separate on purpose.
+    // NOLINTNEXTLINE(bugprone-branch-clone)
     if (objectUseCase == kIABUseCase_Always) {
       // If always use - activated
       return true;
@@ -1357,6 +1360,8 @@ bool IABRenderer::IsBedActivatedForRendering(
     IABUseCaseType bedUseCase = kIABUseCase_NoUseCase;
     iIABBed->GetBedUseCase(bedUseCase);
 
+    // The branches are kept separate on purpose.
+    // NOLINTNEXTLINE(bugprone-branch-clone)
     if (bedUseCase == kIABUseCase_Always) {
       // If always use - activated
       return true;
@@ -1378,6 +1383,8 @@ bool IABRenderer::IsBedRemapActivatedForRendering(
   IABUseCaseType remapUseCase = kIABUseCase_NoUseCase;
   iIABBedRemap->GetRemapUseCase(remapUseCase);
 
+  // The branches are kept separate on purpose.
+  // NOLINTNEXTLINE(bugprone-branch-clone)
   if (remapUseCase == kIABUseCase_Always) {
     // If always use - activated (This is logically true, but practically may
     // not exist.)
@@ -1486,6 +1493,7 @@ iabError IABRenderer::RenderIABChannel(
     std::vector<RenderUtils::DownmixValue> aggregatedDownmixMap;
     const uint32_t sizeDownmixMap = static_cast<uint32_t>(downmixMap.size());
 
+    aggregatedDownmixMap.reserve(aggregatedDownmixMap.size() + sizeDownmixMap);
     for (uint32_t i = 0; i < sizeDownmixMap; i++) {
       aggregatedDownmixMap.push_back(RenderUtils::DownmixValue(
           downmixMap[i].ch_, (downmixMap[i].coefficient_ * gain)));
@@ -1677,13 +1685,14 @@ iabError IABRenderer::RenderIABBedRemap(
 
   // Buffers holding decoded channel PCM samples
   float *sourceChannelPCMBuffer =
-      new float[sourceChannelCount * iOutputSampleBufferCount];
+      new float[static_cast<size_t>(sourceChannelCount) *
+                iOutputSampleBufferCount];
 
   // Init to 0.0f
-  std::fill(
-      sourceChannelPCMBuffer,
-      (sourceChannelPCMBuffer + sourceChannelCount * iOutputSampleBufferCount),
-      0.0f);
+  std::fill(sourceChannelPCMBuffer,
+            (sourceChannelPCMBuffer + static_cast<size_t>(sourceChannelCount) *
+                                          iOutputSampleBufferCount),
+            0.0f);
 
   // Array of pointers for individual source channel samples
   float **sourceBufferPointers = new float *[sourceChannelCount];
@@ -1704,8 +1713,8 @@ iabError IABRenderer::RenderIABBedRemap(
   //
   for (uint32_t i = 0; i < sourceChannelCount; i++) {
     //  Set PCM beginning pointer for channel i
-    sourceBufferPointers[i] =
-        sourceChannelPCMBuffer + i * iOutputSampleBufferCount;
+    sourceBufferPointers[i] = sourceChannelPCMBuffer +
+                              static_cast<size_t>(i) * iOutputSampleBufferCount;
 
     // Check sourceChannels[i] pointer
     if (sourceChannels[i] == NULL) {
@@ -2316,9 +2325,17 @@ struct candidateSpeaker {
   // Plain data holder with public members.
   // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
 
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   int32_t index_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posX_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posY_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posZ_;
 };
 } // namespace

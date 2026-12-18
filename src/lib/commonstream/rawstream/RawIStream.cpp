@@ -48,7 +48,9 @@ RawIStream::RawIStream(BitCount_t bufsize) : RawStream(bufsize) {}
 RawIStream::RawIStream(const RawIStream &s2) : RawStream(s2) {}
 
 RawIStream &RawIStream::operator=(const RawIStream &s2) {
-  RawStream::operator=(s2);
+  if (this != &s2) {
+    RawStream::operator=(s2);
+  }
   return *this;
 }
 

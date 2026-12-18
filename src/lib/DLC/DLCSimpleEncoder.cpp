@@ -462,7 +462,7 @@ SimpleEncoder::StatusCode
 SimpleEncoder::downSampling96kTo48k(int32_t *iSamples, uint32_t iSampleCount,
                                     int32_t *oSamples) {
   for (uint32_t i = 0; i < iSampleCount / 2; i++) {
-    oSamples[i] = iSamples[2 * i];
+    oSamples[i] = iSamples[2 * static_cast<size_t>(i)];
     iSamples[2 * i + 1] = 0; // Prep for upsampling back to 96k
   }
 

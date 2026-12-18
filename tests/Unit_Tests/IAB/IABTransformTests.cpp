@@ -251,6 +251,8 @@ protected:
                                // Reverse conversion to spread1dToAperture().
 
     // Test full range of IAB 1d spread [0, 1]
+    // A fixed-step sweep in a test.
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,cert-flp30-c)
     for (float inSpread = 0.0f; inSpread <= 1.0f; (inSpread += stepSpread)) {
       CHECK((iabTransform_->TransformIAB1DSpreadToVBAPExtent(
                 inSpread, apertureOut, divergenceOut)) == (kIABNoError));

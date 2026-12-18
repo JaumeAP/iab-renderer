@@ -60,7 +60,7 @@ namespace {
 unsigned long getTimeMS() {
   struct timeval tv;
   gettimeofday(&tv, NULL);
-  return (unsigned long)((tv.tv_sec % (60 * 60 * 24)) * 1000 +
+  return (unsigned long)((tv.tv_sec % (60L * 60L * 24L)) * 1000L +
                          (tv.tv_usec / 1000));
 }
 } // namespace
@@ -318,8 +318,9 @@ iabError RenderIABToFiles::WriteRendererOutputToFiles() {
     }
 
     // Update wav header parameters
-    pWav->fileSize += iabFrameSampleCount_ * 3; // wav file is 24-bit
-    pWav->dataSize += iabFrameSampleCount_ * 3;
+    pWav->fileSize +=
+        static_cast<long long>(iabFrameSampleCount_) * 3; // wav file is 24-bit
+    pWav->dataSize += static_cast<long long>(iabFrameSampleCount_) * 3;
 
     pWav->header.fileSize = static_cast<uint32_t>(pWav->fileSize);
     pWav->header.dataChunkSize = static_cast<uint32_t>(pWav->dataSize);
@@ -435,12 +436,14 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
   // per channel depends on the IAB bitstream frame rate and sample rate and is
   // less than or equal to maxOutputSampleCount_
 
-  outBuffer_ = new float[outputChannelCount_ * maxOutputSampleCount_];
+  outBuffer_ = new float[static_cast<size_t>(outputChannelCount_) *
+                         maxOutputSampleCount_];
   outPointers_ = new float *[outputChannelCount_];
 
   // Set up output buffer pointer array for passing to IAB renderer
   for (uint32_t i = 0; i < outputChannelCount_; i++) {
-    outPointers_[i] = outBuffer_ + i * maxOutputSampleCount_;
+    outPointers_[i] =
+        outBuffer_ + static_cast<size_t>(i) * maxOutputSampleCount_;
   }
 
   // Step 4: Create output wav files

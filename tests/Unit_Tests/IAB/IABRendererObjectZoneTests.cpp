@@ -815,6 +815,8 @@ protected:
 
     for (uint32_t speakerIndex = 0; speakerIndex < numOutputChannels_;
          speakerIndex++) {
+      // Test data, the vector is small.
+      // NOLINTNEXTLINE(performance-inefficient-vector-operation)
       objectChannelGains.push_back(testSpeakerGains91WithArray[speakerIndex]);
     }
 
@@ -955,6 +957,8 @@ protected:
 
     for (uint32_t speakerIndex = 0; speakerIndex < numOutputChannels_;
          speakerIndex++) {
+      // Test data, the vector is small.
+      // NOLINTNEXTLINE(performance-inefficient-vector-operation)
       objectChannelGains.push_back(testGain);
     }
 

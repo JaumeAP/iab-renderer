@@ -48,7 +48,9 @@ RawOStream::RawOStream(BitCount_t bufsize) : RawStream(bufsize) {}
 RawOStream::RawOStream(const RawOStream &s2) : RawStream(s2) {}
 
 RawOStream &RawOStream::operator=(const RawOStream &s2) {
-  RawStream::operator=(s2);
+  if (this != &s2) {
+    RawStream::operator=(s2);
+  }
   return *this;
 }
 

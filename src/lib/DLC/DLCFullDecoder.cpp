@@ -40,7 +40,7 @@ namespace dlc {
 // Private structure that allows arrays of integers to be stores as elements of
 // std::vector<>
 namespace {
-struct _TempCoeffs {
+struct TempCoeffs {
   int32_t c_[32];
 };
 } // namespace
@@ -182,7 +182,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
 
   // 48 kHz Lattice Prediction Coefficients to Direct Form Coefficients
 
-  std::vector<_TempCoeffs> aCoeffs48(iDLCData.getNumPredRegions48());
+  std::vector<TempCoeffs> aCoeffs48(iDLCData.getNumPredRegions48());
 
   for (uint2_t n = 0; n < iDLCData.getNumPredRegions48(); n++) {
     int32_t aCoeffsTemp[32];
@@ -320,7 +320,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
 
     // 96 kHz Lattice Prediction Coefficients to Direct Form Coefficients
 
-    std::vector<_TempCoeffs> aCoeffs96(iDLCData.getNumPredRegions96());
+    std::vector<TempCoeffs> aCoeffs96(iDLCData.getNumPredRegions96());
 
     for (uint2_t n = 0; n < iDLCData.getNumPredRegions96(); n++) {
       int32_t aCoeffsTemp[32];
@@ -377,7 +377,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
           // Each region of a predictor takes the next sub-block
           curBlock++;
 
-          for (uint16_t k = 0; k < rsb->getSize(); k++) {
+          for (uint32_t k = 0; k < rsb->getSize(); k++) {
             if (curResidual96 == residuals96.end()) {
               throw std::runtime_error(
                   "96 kHz DLC sub-blocks exceed the sample count.");

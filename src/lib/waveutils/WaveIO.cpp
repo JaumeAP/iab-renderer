@@ -256,16 +256,16 @@ int WAVFile::writeSamplesToFile(int numChannels, int *sampleBuffer[],
       nVal = *ptrCh++;
       sampleBuffer[k] = ptrCh;
 
-      temp1 = (nVal >> 24) & 0xFF;
-      temp2 = (nVal >> 16) & 0xFF;
+      temp1 = static_cast<char>((nVal >> 24) & 0xFF);
+      temp2 = static_cast<char>((nVal >> 16) & 0xFF);
 
       if (bytesPerSample == 3) {
-        *ptrDest++ = (nVal >> 8) & 0xFF;
+        *ptrDest++ = static_cast<char>((nVal >> 8) & 0xFF);
         ;
       } else if (bytesPerSample == 4) {
-        temp3 = (nVal >> 8) & 0xFF;
+        temp3 = static_cast<char>((nVal >> 8) & 0xFF);
         ;
-        *ptrDest++ = nVal & 0xFF;
+        *ptrDest++ = static_cast<char>(nVal & 0xFF);
         ;
         *ptrDest++ = temp3;
       }
@@ -451,7 +451,8 @@ bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
     } else {
       // This wasn't it, need to move on
       offsettowavehead += wavsize + static_cast<size_t>(wavHead.chunkSize);
-      file.seekg(static_cast<std::streamoff>(offsettowavehead + headsize),
+      file.seekg(static_cast<std::streamoff>(offsettowavehead) +
+                     static_cast<std::streamoff>(headsize),
                  std::fstream::beg);
     }
   }
@@ -467,9 +468,10 @@ bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
   // Is it bigger than we expected?
 
   if (wavsize < ((unsigned)wavHead.chunkSize + chunkheadsize)) {
-    file.seekg(static_cast<std::streamoff>(
-                   headsize + offsettowavehead +
-                   static_cast<size_t>(wavHead.chunkSize) + chunkheadsize),
+    file.seekg(static_cast<std::streamoff>(headsize) +
+                   static_cast<std::streamoff>(offsettowavehead) +
+                   static_cast<std::streamoff>(wavHead.chunkSize) +
+                   static_cast<std::streamoff>(chunkheadsize),
                std::fstream::beg);
     wavsize += (static_cast<size_t>(wavHead.chunkSize) - sizeof(WAVHEAD) + 8);
   }
@@ -492,8 +494,10 @@ bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
     } else {
       // This wasn't it, need to move on
       offsettosndhead += sndsize + static_cast<size_t>(sndHead.chunkSize);
-      file.seekg(static_cast<std::streamoff>(
-                     offsettosndhead + offsettowavehead + wavsize + headsize),
+      file.seekg(static_cast<std::streamoff>(offsettosndhead) +
+                     static_cast<std::streamoff>(offsettowavehead) +
+                     static_cast<std::streamoff>(wavsize) +
+                     static_cast<std::streamoff>(headsize),
                  std::fstream::beg);
     }
   }

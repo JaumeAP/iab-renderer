@@ -191,13 +191,14 @@ template <> void ByteStreamWriterT<RawOStream>::dump_buffer_ascii(FILE *fp) {
   ByteCount_t const len = (byteCount() + 7) / 8;
   for (ByteCount_t i = 0; i < len; i++) {
     if (i % 16 == 0) {
-      fprintf(fp, "\n");
+      (void)fprintf(fp, "\n");
     }
-    unsigned const x = static_cast<unsigned>(buf[i]);
-    fprintf(fp, "%02x ", x & 0xFF);
+    unsigned const x =
+        static_cast<unsigned>(static_cast<unsigned char>(buf[i]));
+    (void)fprintf(fp, "%02x ", x & 0xFF);
   }
-  fprintf(fp, "\n");
-  fflush(fp);
+  (void)fprintf(fp, "\n");
+  (void)fflush(fp);
 }
 
 } // namespace CommonStream

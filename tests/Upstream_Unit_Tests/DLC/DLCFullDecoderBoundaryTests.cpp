@@ -105,6 +105,8 @@ class LyingAudioData : public dlc::AudioData {
   // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
 public:
   uint32_t getSampleCount96() const override { return count96_; }
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint32_t count96_ = 0;
 };
 

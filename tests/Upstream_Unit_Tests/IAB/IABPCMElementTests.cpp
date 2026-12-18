@@ -270,9 +270,13 @@ protected:
 
     // Generate random int32_t samples between [-2147483648, 2147483647]
     // Rand seed init
+    // Test data, not security relevant.
+    // NOLINTNEXTLINE(bugprone-random-generator-seed,cert-msc32-c,cert-msc51-cpp)
     srand(0);
     for (uint32_t i = 0; i < frameSampleCount_; i++) {
       *inputSample++ =
+          // Test data, not security relevant.
+          // NOLINTNEXTLINE(cert-msc30-c,cert-msc50-cpp,misc-predictable-rand)
           int32_t((float(rand()) / float(RAND_MAX) - 0.5f) * 4294967295.0f);
     }
 

@@ -567,6 +567,8 @@ void IABTransform::toRoomCenterOrigin(float xIn, float yIn, float zIn,
 // The parameter order is part of the existing interface.
 // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 void IABTransform::shoeboxTransform(
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     float frontPos, float frPos, float zPos,
     // The parameter order is part of the existing interface.
     // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)

@@ -47,7 +47,7 @@ IABFloatPan Pan(uint32_t iFrame, uint32_t iObject, uint32_t iSub) {
   float const object = static_cast<float>(iObject);
   pan.x = std::fmod(0.07f * object + t, 1.0f);
   pan.y = std::fmod(0.11f * object + 0.5f * t, 1.0f);
-  pan.z = (iObject % 3) * 0.5f;
+  pan.z = static_cast<float>(iObject % 3) * 0.5f;
   pan.gain = 0.4f + 0.05f * object;
   pan.spreadX = pan.spreadY = pan.spreadZ = iObject == 1 ? 0.3f : 0.0f;
   pan.snap = iObject == 2;
@@ -78,7 +78,7 @@ void FillSubBlock(IABFloatPan const &iPan, IABObjectSubBlock &oSub) {
   IABObjectSnap snap = IABObjectSnap();
   snap.objectSnapPresent_ = iPan.snap ? 1 : 0;
   snap.objectSnapTolerance_ =
-      static_cast<uint16_t>(iPan.snapTolerance * 4095.0f + 0.5f);
+      static_cast<uint16_t>(std::lround(iPan.snapTolerance * 4095.0f));
   IABObjectZoneGain9 zones = IABObjectZoneGain9();
   zones.objectZoneControl_ = iPan.zoneControl ? 1 : 0;
   for (int z = 0; z < 9 && iPan.zoneControl; ++z) {

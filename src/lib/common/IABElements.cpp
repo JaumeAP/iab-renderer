@@ -69,7 +69,7 @@ namespace ImmersiveAudioBitstream {
 namespace {
 ReturnCode ReadBoundedBytes(StreamReader &iStreamReader, uint64_t iLength,
                             bool iAligned, std::vector<uint8_t> &oBytes) {
-  constexpr uint64_t kChunkBytes = 64 * 1024;
+  constexpr uint64_t kChunkBytes = 64ULL * 1024ULL;
   oBytes.clear();
   uint64_t remaining = iLength;
   while (remaining > 0) {
@@ -3011,6 +3011,8 @@ uint32_t IABBedDefinition::GetNumUndefinedSubElements() const {
 // NOLINTNEXTLINE(misc-no-recursion)
 
 // IABBedDefinition::Validate() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
                                 ValidationIssue &iValidationIssue) const {
   bool isToContinue = true;
@@ -3087,7 +3089,7 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
   // AudioDescription code
   // Check if reserved code 0x40 (bit 6) is on, using AND (& 0x40)
   foundCount = ConstraintSet_ST2098_2_2018.reservedAudioDescriptionCodes_.count(
-      audioDescription_.audioDescription_ & 0x40);
+      static_cast<signed char>(audioDescription_.audioDescription_ & 0x40));
 
   // If it is on, issue warning
   if (foundCount == 1) {
@@ -3399,7 +3401,7 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
   // Check if reserved code 0x40 (bit 6) is on, using AND (& 0x40)
   foundCount =
       ConstraintSet_IMF_ST2098_2_2019.reservedAudioDescriptionCodes_.count(
-          audioDescription_.audioDescription_ & 0x40);
+          static_cast<signed char>(audioDescription_.audioDescription_ & 0x40));
 
   // If it is on, issue warning
   if (foundCount == 1) {
@@ -6152,6 +6154,8 @@ uint32_t IABObjectDefinition::GetNumUndefinedSubElements() const {
 }
 
 // IABObjectDefinition::Validate() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
                                    ValidationIssue &iValidationIssue) const {
   bool isToContinue = true;
@@ -6229,7 +6233,7 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
   // AudioDescription code
   // Check if reserved code 0x40 (bit 6) is on, using AND (& 0x40)
   foundCount = ConstraintSet_ST2098_2_2018.reservedAudioDescriptionCodes_.count(
-      audioDescription_.audioDescription_ & 0x40);
+      static_cast<signed char>(audioDescription_.audioDescription_ & 0x40));
 
   // If it is on, issue warning
   if (foundCount == 1) {
@@ -6518,7 +6522,7 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
   // Check if reserved code 0x40 (bit 6) is on, using AND (& 0x40)
   foundCount =
       ConstraintSet_IMF_ST2098_2_2019.reservedAudioDescriptionCodes_.count(
-          audioDescription_.audioDescription_ & 0x40);
+          static_cast<signed char>(audioDescription_.audioDescription_ & 0x40));
 
   // If it is on, issue warning
   if (foundCount == 1) {

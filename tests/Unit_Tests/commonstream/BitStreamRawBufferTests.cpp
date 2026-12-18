@@ -286,7 +286,7 @@ TEST_CASE("BitStreamRawBufferTests: WriterDumpBufferAscii") {
     return;
   }
   writer.dump_buffer_ascii(out);
-  fclose(out);
+  (void)fclose(out);
 
   // (20 bits + 7) / 8 = 3 bytes; the third one is still in the bit buffer, not
   // in the stream.

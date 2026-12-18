@@ -100,6 +100,8 @@ protected:
   }
 
   void MakeSyncStream() {
+    // Test data, not security relevant.
+    // NOLINTNEXTLINE(bugprone-random-generator-seed,cert-msc32-c,cert-msc51-cpp)
     srand((unsigned int)time(NULL));
 
     std::ofstream outputStream("ByteStream_SyncTest.bin",
@@ -123,6 +125,8 @@ protected:
         } else {
 
           unsigned char randval;
+          // Test data, not security relevant.
+          // NOLINTNEXTLINE(cert-msc30-c,cert-msc50-cpp,misc-predictable-rand)
           randval = static_cast<unsigned char>(rand());
           randval = randval % 256;
           outputStream.write((char *)&randval, 1);

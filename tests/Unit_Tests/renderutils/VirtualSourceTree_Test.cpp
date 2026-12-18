@@ -219,6 +219,8 @@ void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody() {
 // NOLINTNEXTLINE(misc-no-recursion)
 // averageGainsOverRange uses.
 namespace {
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree, int low,
                                    int high, int min, int max,
                                    std::vector<float> &gains) {

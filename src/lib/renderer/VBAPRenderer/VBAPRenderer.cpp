@@ -292,7 +292,7 @@ bool VBAPRenderer::MakeCacheKey(vbapRendererExtendedSource const &iSource,
   oKey[4] = iSource.divergence_;
   oKey[5] = iSource.extSourceGain_;
   for (std::size_t i = 0; i < oKey.size(); i++) {
-    if (oKey[i] != oKey[i]) {
+    if (std::isnan(oKey[i])) {
       return false;
     }
     oKey[i] += 0.0f; // -0 becomes +0, which operator== finds equal

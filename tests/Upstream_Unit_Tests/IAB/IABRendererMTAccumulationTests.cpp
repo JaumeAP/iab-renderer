@@ -77,14 +77,15 @@ std::vector<ObjectSpec> Objects(uint32_t iFrame) {
   std::vector<ObjectSpec> objects;
   for (uint32_t j = 0; j < 16; ++j) {
     float const t = 0.05f * static_cast<float>(iFrame);
-    ObjectSpec const o = {std::fmod(0.07f * j + t, 1.0f),
-                          std::fmod(0.13f * j + 0.5f * t, 1.0f),
-                          (j % 3) * 0.5f,
-                          0.5f + 0.03f * j,
-                          0.0f,
-                          false,
-                          false,
-                          false};
+    ObjectSpec const o = {
+        std::fmod(0.07f * static_cast<float>(j) + t, 1.0f),
+        std::fmod(0.13f * static_cast<float>(j) + 0.5f * t, 1.0f),
+        static_cast<float>(j % 3) * 0.5f,
+        0.5f + 0.03f * static_cast<float>(j),
+        0.0f,
+        false,
+        false,
+        false};
     objects.push_back(o);
   }
   objects[1].spread = 0.3f;

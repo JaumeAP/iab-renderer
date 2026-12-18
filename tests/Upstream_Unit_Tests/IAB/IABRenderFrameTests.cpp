@@ -174,7 +174,7 @@ protected:
 
     std::vector<IABObjectSubBlock *> panSubBlocks;
 
-    for (uint8_t i = 0; i < numPanSubBlocks; i++) {
+    for (uint32_t i = 0; i < numPanSubBlocks; i++) {
       IABObjectSubBlock *subBlock = new IABObjectSubBlock();
       subBlock->SetPanInfoExists(1);
 
@@ -370,12 +370,14 @@ protected:
     // samples per channel depends on the IAB bitstream frame rate and sample
     // rate and is less than or equal to maxOutputSampleCount_
 
-    outBuffer_ = new float[outputChannelCount_ * maxOutputSampleCount_];
+    outBuffer_ = new float[static_cast<size_t>(outputChannelCount_) *
+                           maxOutputSampleCount_];
     outPointers_ = new float *[outputChannelCount_];
 
     // Set up output buffer pointer array for passing to IAB renderer
     for (uint32_t i = 0; i < outputChannelCount_; i++) {
-      outPointers_[i] = outBuffer_ + i * maxOutputSampleCount_;
+      outPointers_[i] =
+          outBuffer_ + static_cast<size_t>(i) * maxOutputSampleCount_;
     }
   }
 
@@ -799,7 +801,7 @@ protected:
 
     std::vector<IABObjectSubBlock *> panSubBlocks;
 
-    for (uint8_t i = 0; i < numPanSubBlocks; i++) {
+    for (uint32_t i = 0; i < numPanSubBlocks; i++) {
       IABObjectSubBlock *subBlock = new IABObjectSubBlock();
       subBlock->SetPanInfoExists(1);
 
@@ -957,6 +959,8 @@ protected:
 
     // Add some data bytes to user data
     for (uint32_t i = 0; i < 32; i++) {
+      // Test data, the vector is small.
+      // NOLINTNEXTLINE(performance-inefficient-vector-operation)
       userData.push_back(static_cast<uint8_t>(i));
     }
 

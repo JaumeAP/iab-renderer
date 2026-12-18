@@ -431,6 +431,8 @@ std::map<commonErrorCodes, std::string> createErrorCodeMap() {
 }
 } // namespace
 
+// The table is built once at start up from constant data.
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization,cert-err58-cpp)
 std::map<commonErrorCodes, std::string> IABParser::errorCodeMap_ =
     createErrorCodeMap();
 

@@ -236,7 +236,7 @@ TEST_CASE("ByteStreamRawBufferTests: WriterDumpBufferAscii") {
     return;
   }
   writer.dump_buffer_ascii(out);
-  fclose(out);
+  (void)fclose(out);
 
   // It prints (byteCount + 7) / 8 bytes: 2 of the 16 written.
   CHECK((std::string("\nf0 f1 \n") == std::string(text, size)));
