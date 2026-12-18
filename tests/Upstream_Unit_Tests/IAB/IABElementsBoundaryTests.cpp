@@ -48,7 +48,9 @@ namespace {
 // Definition nesting depth
 // ----------------------------------------------------------------------------
 
-// Parser limit: 16 levels of bed sub-element nesting. A chain of N bed
+// Implementation limit of the parser (kMaxDefinitionNestingDepth in
+// IABElements.cpp), not a value of ST 2098-2: 16 levels of bed sub-element
+// nesting. A chain of N bed
 // definitions, each the sub-element of the previous, parses with nesting depth
 // N - 1, so 17 beds are the deepest accepted and 18 the first refused.
 iabError ParseBedChain(uint32_t iBedCount) {
@@ -207,6 +209,8 @@ TEST_CASE("IABElementsBoundary.UserDataLargestSizeClearsOldBytesThenFails") {
   StreamReader reader(buffer);
   CHECK((parsed.DeSerialize(reader)) == (kIABParserIABUserDataError));
 
+  // Pins the current behaviour, not a requirement of the specification: the
+  // old bytes are cleared before the read that fails.
   std::vector<uint8_t> parsedData;
   parsed.GetUserDataBytes(parsedData);
   CHECK((parsedData.size()) == (0u));
