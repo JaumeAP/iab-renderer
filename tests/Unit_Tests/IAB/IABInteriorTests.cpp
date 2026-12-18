@@ -390,11 +390,12 @@ public:
 void IABInterior_Test_TestWithTableData_Test::TestBody() {
   std::vector<IABVBAP::vbapRendererExtendedSource> extendedSources;
   float oX, oY, oZ;
-  float aperture = 0.0f, divergence = 0.0f;
+  const float aperture = 0.0f, divergence = 0.0f;
 
-  uint32_t start = 0, end = sizeof(InteriorToMDAextendedSourcesTestData_) /
-                            sizeof(InteriorToMDAextendedSourcesTestData_
-                                       [IABInterior::eLeftNormObject]);
+  const uint32_t start = 0,
+                 end = sizeof(InteriorToMDAextendedSourcesTestData_) /
+                       sizeof(InteriorToMDAextendedSourcesTestData_
+                                  [IABInterior::eLeftNormObject]);
 
   for (uint32_t row = start; row < end; row++) {
     CHECK(

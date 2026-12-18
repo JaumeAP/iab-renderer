@@ -77,7 +77,7 @@ ReturnCode ReadBoundedBytes(StreamReader &iStreamReader, uint64_t iLength,
         remaining < kChunkBytes ? remaining : kChunkBytes);
     size_t const offset = oBytes.size();
     oBytes.resize(offset + chunk);
-    ReturnCode rc =
+    const ReturnCode rc =
         iAligned ? iStreamReader.readAligned(oBytes.data() + offset, chunk)
                  : iStreamReader.read(oBytes.data() + offset, chunk);
     if (CMNSTRM_OK != rc) {
@@ -654,7 +654,7 @@ iabError IABElement::SkipDeSerializeCurrentElement(StreamReader &streamReader) {
   }
 
   // Skip the element body
-  IABStreamPos currentPosition = streamReader.streamPosition();
+  const IABStreamPos currentPosition = streamReader.streamPosition();
   streamReader.streamPosition(currentPosition +
                               static_cast<IABStreamPos>(parsedElementSize));
 
@@ -670,7 +670,7 @@ iabError IABElement::PeekNextElementID(StreamReader &streamReader,
   // type must match streamReader stream type, see typedef at top of
   // IABElements.h typedef BitStreamReaderT<std::istream> StreamReader;
 
-  BitStreamStateRestorerT<std::istream> streamReaderStateRestorer(
+  const BitStreamStateRestorerT<std::istream> streamReaderStateRestorer(
       &streamReader);
 
   Plex<8> nextElementID;
@@ -808,7 +808,7 @@ void IABFrame::GetSubElements(std::vector<IABElement *> &oSubElements) const {
 // will not have any effect on userspace.
 iabError
 IABFrame::SetSubElements(const std::vector<IABElement *> iSubElements) {
-  IABElementCountType count =
+  const IABElementCountType count =
       static_cast<IABElementCountType>(iSubElements.size());
 
   IABElementIDType elementID;
@@ -1438,7 +1438,7 @@ iabError IABFrame::RemoveSubElement(IABElement *iSubElement) {
 
 // IABFrame::AddSubElement() implementation
 iabError IABFrame::AddSubElement(IABElement *iSubElement) {
-  iabError errorCode = kIABBadArgumentsError;
+  const iabError errorCode = kIABBadArgumentsError;
   IABElementIDType elementID;
 
   if (nullptr == iSubElement) {
@@ -1557,7 +1557,7 @@ iabError IABFrame::Serialize(std::ostream &outStream) {
                                           std::stringstream::binary);
       frameSubElements_[i]->Serialize(subElementPayload);
       const std::string payLoad = subElementPayload.str();
-      uint32_t length = static_cast<uint32_t>(payLoad.size());
+      const uint32_t length = static_cast<uint32_t>(payLoad.size());
       elementPayloadWriter_.write((uint8_t *)payLoad.data(), length);
     }
   }
@@ -1670,7 +1670,7 @@ iabError IABFrame::DeSerialize() {
 
   // Parse subElementCount_ number of sub-element
   for (uint32_t i = 0; i < static_cast<uint32_t>(subElementCount_); i++) {
-    iabError errorCodeSubElement = ParseFrameSubElement();
+    const iabError errorCodeSubElement = ParseFrameSubElement();
 
     if (errorCodeSubElement != kIABNoError) {
       return errorCodeSubElement;
@@ -2500,7 +2500,7 @@ void IABBedDefinition::GetSubElements(
 // will not have any effect on userspace.
 iabError
 IABBedDefinition::SetSubElements(const std::vector<IABElement *> iSubElements) {
-  IABElementCountType count =
+  const IABElementCountType count =
       static_cast<IABElementCountType>(iSubElements.size());
   IABElementIDType elementID;
 
@@ -2632,7 +2632,7 @@ iabError IABBedDefinition::RemoveSubElement(IABElement *iSubElement) {
 
 // IABBedDefinition::AddSubElement() implementation
 iabError IABBedDefinition::AddSubElement(IABElement *iSubElement) {
-  iabError errorCode = kIABBadArgumentsError;
+  const iabError errorCode = kIABBadArgumentsError;
   IABElementIDType elementID;
 
   if (nullptr == iSubElement) {
@@ -2748,7 +2748,7 @@ iabError IABBedDefinition::Serialize(std::ostream &outStream) {
                                         std::stringstream::binary);
     bedSubElements_[i]->Serialize(subElementPayload);
     const std::string payLoad = subElementPayload.str();
-    uint32_t length = static_cast<uint32_t>(payLoad.size());
+    const uint32_t length = static_cast<uint32_t>(payLoad.size());
     elementPayloadWriter_.write((uint8_t *)payLoad.data(), length);
   }
 
@@ -2911,7 +2911,7 @@ iabError IABBedDefinition::ParseBedSubElement(StreamReader &streamReader) {
   uint32_t parsedElementIDField;
   IABElementIDType elementID;
 
-  DefinitionNestingScope nestingScope;
+  const DefinitionNestingScope nestingScope;
   if (nestingScope.isTooDeep()) {
     return kIABParserParsingError;
   }
@@ -5618,7 +5618,7 @@ void IABObjectDefinition::GetSubElements(
 // will not have any effect on userspace.
 iabError IABObjectDefinition::SetSubElements(
     const std::vector<IABElement *> iSubElements) {
-  IABElementCountType count =
+  const IABElementCountType count =
       static_cast<IABElementCountType>(iSubElements.size());
 
   IABElementIDType elementID;
@@ -5753,7 +5753,7 @@ iabError IABObjectDefinition::RemoveSubElement(IABElement *iSubElement) {
 
 // IABObjectDefinition::AddSubElement() implementation
 iabError IABObjectDefinition::AddSubElement(IABElement *iSubElement) {
-  iabError errorCode = kIABBadArgumentsError;
+  const iabError errorCode = kIABBadArgumentsError;
   IABElementIDType elementID;
 
   if (nullptr == iSubElement) {
@@ -5880,7 +5880,7 @@ iabError IABObjectDefinition::Serialize(std::ostream &outStream) {
                                         std::stringstream::binary);
     objectSubElements_[i]->Serialize(subElementPayload);
     const std::string payLoad = subElementPayload.str();
-    uint32_t length = static_cast<uint32_t>(payLoad.size());
+    const uint32_t length = static_cast<uint32_t>(payLoad.size());
     elementPayloadWriter_.write((uint8_t *)payLoad.data(), length);
   }
 
@@ -6047,7 +6047,7 @@ IABObjectDefinition::ParseObjectSubElement(StreamReader &streamReader) {
   uint32_t parsedElementIDField;
   IABElementIDType elementID;
 
-  DefinitionNestingScope nestingScope;
+  const DefinitionNestingScope nestingScope;
   if (nestingScope.isTooDeep()) {
     return kIABParserParsingError;
   }
@@ -7166,7 +7166,7 @@ iabError IABAuthoringToolInfo::Serialize(std::ostream &outStream) {
 // IABAuthoringToolInfo::DeSerialize() implementation
 iabError IABAuthoringToolInfo::DeSerialize(StreamReader &streamReader) {
   iabError errorCode = kIABNoError;
-  std::vector<uint8_t> parsedBytes;
+  const std::vector<uint8_t> parsedBytes;
 
   errorCode = DeSerializeHead(streamReader);
 
@@ -7320,7 +7320,7 @@ iabError IABUserData::Serialize(std::ostream &outStream) {
   elementPayloadWriter_.write(&userID_[0], 16); // 16 bytes
 
   // Expect size of user data block does not exceed 32-bit range
-  uint32_t userDataSize = static_cast<uint32_t>(userDataBytes_.size());
+  const uint32_t userDataSize = static_cast<uint32_t>(userDataBytes_.size());
   elementPayloadWriter_.write(&userDataBytes_[0],
                               userDataSize); // write user data
 
@@ -7365,7 +7365,7 @@ iabError IABUserData::DeSerialize(StreamReader &streamReader) {
   if (elementSize_ < 16 || elementSize_ - 16 > UINT32_MAX) {
     return kIABParserIABUserDataError;
   }
-  uint32_t userDataBytesLength = static_cast<uint32_t>(elementSize_ - 16);
+  const uint32_t userDataBytesLength = static_cast<uint32_t>(elementSize_ - 16);
 
   // An empty payload is refused, as it was before the bounded read: the spec
   // is not in this repository, so the rejection is kept explicit here.
@@ -7680,11 +7680,11 @@ iabError IABAudioDataDLC::Serialize(std::ostream &outStream) {
           dynamic_cast<dlc::PCMResidualsSubBlock *>(
               audioData_.getDLCSubBlock48(n));
 
-      uint5_t residualBitDepth = pcmResidualsSubBlock->getBitDepth();
+      const uint5_t residualBitDepth = pcmResidualsSubBlock->getBitDepth();
       elementPayloadWriter_.write(residualBitDepth, 5);
 
       if (residualBitDepth != 0) {
-        uint32_t subBlockSize =
+        const uint32_t subBlockSize =
             pcmResidualsSubBlock->getSize(); // Get residual block size
         int32_t *pResiduals =
             pcmResidualsSubBlock->getResiduals(); // Get pointer to beginning of
@@ -7755,11 +7755,11 @@ iabError IABAudioDataDLC::Serialize(std::ostream &outStream) {
             dynamic_cast<dlc::PCMResidualsSubBlock *>(
                 audioData_.getDLCSubBlock96(n));
 
-        uint5_t residualBitDepth = pcmResidualsSubBlock->getBitDepth();
+        const uint5_t residualBitDepth = pcmResidualsSubBlock->getBitDepth();
         elementPayloadWriter_.write(residualBitDepth, 5);
 
         if (residualBitDepth != 0) {
-          uint32_t subBlockSize =
+          const uint32_t subBlockSize =
               pcmResidualsSubBlock->getSize(); // Get residual block size
           int32_t *pResiduals =
               pcmResidualsSubBlock->getResiduals(); // Get pointer to beginning
@@ -8063,7 +8063,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
       // Set bit depth
       pcmResidualsSubBlock->setBitDepth(bitDepth);
 
-      uint32_t subBlockSize =
+      const uint32_t subBlockSize =
           pcmResidualsSubBlock->getSize(); // Get residual block size
       int32_t *pResiduals =
           pcmResidualsSubBlock
@@ -8115,7 +8115,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
       // Set remainder bits
       riceResidualsSubBlock->setRiceRemBits(riceRemBits);
 
-      uint32_t subBlockSize =
+      const uint32_t subBlockSize =
           riceResidualsSubBlock->getSize(); // Get residual block size
       dlc::RiceResidual *pResiduals =
           riceResidualsSubBlock
@@ -8243,7 +8243,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
         // Set bit depth
         pcmResidualsSubBlock->setBitDepth(bitDepth);
 
-        uint32_t subBlockSize =
+        const uint32_t subBlockSize =
             pcmResidualsSubBlock->getSize(); // Get residual block size
         int32_t *pResiduals =
             pcmResidualsSubBlock->getResiduals(); // Get pointer to beginning of
@@ -8297,7 +8297,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
         // Set remainder bits
         riceResidualsSubBlock->setRiceRemBits(riceRemBits);
 
-        uint32_t subBlockSize =
+        const uint32_t subBlockSize =
             riceResidualsSubBlock->getSize(); // Get residual block size
         dlc::RiceResidual *pResiduals =
             riceResidualsSubBlock->getResiduals(); // Get pointer to beginning
@@ -8826,10 +8826,10 @@ iabError IABAudioDataPCM::DeSerialize(StreamReader &streamReader) {
   audioDataID_ = static_cast<IABAudioDataIDType>(plex8Field);
 
   // Calculating number of PCM sample bytes from parsed "elementSize_"
-  IABStreamPos positionCurrent = streamReader.streamPosition();
-  uint64_t audioIDBytes =
+  const IABStreamPos positionCurrent = streamReader.streamPosition();
+  const uint64_t audioIDBytes =
       static_cast<uint64_t>(positionCurrent - positionAtStart);
-  uint64_t pcmSampleBytesLength =
+  const uint64_t pcmSampleBytesLength =
       static_cast<uint64_t>(elementSize_ - audioIDBytes);
 
   // Checking system/frame parameter congruency before retrieving PCM bytes

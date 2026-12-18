@@ -274,7 +274,7 @@ protected:
 
     // Test IABPacker UpdateAudioSamples API
     // Update samples and run DLC encoding
-    iabError returnCode = iabPacker_->UpdateAudioSamples(audioSamplesMap);
+    const iabError returnCode = iabPacker_->UpdateAudioSamples(audioSamplesMap);
 
     // Delete temporary sample buffers
     for (iterASM = audioSamplesMap.begin(); iterASM != audioSamplesMap.end();

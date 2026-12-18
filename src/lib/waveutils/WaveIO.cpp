@@ -273,7 +273,7 @@ int WAVFile::writeSamplesToFile(int numChannels, int *sampleBuffer[],
     }
   }
 
-  int nBytes = numChannels * numSamples * bytesPerSample;
+  const int nBytes = numChannels * numSamples * bytesPerSample;
 
   // write samples to file
   pFile->seekp(0, std::ios::end);
@@ -306,7 +306,7 @@ int WAVFile::writeZeroSamplesToFile(int numChannels, int numSamples) {
     bytesPerSample = 2;
   }
 
-  int nBytes = numChannels * numSamples * bytesPerSample;
+  const int nBytes = numChannels * numSamples * bytesPerSample;
 
   // write samples to file
   pFile->seekp(0, std::ios::end);
@@ -578,7 +578,7 @@ void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
 
 int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
                                     int numSamples) {
-  int nTotalBytes = numChannels * numSamples * 3;
+  const int nTotalBytes = numChannels * numSamples * 3;
   char *tempBuf;
 
   tempBuf = new char[static_cast<size_t>(nTotalBytes)];
@@ -589,7 +589,7 @@ int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
 
   br = pFile->gcount();
 
-  int nSamplesRead = ((int)br) / 3;
+  const int nSamplesRead = ((int)br) / 3;
 
   Int24_To_Float32(sampleBuffer, tempBuf,
                    static_cast<unsigned int>(nSamplesRead));
@@ -603,7 +603,7 @@ int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
 int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer,
                                     int numSamples) {
 
-  int nTotalBytes = numChannels * numSamples * 3;
+  const int nTotalBytes = numChannels * numSamples * 3;
   char *tempBuf;
 
   tempBuf = new char[static_cast<size_t>(nTotalBytes)];
@@ -614,7 +614,7 @@ int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer,
 
   br = pFile->gcount();
 
-  int nSamplesRead = ((int)br) / 3;
+  const int nSamplesRead = ((int)br) / 3;
 
   mdaPCM24BEToInt32_LE(sampleBuffer, tempBuf,
                        static_cast<unsigned int>(nSamplesRead));
@@ -630,7 +630,7 @@ int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer,
 void WAVFile::initBextData() {
 
   // get current time and date
-  time_t now = time(0);
+  const time_t now = time(0);
   struct tm *timeInfo = localtime(&now);
 
 #if 0

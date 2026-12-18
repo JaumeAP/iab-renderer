@@ -695,7 +695,7 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   IABValueX speakerIABPosX = 0.0f;
   IABValueX speakerIABPosY = 0.0f;
   IABValueX speakerIABPosZ = 0.0f;
-  IABTransform iabTransform;
+  const IABTransform iabTransform;
   iabError iabReturnCode = kIABNoError;
 
   std::vector<RenderUtils::RenderSpeaker>::const_iterator iter;
@@ -1042,7 +1042,7 @@ iabError IABRendererMT::RenderFrame(
                                       kSubblockSize_23_97FPS_48kHz[i - 1];
     }
   } else {
-    uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
+    const uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
 
     // Set up 1st elements
     subBlockSampleCount_[0] = subBlockSampleCount;
@@ -1483,7 +1483,7 @@ iabError IABRendererMT::RenderFrame(
   // them into the frame's, in thread order (also after an error). Each thread
   // clears its outputs itself, on its first job of a later frame.
   for (uint32_t t = 0; t < threadPoolSize_; t++) {
-    ThreadWorkerFunctionParam &thread = *threadFunctionParameters_[t];
+    const ThreadWorkerFunctionParam &thread = *threadFunctionParameters_[t];
     if (thread.workedFrame_ != frameIndex_) {
       continue; // no job of this frame: what it holds is from an earlier frame,
                 // already added
@@ -1624,7 +1624,7 @@ void IABRendererMT::UpdateFrameGainsHistory() {
            frameEntityGainHistory_.begin();
        iter != frameEntityGainHistory_.end();) {
     if (!(*iter).second.touched_) {
-      std::map<uint32_t, IABGAINSPROC::EntityPastChannelGains>::iterator
+      const std::map<uint32_t, IABGAINSPROC::EntityPastChannelGains>::iterator
           tmpIter = iter;
       ++iter;
 
@@ -1794,7 +1794,7 @@ iabError IABObjectSubBlockRenderer::InitVBAPSpeakerToIABPositionMap(
   IABValueX speakerIABPosX = 0.0f;
   IABValueX speakerIABPosY = 0.0f;
   IABValueX speakerIABPosZ = 0.0f;
-  IABTransform iabTransform;
+  const IABTransform iabTransform;
   iabError iabReturnCode = kIABNoError;
 
   std::vector<RenderUtils::RenderSpeaker>::const_iterator iter;
@@ -1945,7 +1945,8 @@ iabError IABObjectSubBlockRenderer::RenderSubBlockPan(
 
     // Get spread info
     objectSpread = iPan.spread;
-    IABSpreadModeType objectSpreadMode = objectSpread.getIABObjectSpreadMode();
+    const IABSpreadModeType objectSpreadMode =
+        objectSpread.getIABObjectSpreadMode();
     objectSpread.getIABObjectSpread(spreadXYZ, spreadY, spreadZ);
 
     // Check spread mode and spread values
@@ -1973,7 +1974,7 @@ iabError IABObjectSubBlockRenderer::RenderSubBlockPan(
 
       if (objectSnap.objectSnapPresent_) {
         // Convert quantized value to float range [0.0, 1.0]
-        float snapTolerance =
+        const float snapTolerance =
             static_cast<float>((objectSnap.objectSnapTolerance_) / 4095.0f);
 
         // Find speaker that satisfies the snap criteria
@@ -2076,7 +2077,7 @@ iabError IABObjectSubBlockRenderer::RenderSubBlockPan(
       // Retrieve objectIABGain from sub-block
       panObjectIABGain = iPan.gain;
       // Retrieve linear gain scale factor
-      float objectGain = panObjectIABGain.getIABGain();
+      const float objectGain = panObjectIABGain.getIABGain();
       // Set it to iVbapObject
       iVbapObject->SetGain(objectGain);
 
@@ -2308,7 +2309,7 @@ iabError IABObjectRenderer::SetFrameParameter(FrameParam &iFrameParam) {
                                       kSubblockSize_23_97FPS_48kHz[i - 1];
     }
   } else {
-    uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
+    const uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
 
     // Set up 1st elements
     subBlockSampleCount_[0] = subBlockSampleCount;
@@ -2485,7 +2486,7 @@ iabError IABObjectRenderer::RenderPans(
   vbapObject_->SetId(static_cast<uint32_t>(objectMetaID));
 
   // The pans of the sub-blocks (pans_, read by the caller)
-  uint32_t numSubBlocks = static_cast<uint32_t>(pans_.size());
+  const uint32_t numSubBlocks = static_cast<uint32_t>(pans_.size());
   uint32_t subBlockSampleCount = 0;
 
   // Sub block input and output PCM buffer pointers
@@ -2727,7 +2728,7 @@ iabError IABBedChannelRenderer::RenderChannel(
   // config file speaker list
 
   // First, from physical URI'ed speakers, in precedence
-  std::map<std::string, int32_t>::iterator iterChannelIndexMap =
+  const std::map<std::string, int32_t>::iterator iterChannelIndexMap =
       physicalURIedBedSpeakerOutputIndexMap_->find(
           iterBedChannelMap->second.speakerURI_);
 
@@ -2736,7 +2737,7 @@ iabError IABBedChannelRenderer::RenderChannel(
   // will locate both physical AND virtual ones. The physical ones overlap with
   // the first "find" above. When the first, physical ones are not found, this
   // will help to "find" virtual ones, if present
-  std::map<std::string, int32_t>::iterator iterVirtualSpeakerIndexMap =
+  const std::map<std::string, int32_t>::iterator iterVirtualSpeakerIndexMap =
       totalURIedSpeakerToTotalSpeakerListMap_->find(
           iterBedChannelMap->second.speakerURI_);
 
@@ -2751,7 +2752,7 @@ iabError IABBedChannelRenderer::RenderChannel(
         oOutputChannels[iterChannelIndexMap->second];
 
     // *****  MT critical section  *****
-    int chNum = iterChannelIndexMap->second;
+    const int chNum = iterChannelIndexMap->second;
     // lock mutex for output buffer
     perChOutputMutex_[static_cast<size_t>(chNum)].lock();
 
@@ -2787,7 +2788,7 @@ iabError IABBedChannelRenderer::RenderChannel(
 
     // Aggregate channel gain with map coefficients
     std::vector<RenderUtils::DownmixValue> aggregatedDownmixMap;
-    uint32_t sizeDownmixMap = static_cast<uint32_t>(downmixMap.size());
+    const uint32_t sizeDownmixMap = static_cast<uint32_t>(downmixMap.size());
 
     for (uint32_t i = 0; i < sizeDownmixMap; i++) {
       aggregatedDownmixMap.push_back(RenderUtils::DownmixValue(
@@ -2797,7 +2798,7 @@ iabError IABBedChannelRenderer::RenderChannel(
     // Mix bed channel samples into mapped physical output channels, as listed
     // in aggregatedDownmixMap
     for (uint32_t i = 0; i < sizeDownmixMap; i++) {
-      float downmixChannelGain = aggregatedDownmixMap[i].coefficient_;
+      const float downmixChannelGain = aggregatedDownmixMap[i].coefficient_;
 
       ptrInputSamples = iAssetSamples; // Reset input sample pointer for each
                                        // downmix output speaker
@@ -2815,7 +2816,7 @@ iabError IABBedChannelRenderer::RenderChannel(
               aggregatedDownmixMap[i].ch_)]; // pointer to downmix output
                                              // channel
 
-      int chNum =
+      const int chNum =
           speakerIndexToOutputIndexMap_->at(aggregatedDownmixMap[i].ch_);
       // *****  MT critical section  *****
 
@@ -2849,7 +2850,7 @@ iabError IABBedChannelRenderer::RenderChannel(
 
     // VBAP object requires an ID. Create one by combining channelID,
     // containerBedMetaID_, and then adding 0xff000000, for improved uniqueness
-    uint32_t vbapIDforChannel =
+    const uint32_t vbapIDforChannel =
         channelID + (containerBedMetaID_ << 8) + 0xff000000;
 
     // Set VBAP object ID
@@ -3034,7 +3035,7 @@ iabError IABBedRemapRenderer::SetFrameParameter(FrameParam &iFrameParam) {
                                       kSubblockSize_23_97FPS_48kHz[i - 1];
     }
   } else {
-    uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
+    const uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
 
     // Set up 1st elements
     subBlockSampleCount_[0] = subBlockSampleCount;
@@ -3185,7 +3186,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
   // *** Looping through remap sub blocks
   for (uint32_t n = 0; n < numRemapSubBlocks; n++) {
     // number of samples per remap sub-block
-    uint32_t subBlockSampleCount = subBlockSampleCount_[n];
+    const uint32_t subBlockSampleCount = subBlockSampleCount_[n];
 
     // Check RemapInfoExists - always exist for the first sub block
     remapSubBlocks[n]->GetRemapInfoExists(remapInfoExist);
@@ -3239,7 +3240,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
       // Is this destination channel ID in config file speaker list?
       // (use the channel's speaker label to check)
       // First, from physical URI'ed speakers, in precedence
-      std::map<std::string, int32_t>::iterator iterChannelIndexMap =
+      const std::map<std::string, int32_t>::iterator iterChannelIndexMap =
           physicalURIedBedSpeakerOutputIndexMap_->find(
               iterDestChannelMap->second.speakerURI_);
 
@@ -3248,9 +3249,10 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
       // "find" will locate both physical AND virtual ones. The physical ones
       // overlap with the first "find" above. When the first, physical ones are
       // not found, this will help to "find" virtual ones, if present
-      std::map<std::string, int32_t>::iterator iterVirtualSpeakerIndexMap =
-          totalURIedSpeakerToTotalSpeakerListMap_->find(
-              iterDestChannelMap->second.speakerURI_);
+      const std::map<std::string, int32_t>::iterator
+          iterVirtualSpeakerIndexMap =
+              totalURIedSpeakerToTotalSpeakerListMap_->find(
+                  iterDestChannelMap->second.speakerURI_);
 
       // Three possibilities for remap processing below.
       // 1) Destination channel ID in the target physical speaker list -
@@ -3277,7 +3279,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
             oOutputChannels[iterChannelIndexMap->second] +
             subBlockSampleStartOffset_[n];
 
-        int chNum = iterChannelIndexMap->second;
+        const int chNum = iterChannelIndexMap->second;
         // Extra check on numSource in remapCoeffArray[i]
         numSource = remapCoeffArray[i]->getRemapSourceNumber();
         if (numSource != sourceChannelCount) {
@@ -3315,7 +3317,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
 
           // Apply both remap scale and source channel scale for jth source, in
           // tandem and accumulate remapped PCM to output
-          float combinedScale = remapScale * sourceChannelScales[j];
+          const float combinedScale = remapScale * sourceChannelScales[j];
 
           if (combinedScale == 0.0f) {
             continue;
@@ -3347,7 +3349,8 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
             (totalSpeakerList_->at(
                  static_cast<size_t>(iterVirtualSpeakerIndexMap->second)))
                 .getNormalizedDownmixValues();
-        uint32_t sizeDownmixMap = static_cast<uint32_t>(downmixMap.size());
+        const uint32_t sizeDownmixMap =
+            static_cast<uint32_t>(downmixMap.size());
 
         // For each of the downmixed physical speakers (for the URIed virtual
         // speaker), need to apply a combined gain scale factor to source
@@ -3382,7 +3385,8 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
                   downmixMap[m].ch_)] +
               subBlockSampleStartOffset_[n];
 
-          int chNum = speakerIndexToOutputIndexMap_->at(downmixMap[m].ch_);
+          const int chNum =
+              speakerIndexToOutputIndexMap_->at(downmixMap[m].ch_);
           // Loop through source channel for the mth physical speaker of the
           // virtual destination speaker
           for (uint32_t j = 0; j < sourceChannelCount; j++) {
@@ -3478,7 +3482,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
           // Apply remap scale and source channel scale for jth source, in
           // tandem. Mapped PCM output to be sent (copied/overwritten) to
           // tempRemappedPCMBuffer
-          float combinedScale = remapScale * sourceChannelScales[j];
+          const float combinedScale = remapScale * sourceChannelScales[j];
 
           if (combinedScale == 0.0f) {
             continue;
@@ -3513,7 +3517,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
         // VBAP object requires an ID. Create one by combining destination
         // channelID, parentBedMetaID, and then adding 0xff000000, for improved
         // uniqueness
-        uint32_t vbapIDforChannel =
+        const uint32_t vbapIDforChannel =
             destinationChannelID + (parentBedMetaID << 8) + 0xff000000;
 
         // Set VBAP object ID
@@ -3670,7 +3674,7 @@ iabError IABBedRenderer::RenderIABBed(
   // Warning if no LFE config, but input has LFE
   bool noLfeInConfig = false;
   // Warning if no LFE config for remap, input has LFE
-  bool noLfeInConfigForRemap = false;
+  const bool noLfeInConfigForRemap = false;
 
   // First, set meta ID to channelRenderer_, as it may need this ID to create
   // unique ID for a "channel object".
@@ -3916,7 +3920,8 @@ IABAudioAssetDecoder::DecodeIABAsset(IABAudioDataDLC *iIABAudioDLC,
     return errorCode;
   }
 
-  float scaleFactor = kInt32BitMaxValue; // scale to 32-bit signed integer range
+  const float scaleFactor =
+      kInt32BitMaxValue; // scale to 32-bit signed integer range
   int32_t *decodedSample = iIABAudioDLC->GetDecodedSampleBuffer();
   IABSampleType *convertedSample = iOutputSampleBuffer;
 
@@ -3939,7 +3944,7 @@ IABAudioAssetDecoder::DecodeIABAsset(IABAudioDataPCM *iIABAudioPCM,
   }
 
   // Get frame sample count for checking
-  uint32_t sampleCount = iIABAudioPCM->GetPCMSampleCount();
+  const uint32_t sampleCount = iIABAudioPCM->GetPCMSampleCount();
   if (sampleCount != frameSampleCount_) {
     return kIABRendererSampleCountMismatchError;
   }
@@ -3951,7 +3956,8 @@ IABAudioAssetDecoder::DecodeIABAsset(IABAudioDataPCM *iIABAudioPCM,
     return errorCode;
   }
 
-  float scaleFactor = kInt32BitMaxValue; // scale to 32-bit signed integer range
+  const float scaleFactor =
+      kInt32BitMaxValue; // scale to 32-bit signed integer range
   int32_t *decodedSample = iIABAudioPCM->GetUnpackedSampleBuffer();
   IABSampleType *convertedSample = iOutputSampleBuffer;
 
@@ -4078,7 +4084,7 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
     // Calculate gain changing ramp period, slope, etc.
     // rampPeriod contains an initialized value per iSampleCount
     //
-    uint32_t initRampPeriod =
+    const uint32_t initRampPeriod =
         (MAX_RAMP_SAMPLES < iSampleCount) ? MAX_RAMP_SAMPLES : iSampleCount;
 
     // realRampPeriod is the final ramp period value that is created when

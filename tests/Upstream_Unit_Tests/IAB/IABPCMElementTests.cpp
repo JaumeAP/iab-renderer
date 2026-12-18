@@ -293,7 +293,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end);
 
-    IABStreamPos pos = elementBuffer.tellg();
+    const IABStreamPos pos = elementBuffer.tellg();
 
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
 
@@ -335,7 +335,7 @@ protected:
     REQUIRE((iabParserPCMElement->DeSerialize(elementReader)) == (kIABNoError));
 
     // Verify element size
-    IABStreamPos readerPos = elementReader.streamPosition();
+    const IABStreamPos readerPos = elementReader.streamPosition();
 
     bytesInStream = static_cast<IABElementSizeType>(readerPos);
 

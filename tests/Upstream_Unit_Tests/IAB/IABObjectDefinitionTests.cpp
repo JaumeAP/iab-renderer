@@ -373,7 +373,7 @@ protected:
     CHECK((audioDescriptionGet.audioDescriptionText_.size()) == (0));
 
     audioDescription.audioDescription_ = kIABAudioDescription_TextInStream;
-    std::string desc("audio description contents");
+    const std::string desc("audio description contents");
     std::string desc2;
     audioDescription.audioDescriptionText_ = desc;
     CHECK((objectDefinitionInterface->SetAudioDescription(audioDescription)) ==
@@ -384,7 +384,7 @@ protected:
     desc2 = audioDescription.audioDescriptionText_;
     CHECK((0) == (desc.compare(desc2)));
 
-    IABAudioDescriptionType combinedCode1 =
+    const IABAudioDescriptionType combinedCode1 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Dialog +
                                              kIABAudioDescription_TextInStream);
     audioDescription.audioDescription_ = combinedCode1;
@@ -396,7 +396,7 @@ protected:
     desc2 = audioDescription.audioDescriptionText_;
     CHECK((0) == (desc.compare(desc2)));
 
-    IABAudioDescriptionType combinedCode2 =
+    const IABAudioDescriptionType combinedCode2 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Music +
                                              kIABAudioDescription_TextInStream);
     audioDescription.audioDescription_ = combinedCode2;
@@ -644,7 +644,6 @@ protected:
       // Test object 19-zone gains
       std::vector<IABZone19SubBlock *> zone19SubBlocks;
       std::vector<IABZone19SubBlock *>::iterator iterz19;
-      IABObjectZoneGain19 objectZoneGains19;
       float zoneGain;
 
       subElement_zoneDefinition19->GetZone19SubBlocks(zone19SubBlocks);
@@ -773,7 +772,7 @@ protected:
 
     // Test case: description = kIABAudioDescription_TextInStream with
     // kIABAudioDescription_Dialog
-    IABAudioDescriptionType combinedCode1 =
+    const IABAudioDescriptionType combinedCode1 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Dialog +
                                              kIABAudioDescription_TextInStream);
     audioDescription_.audioDescription_ = combinedCode1;
@@ -783,7 +782,7 @@ protected:
 
     // Test case: description = kIABAudioDescription_TextInStream with
     // kIABAudioDescription_Music
-    IABAudioDescriptionType combinedCode2 =
+    const IABAudioDescriptionType combinedCode2 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Music +
                                              kIABAudioDescription_TextInStream);
     audioDescription_.audioDescription_ = combinedCode2;
@@ -818,7 +817,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end);
 
-    IABStreamPos pos = elementBuffer.tellg();
+    const IABStreamPos pos = elementBuffer.tellg();
 
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
 
@@ -858,7 +857,7 @@ protected:
 
     // Verify element size
 
-    IABStreamPos readerPos = elementReader.streamPosition();
+    const IABStreamPos readerPos = elementReader.streamPosition();
 
     bytesInStream = static_cast<IABElementSizeType>(readerPos);
 
