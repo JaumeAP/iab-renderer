@@ -1542,9 +1542,9 @@ private:
   // thread order: with a shared queue the grouping of these float sums, and
   // so the last bit of some samples, changed from run to run.
   std::vector<std::queue<QueueJobParam>> threadJobQueues_;
-  uint32_t nextJobThread_ = 0; // the thread the next object or bed job goes to
 
-  // Queues jobParameterCarrier_ as an object or bed job of the next thread.
+  // Queues jobParameterCarrier_ as an object or bed job of thread (jobs queued
+  // so far) % threadPoolSize_.
   // Call with jobQueueMutex locked.
   void pushThreadJob();
 

@@ -1303,8 +1303,8 @@ iabError IABRendererMT::RenderFrame(
   // lock mutex for adding objects and beds to job queue
   jobQueueMutex.lock();
 
-  // Every frame hands its jobs out from the first thread on
-  nextJobThread_ = 0;
+  // pushThreadJob hands the jobs out in turn from the first thread on
+  assert(threadJobCount() == 0);
 
   // The objects and beds of a float frame
   if (iFloatFrame != NULL) {
@@ -1536,8 +1536,10 @@ iabError IABRendererMT::RenderFrame(
 }
 
 void IABRendererMT::pushThreadJob() {
-  threadJobQueues_[nextJobThread_].push(jobParameterCarrier_);
-  nextJobThread_ = (nextJobThread_ + 1) % threadPoolSize_;
+  // The jobs of a frame are all queued before any worker takes one, so the
+  // number queued so far gives the thread this job goes to.
+  threadJobQueues_[threadJobCount() % threadPoolSize_].push(
+      jobParameterCarrier_);
 }
 
 void IABRendererMT::dropThreadJobs() {
