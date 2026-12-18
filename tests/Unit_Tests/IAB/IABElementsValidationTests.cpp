@@ -395,3 +395,19 @@ TEST_CASE(
       },
       {{10058, 0}, {10060, 1}, {10058, 3}, {10058, 0}, {10060, 1}, {10058, 3}});
 }
+
+TEST_CASE("IABElementsValidationTests: AFrameStopsAtTheFirstWarningSubElement") {
+  IABFrame frame;
+  // The frame owns the sub-elements. SetSubElements() only accepts the float
+  // audio element among those the frame answers with a warning only.
+  std::vector<IABElement *> subElements;
+  for (int n = 0; n < 2; n++) {
+    subElements.push_back(new IABAudioDataFloat(1));
+  }
+  REQUIRE(frame.SetSubElements(subElements) == kIABNoError);
+  CheckScenario(
+      [&](IABEventHandler &h, ValidationIssue &i) {
+        return frame.Validate(h, i);
+      },
+      {{11004, 0}, {11004, 0}});
+}
