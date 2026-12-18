@@ -89,7 +89,8 @@ fi
 
 # Mull reads its configuration while the sources compile, so a change of the diff needs the changed
 # files compiled again, together with those that left the diff.
-stamp="$base $paths $plugin $llvm $libcxx $unmutated $root $(git rev-parse "$base") $(git diff "$base" -- "$paths" | shasum | cut -d' ' -f1)"
+tooling=$(shasum "$root/tools/mutation/launcher.sh" "$root/tools/mutation/mull-compat.h" "$plugin" | shasum | cut -d' ' -f1)
+stamp="$base $paths $plugin $llvm $libcxx $unmutated $root $tooling $(git rev-parse "$base") $(git diff "$base" -- "$paths" | shasum | cut -d' ' -f1)"
 if [ ! -f "$work/stamp" ] || [ "$(cat "$work/stamp")" != "$stamp" ]; then
     if [ -f "$work/changed" ]; then
         { cat "$work/changed"; printf '%s\n' "$changed"; } | sort -u | while read -r file; do
@@ -219,7 +220,7 @@ comm -13 "$work/killed.key" "$work/survived.key" >"$work/survivors"
 # Nothing was mutated: a comment-only change, a new file Mull does not see until it is added to git, or
 # a plugin or reporter that did not work. That is not a pass.
 if [ ! -s "$work/killed.key" ] && [ ! -s "$work/survived.key" ] && [ "${MUTATION_ALLOW_EMPTY:-0}" != 1 ]; then
-    echo "mutation: no mutant was run for the changed lines (a new file needs git add; set MUTATION_ALLOW_EMPTY=1 for a change without code)" >&2
+    echo "mutation: no mutant was run for the changed lines. Causes: a change without code, a new file not yet added to git, only $unmutated changed, or a plugin or reporter that did not work. MUTATION_ALLOW_EMPTY=1 accepts the run." >&2
     exit 1
 fi
 
