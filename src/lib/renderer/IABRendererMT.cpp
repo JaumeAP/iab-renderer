@@ -85,6 +85,10 @@ void *MTRenderThreadWorker(void *iParam) {
       static_cast<ThreadWorkerFunctionParam *>(iParam);
   IABRendererMT *rendererMT = myThreadParam->rendererMT_;
   std::queue<QueueJobParam> *jobQueue = rendererMT->jobQueue();
+  // This thread's object and bed jobs; the shared queue holds the asset jobs.
+  // A frame's two batches never overlap, so at most one of them has entries.
+  std::queue<QueueJobParam> *myJobQueue =
+      rendererMT->threadJobQueue(myThreadParam->threadIndex_);
 
   // Engines persist throughout lifetime
   IABAudioAssetDecoder *myAssetDecoder = myThreadParam->threadAssetDecoder_;
@@ -101,7 +105,8 @@ void *MTRenderThreadWorker(void *iParam) {
 
     // In worker threads, if job queu is empty, wait on condition
     // Use while instead of if to overcome supurious signal
-    while (jobQueue->empty() && !rendererMT->doTerminate()) {
+    while (jobQueue->empty() && myJobQueue->empty() &&
+           !rendererMT->doTerminate()) {
       // Wait ...
       rendererMT->waitForJobQueueEntries();
       if (rendererMT->doTerminate()) {
@@ -115,8 +120,10 @@ void *MTRenderThreadWorker(void *iParam) {
     }
 
     // Otherwise (ie. not empty), continue and get a job
-    job = jobQueue->front(); // Claim / get a job
-    jobQueue->pop();         // Claimed, pop it from queue.
+    std::queue<QueueJobParam> *sourceQueue =
+        myJobQueue->empty() ? jobQueue : myJobQueue;
+    job = sourceQueue->front(); // Claim / get a job
+    sourceQueue->pop();         // Claimed, pop it from queue.
 
     // unlock
     rendererMT->unlockJobQueueMutex();
@@ -707,6 +714,8 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // *** MT set up
 
   threads_.resize(threadPoolSize_);
+  threadJobQueues_.resize(threadPoolSize_);
+  nextJobThread_ = 0;
 
   // One set of output channel mutexes per thread, sized before any renderer
   // takes a reference to its set.
@@ -842,6 +851,7 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
         iabObjectRenderers_[i];
     threadFunctionParameters_[i]->threadBedRenderer_ = iabBedRenderers_[i];
     threadFunctionParameters_[i]->rendererMT_ = this;
+    threadFunctionParameters_[i]->threadIndex_ = i;
   }
 
   // Also set up configuration-related parameters to jobParameterCarrier_ that
@@ -1134,7 +1144,7 @@ iabError IABRendererMT::RenderFrame(
   //    2. Second batch: objects and beds. Make sure rendering is complete
   //    before decorrelation
   //
-  if (!renderJobQueue_.empty()) {
+  if (!renderJobQueue_.empty() || threadJobCount() != 0) {
     // Queue no empty to start with, error.
     return kIABRendererGeneralError;
   }
@@ -1294,6 +1304,9 @@ iabError IABRendererMT::RenderFrame(
   // lock mutex for adding objects and beds to job queue
   jobQueueMutex.lock();
 
+  // Every frame hands its jobs out from the first thread on
+  nextJobThread_ = 0;
+
   // The objects and beds of a float frame
   if (iFloatFrame != NULL) {
     for (std::size_t j = 0; j < iFloatFrame->objects.size(); j++) {
@@ -1306,13 +1319,13 @@ iabError IABRendererMT::RenderFrame(
                           object.pans[0].decorrelate;
       jobParameterCarrier_.objectRenderParam_.toDecorr_ = decorr;
       hasDecorrObjects = hasDecorrObjects || decorr;
-      renderJobQueue_.push(jobParameterCarrier_);
+      pushThreadJob();
     }
     for (std::size_t b = 0; b < iFloatFrame->beds.size(); b++) {
       jobParameterCarrier_.elementType_ = kIABElementID_BedDefinition;
       jobParameterCarrier_.bedRenderParam_.iIABBed_ = NULL;
       jobParameterCarrier_.bedRenderParam_.iFloatBed_ = &iFloatFrame->beds[b];
-      renderJobQueue_.push(jobParameterCarrier_);
+      pushThreadJob();
     }
   }
 
@@ -1356,7 +1369,7 @@ iabError IABRendererMT::RenderFrame(
       //
       if (objectPanSubBlocks.empty()) {
         // Drop the object and bed jobs queued so far: no worker has taken them
-        std::queue<QueueJobParam>().swap(renderJobQueue_);
+        dropThreadJobs();
         jobQueueMutex.unlock();
         return kIABRendererObjectDefinitionError;
       }
@@ -1391,7 +1404,7 @@ iabError IABRendererMT::RenderFrame(
       }
 
       // Push to job queue
-      renderJobQueue_.push(jobParameterCarrier_);
+      pushThreadJob();
     } else if (kIABElementID_BedDefinition == elementID) {
       // Indicate bed element (important)
       jobParameterCarrier_.elementType_ = kIABElementID_BedDefinition;
@@ -1403,14 +1416,14 @@ iabError IABRendererMT::RenderFrame(
       jobParameterCarrier_.bedRenderParam_.iFloatBed_ = NULL;
 
       // Push to job queue
-      renderJobQueue_.push(jobParameterCarrier_);
+      pushThreadJob();
     } else
       ; // Not adding anything else
   }
 
   // New batch of queue ready - the rendering queue.
   // Get queue size
-  currentQueueSize = renderJobQueue_.size();
+  currentQueueSize = threadJobCount();
 
   // lock mutex jobCountMutex for access jobCount
   jobCountMutex.lock();
@@ -1521,6 +1534,25 @@ iabError IABRendererMT::RenderFrame(
   }
 
   return kIABNoError;
+}
+
+void IABRendererMT::pushThreadJob() {
+  threadJobQueues_[nextJobThread_].push(jobParameterCarrier_);
+  nextJobThread_ = (nextJobThread_ + 1) % threadPoolSize_;
+}
+
+void IABRendererMT::dropThreadJobs() {
+  for (std::size_t i = 0; i < threadJobQueues_.size(); i++) {
+    std::queue<QueueJobParam>().swap(threadJobQueues_[i]);
+  }
+}
+
+std::size_t IABRendererMT::threadJobCount() const {
+  std::size_t count = 0;
+  for (std::size_t i = 0; i < threadJobQueues_.size(); i++) {
+    count += threadJobQueues_[i].size();
+  }
+  return count;
 }
 
 void IABRendererMT::decrementJobCount(iabError errorCode) {
