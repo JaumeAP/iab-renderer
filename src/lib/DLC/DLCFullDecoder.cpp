@@ -185,7 +185,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
       int32_t kCoeff48_nj = pr.getKCoeff()[j];
 
       kCoeff48_nj -= 512;
-      kCoeff48_nj <<= 11;
+      kCoeff48_nj *= 2048; // << 11 of a negative value is undefined
 
       aCoeffs48[n].c_[j] = 0;
 
@@ -323,7 +323,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
         int32_t kCoeff96_nj = pr.getKCoeff()[j];
 
         kCoeff96_nj -= 512;
-        kCoeff96_nj <<= 11;
+        kCoeff96_nj *= 2048; // << 11 of a negative value is undefined
 
         aCoeffs96[n].c_[j] = 0;
 
