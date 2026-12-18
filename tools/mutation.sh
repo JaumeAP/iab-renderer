@@ -6,7 +6,7 @@
 # Environment:
 #   MUTATION_BASE   git ref to diff against (default origin/main). Only the lines that differ from
 #                   it are mutated.
-#   MUTATION_PATHS  folder whose sources are mutated (default src/lib/renderer/).
+#   MUTATION_PATHS  folder whose sources are mutated (default src/lib/, the whole library).
 #   MUTATION_TESTS  regular expression of the CTest tests that run on each mutant (default: all).
 #   MUTATION_JOBS   parallel mutant runs (default: the number of CPUs).
 #   MUTATION_ALLOW_EMPTY=1  accept a run in which no mutant was run (default: that exits 1).
@@ -37,7 +37,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 
 base=${MUTATION_BASE:-origin/main}
-paths=${MUTATION_PATHS:-src/lib/renderer/}
+paths=${MUTATION_PATHS:-src/lib/}
 tests=${MUTATION_TESTS:-.}
 llvm=${LLVM_DIR:-$HOME/.local/opt/llvm-18.1.8-dylib}
 libcxx=${LIBCXX_DIR:-$HOME/.local/opt/libcxx-18.1.8}
