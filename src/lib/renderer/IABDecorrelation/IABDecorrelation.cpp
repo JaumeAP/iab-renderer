@@ -78,7 +78,7 @@ NestedAllPassFilter::~NestedAllPassFilter() {
 
 // NestedAllPassFilter::Reset() implementation
 void NestedAllPassFilter::Reset() {
-  // Clear delay line/beffer to 0s
+  // Clear delay line/buffer to 0s
   for (uint32_t i = 0; i < kNestedAllpassL2LengthMax; i++) {
     delayBuffer_[i] = 0;
   }

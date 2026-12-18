@@ -168,7 +168,7 @@ public:
    * (iTargetChannelGains) to (*iInputSamples), and store output samples to
    * (**oOutputsamples).
    *
-   * Caller must ensure all buffers are properlly allocated and set up before
+   * Caller must ensure all buffers are properly allocated and set up before
    * calling the API for required gain processing. Caller has the ownership to
    * all buffers prior to, and after calling ApplyChannelGains().
    *
@@ -194,22 +194,22 @@ public:
    * - (iChannelCount) number of output channels.
    *
    * - (iInitializeOutputBuffers), when true, buffers pointed from
-   * (oOutputsamples) are initilized to 0.0f before gain processing. If false,
+   * (oOutputsamples) are initialized to 0.0f before gain processing. If false,
    * no initialization is carried out. Gain-processed output samples are
-   * accummulated/aggregated/added into existent values in (oOutputsamples)
+   * accumulated/aggregated/added into existent values in (oOutputsamples)
    * buffers. Basically, this flag controls over-write or accumulate mode to
    * output buffers.
    *
    * - (iTargetChannelGains) contains a set of (iOutputChannelCount) channel
-   * gains from VBAP renderer proceesing the object extent parameters of the
-   * current frame or subblocks. If smoothing is diabled, the target gains are
+   * gains from VBAP renderer processing the object extent parameters of the
+   * current frame or subblocks. If smoothing is disabled, the target gains are
    * applied directly and uniformly to (*iInputSamples) to generate
    *   (iOutputChannelCount) channels of PCM output, each containing
    * (iSampleCount) output samples. If, however, smoothing is enabled, a
    * smoothing ramp-up/down is applied to generate gains from ioStartEndGains to
    * iTargetChannelGains, before generated gains are applied.
    *
-   * - (iEnableSmoothing), when true, ApplyChannelGains() applys gains using a
+   * - (iEnableSmoothing), when true, ApplyChannelGains() applies gains using a
    * smoothing algorithm, from current/start gains in ioStartEndGains input, to
    * target/end gains in (iTargetChannelGains). Gains at the end of
    * (iSampleCount) is saved back in ioStartEndGains as output. Client can save
@@ -232,7 +232,7 @@ public:
    * output buffers
    * @param[in] iTargetChannelGains - channels gains to be applied, or target
    * channel gains when smoothing is enabled
-   * @param[in] iEnableSmoothing - when true, smoothing is enabled. When flase,
+   * @param[in] iEnableSmoothing - when true, smoothing is enabled. When false,
    * disabled and iTargetChannelGains is applied uniformly.
    * @return \link gainsProcError \endlink if no errors. Otherwise error
    * condition.
@@ -524,7 +524,7 @@ private:
   // ***
 
   // Number of speakers in the renderer configuration
-  // ( = numRendererOutputChannels_ + virual speakers)
+  // ( = numRendererOutputChannels_ + virtual speakers)
   uint32_t speakerCount_;
 
   // Number of audio channels output by the renderer
@@ -648,7 +648,7 @@ private:
   // Object SubBlock renderer
   IABObjectSubBlockRenderer subBlockRenderer_;
 
-  // Corresponsing IAB use case matching soundfield line in the renderer
+  // Corresponding IAB use case matching soundfield line in the renderer
   // configuration
   IABUseCaseType targetUseCase_;
 
@@ -701,7 +701,7 @@ private:
   std::map<IABAudioDataIDType, IABSampleType *>
       *frameAudioDataIDToAssetPointerMap_;
 
-  // Object VBAP gain history. It is intialized to the map instance owned by
+  // Object VBAP gain history. It is initialized to the map instance owned by
   // frame renderer. For MT, this is protected by a mutex.
   //
   std::map<uint32_t, IABGAINSPROC::EntityPastChannelGains>
@@ -920,7 +920,7 @@ private:
   IABGAINSPROC::ChannelGainsProcessorMT *channelGainsProcessor_;
 
   // Number of speakers in the renderer configuration
-  // ( = numRendererOutputChannels_ + virual speakers)
+  // ( = numRendererOutputChannels_ + virtual speakers)
   uint32_t speakerCount_;
 
   // Number of audio channels output by the renderer
@@ -1022,7 +1022,7 @@ private:
   IABGAINSPROC::ChannelGainsProcessorMT *channelGainsProcessor_;
 
   // Number of speakers in the renderer configuration
-  // ( = numRendererOutputChannels_ + virual speakers)
+  // ( = numRendererOutputChannels_ + virtual speakers)
   uint32_t speakerCount_;
 
   // Number of audio channels output by the renderer
@@ -1119,7 +1119,7 @@ private:
   // Bed Remap renderer
   IABBedRemapRenderer remapRenderer_;
 
-  // Corresponsing IAB use case matching soundfield line in the renderer
+  // Corresponding IAB use case matching soundfield line in the renderer
   // configuration
   IABUseCaseType targetUseCase_;
 
@@ -1249,9 +1249,9 @@ struct QueueJobParam {
 class IABRendererMT; // forward declaration
 
 /**
- * Struct for passing parameters to thread worker function (mainly intialization
- * which include set up pointer to queue, setting up processing engines for each
- * thread).
+ * Struct for passing parameters to thread worker function (mainly
+ * initialization which include set up pointer to queue, setting up processing
+ * engines for each thread).
  *
  */
 struct ThreadWorkerFunctionParam {
@@ -1402,7 +1402,7 @@ private:
   // Soundfield line in the renderer configuration
   std::string targetSoundfield_;
 
-  // Corresponsing IAB use case matching soundfield line in the renderer
+  // Corresponding IAB use case matching soundfield line in the renderer
   // configuration
   IABUseCaseType targetUseCase_;
 
@@ -1527,7 +1527,7 @@ private:
   // **************************************************
 
   // *** MT IABRenderer shared job queue: the audio data elements (assets) of
-  // each frame. DLC and PCM can be simutaneous if necessary (but practically
+  // each frame. DLC and PCM can be simultaneous if necessary (but practically
   // only one type). Asset decoding must be complete before adding objects and
   // beds to threadJobQueues_. Any thread takes the next asset job, so the
   // cost of uneven decodes is balanced: a decoded asset goes to its own

@@ -176,7 +176,7 @@ public:
   /**
    * Checks if instance has been initialised successfully.
    *
-   * Returns true if the instance has beed initialised successfully. False
+   * Returns true if the instance has been initialised successfully. False
    * indicates initialisation error and zone control will be disabled.
    */
   bool isInitialised();
@@ -252,13 +252,13 @@ private:
                                      IABValueZ iZCoord,
                                      uint32_t &oZoneGroupIndex);
 
-  // Trys to match gains to a supported pattern, unmatched pattern will be
+  // Tries to match gains to a supported pattern, unmatched pattern will be
   // interpreted as all zones enabled
   void MatchZoneGainPattern(const IABObjectZoneGain9 &iZoneGains);
 
   // Internal function. Choose first valid target group (zone/sub-zone) of
   // speakers. Chosen target speakers are stored targetSpeakers_. Number of
-  // speakers in list is sotred in numTargetSpeakers_.
+  // speakers in list is sorted in numTargetSpeakers_.
   void SelectTargetSpeakers(std::vector<int32_t> &iFirstPreference,
                             std::vector<int32_t> &iSecondPreference,
                             std::vector<int32_t> &iThirdPreference);
@@ -337,7 +337,7 @@ private:
 
   // Vectors to track speaker indices in each group (zone/sub-zone) in Zone9
   // algorithm. They are initialised with the renderer configuration during
-  // instatiation and only VBAP speakers are used for object zone control.
+  // instantiation and only VBAP speakers are used for object zone control.
   std::vector<int32_t> speakerOutputIndicesLeftScreen_;
   std::vector<int32_t> speakerOutputIndicesCenterScreen_;
   std::vector<int32_t> speakerOutputIndicesRightScreen_;

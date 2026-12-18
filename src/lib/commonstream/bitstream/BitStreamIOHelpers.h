@@ -703,7 +703,7 @@ template <typename StreamType>
 ReturnCode read(BitStreamReaderT<StreamType> &bsr, PackedLength &oVal) {
   ReturnCode rc = CMNSTRM_OK;
 
-  uint32_t l;
+  uint32_t l = 0;
 
   rc = bsr.read(l, 8);
 

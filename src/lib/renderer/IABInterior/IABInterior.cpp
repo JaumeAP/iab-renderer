@@ -41,7 +41,7 @@
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
 
-// Noramlized room side angles
+// Normalized room side angles
 const float Norm_side_front_left = -45.0f;
 const float Norm_side_front_right = 45.0f;
 const float Norm_side_rear_left = -135.0f;
@@ -81,7 +81,7 @@ void IABInterior::initGainTable() {
 // Maps extended source positions into VBAP extended source positions, creates
 // the VBAP extended sources and returns them. NOTE : input floating point
 // arguments are passed by const reference so as to avoid floating point
-// precision error while copying. Compute the postion and gain for a 3d inward
+// precision error while copying. Compute the position and gain for a 3d inward
 // panned normalized group, returning the positions, gains and elevations for
 // each object
 //
@@ -211,7 +211,7 @@ iabError IABInterior::MapExtendedSourceToVBAPExtendedSources(
     if (pGain < 0.0)
       pGain = 0.0;
 
-    // Normaized room side speakers
+    // Normalized room side speakers
     float nsfl = Norm_side_front_left * iabKPI / 180.0f;
     float nsfr = Norm_side_front_right * iabKPI / 180.0f;
     float nsrl = Norm_side_rear_left * iabKPI / 180.0f;

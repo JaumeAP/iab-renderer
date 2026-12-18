@@ -45,16 +45,16 @@
  * The AudioData base class supports the full capabilities of IAB AudioDataDLC
  * element, and can be subclassed if an optimized version tailored to
  * constrained forms of the IAB AudioDataDLC element, e.g. IAB AudioDataDLC
- * elements that never use predictors, or addditional functionality are needed.
+ * elements that never use predictors, or additional functionality are needed.
  *
  * The base class does not provide serialization to and from the bitstream
  * format specified in ST 2098-2, and such functionality must be implemented
  * separately, e.g. by subclassing or helper functions.
  *
- * <em>NOTE: This documenation assumes the reader has access to SMPTE ST 2098-2,
- * and does not duplicate information therein. In particular, maximum and
- * minimum permissible values are not repeated here unless undefined in SMPTE ST
- * 2098-2.</em>
+ * <em>NOTE: This documentation assumes the reader has access to SMPTE ST
+ * 2098-2, and does not duplicate information therein. In particular, maximum
+ * and minimum permissible values are not repeated here unless undefined in
+ * SMPTE ST 2098-2.</em>
  *
  * @file
  */

@@ -328,7 +328,7 @@ std::map<commonErrorCodes, std::string> createErrorCodeMap() {
       "IABParser does not have a bitstream reader to parse the bitstream.\n";
   errorCodeMap[kIABParserEndOfStreamReached] =
       "IABParser has encountered an end of stream condition before a complete "
-      "frame has beed parsed.\n";
+      "frame has been parsed.\n";
   errorCodeMap[kIABParserMissingPreambleError] =
       "IABParser has encountered an error while parsing. The bitstream "
       "preamble subframe is missing.\n";

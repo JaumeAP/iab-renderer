@@ -208,8 +208,8 @@ void SimpleEncoder::encode(const int32_t *iSamples, uint32_t iSampleCount,
           // For 24-bit IAFrame, AudioData.ShiftBits is set to 8.
 
   // Shift input samples according to set value of DLC AudioData.ShiftBits
-  // This should be applied here to discard unnecesary bits in corresponding LSB
-  // positions
+  // This should be applied here to discard unnecessary bits in corresponding
+  // LSB positions
   int32_t shiftedInputSamplesInt[kDLCMaxFrameSize96k];
 
   uint5_t shiftBits = oDLCData.getShiftBits();
@@ -278,7 +278,7 @@ void SimpleEncoder::encode(const int32_t *iSamples, uint32_t iSampleCount,
     }
   }
 
-  // fille the PCM residual sub blocks with the input PCM samples
+  // fill the PCM residual sub blocks with the input PCM samples
   int32_t subBlockSample = 0;
 
   for (uint32_t i = 0; i < numDLCSubBlocks_; i++) {
@@ -397,7 +397,7 @@ SimpleEncoder::lpfFilter96k(int32_t *iSamples, uint32_t iSampleCount,
 
     // Saving to output buffer
     // Dev note, as LowPassFilterCoeffs is multiplied by (2 ^
-    // kDLCLPFCoeffIntBitLength) bits during interger conversion, filtered
+    // kDLCLPFCoeffIntBitLength) bits during integer conversion, filtered
     // outputs need to be scaled down accordingly. Scaling down = (>>
     // kDLCLPFCoeffIntBitLength)
     //
@@ -405,7 +405,7 @@ SimpleEncoder::lpfFilter96k(int32_t *iSamples, uint32_t iSampleCount,
   }
 
   // Shift samples in lpfDelayline_. Leave 1st frameSize_ free and prepare
-  // for next interation
+  // for next iteration
   for (i = (kDLCLPF96kFiltOrder - 1); i >= 0; i--) {
     lpfDelayline_[static_cast<uint32_t>(i) + frameSize_] = lpfDelayline_[i];
   }

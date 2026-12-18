@@ -40,7 +40,7 @@ namespace CoreUtils {
  */
 class VectDSPInterface {
 public:
-  /// Contructor
+  /// Constructor
   VectDSPInterface() {}
 
   /**

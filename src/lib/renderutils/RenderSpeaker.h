@@ -47,7 +47,7 @@ struct DownmixValue {
   /** Speaker index of target channel */
   int32_t ch_;
 
-  /** Downmix coeffcient to scale downmix source channel to target channel */
+  /** Downmix coefficient to scale downmix source channel to target channel */
   float coefficient_;
 
   /**
@@ -101,9 +101,9 @@ public:
    * Gets the renderer output index associated with the speaker.
    * This index indicates the order as the speaker appears in the configuration
    * file. The index takes into account of physical speakers only and should be
-   * aligned with the order in which the renderer aranged its calculated VBAP
+   * aligned with the order in which the renderer arranged its calculated VBAP
    * gains. The renderer output channel order should also match the VBAP gain
-   * order. The cleint may therefore use this API to get the corresponding
+   * order. The client may therefore use this API to get the corresponding
    * renderer output index for the speaker.
    *
    * @returns the speaker's renderer output index.

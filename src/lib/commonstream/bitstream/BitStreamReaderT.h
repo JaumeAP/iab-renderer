@@ -501,7 +501,7 @@ ReturnCode BitStreamReaderT<StreamType>::sync(const uint8_t *iVal,
 }
 
 /*
- * Retreiving the number of used bits
+ * Retrieving the number of used bits
  */
 
 template <typename StreamType>

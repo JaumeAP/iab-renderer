@@ -83,13 +83,13 @@ public:
   // Get next unique audio ID.
   IABAudioDataIDType GetNextUniqueAudioID();
 
-  // Create, set up an IAB bed definiton element, and add it to internal
+  // Create, set up an IAB bed definition element, and add it to internal
   // IABFrame (iabPackerFrame_)
   iabError AddBedDefinition(IABMetadataIDType iBedID, IABUseCaseType iBedLayout,
                             const IABBedMappingInfo &iAudioIDs,
                             IABBedDefinitionInterface *&oBedDefinition);
 
-  // Create, set up an IAB object definiton element, and add it to internal
+  // Create, set up an IAB object definition element, and add it to internal
   // IABFrame (iabPackerFrame_)
   iabError
   AddObjectDefinition(IABMetadataIDType objectID,
@@ -116,20 +116,20 @@ public:
                        const std::vector<uint8_t> iUserDataBytes);
 
 private:
-  // Create, set up a 5.1 IAB object definiton element, and add it to internal
+  // Create, set up a 5.1 IAB object definition element, and add it to internal
   // IABFrame (iabPackerFrame_)
   iabError AddBedDefinition51(IABMetadataIDType iBedID,
                               const IABBedMappingInfo &iAudioIDs,
                               IABBedDefinitionInterface *&oBedDefinition);
 
-  // Create, set up a 7.1DS IAB object definiton element, and add it to internal
-  // IABFrame (iabPackerFrame_)
+  // Create, set up a 7.1DS IAB object definition element, and add it to
+  // internal IABFrame (iabPackerFrame_)
   iabError AddBedDefinition71DS(IABMetadataIDType iBedID,
                                 const IABBedMappingInfo &iAudioIDs,
                                 IABBedDefinitionInterface *&oBedDefinition);
 
-  // Create, set up a 9.1OH IAB object definiton element, and add it to internal
-  // IABFrame (iabPackerFrame_)
+  // Create, set up a 9.1OH IAB object definition element, and add it to
+  // internal IABFrame (iabPackerFrame_)
   iabError AddBedDefinition91OH(IABMetadataIDType iBedID,
                                 const IABBedMappingInfo &iAudioIDs,
                                 IABBedDefinitionInterface *&oBedDefinition);

@@ -137,7 +137,7 @@ public:
    * iObjectID-mapped channel gains internally, as history, to support
    * ObjectID-based smoothing processing.
    *
-   * Caller must ensure all buffers are properlly allocated and set up before
+   * Caller must ensure all buffers are properly allocated and set up before
    * calling the API for required gain processing. Caller has the ownership to
    * all buffers prior to, and after calling ApplyChannelGains().
    *
@@ -160,18 +160,18 @@ public:
    *   (iSampleCount) output samples.
    *
    * - (iInitializeOutputBuffers), when true, buffers pointed from
-   * (oOutputsamples) are initilized to 0.0f before gain processing. If false,
+   * (oOutputsamples) are initialized to 0.0f before gain processing. If false,
    * no initialization is carried out. Gain-processed output samples are
-   * accummulated/aggregated/added into existent values in (oOutputsamples)
+   * accumulated/aggregated/added into existent values in (oOutputsamples)
    * buffers.
    *
-   * - (iEnableSmoothing), when true, ApplyChannelGains() applys gains using a
+   * - (iEnableSmoothing), when true, ApplyChannelGains() applies gains using a
    * smoothing algorithm, from current/start gains (retrieved from internal held
    * history per iObjectID) to target/end gains (iTargetChannelGains). Gains at
    * the end of (iSampleCount) is saved back to internal history per iObjectID,
    * for smoothing processing in next time segment. When (iEnableSmoothing is
    * false, smoothing is disabled. Channel gains in (iTargetChannelGains) are
-   * applied uniformly. A copy of (iTargetChannelGains) is saved to internaly
+   * applied uniformly. A copy of (iTargetChannelGains) is saved to internally
    * history, as "current gains" at the end of (iSampleCount) samples.
    *
    * @param[in] iObjectID - object ID for which channel gains processing is
@@ -186,7 +186,7 @@ public:
    * output buffers
    * @param[in] iTargetChannelGains - channels gains to be applied, or target
    * channel gains when smoothing is enabled
-   * @param[in] iEnableSmoothing - when true, smoothing is enabled. When flase,
+   * @param[in] iEnableSmoothing - when true, smoothing is enabled. When false,
    * disabled and iTargetChannelGains is applied uniformly.
    * @return \link gainsProcError \endlink if no errors. Otherwise error
    * condition.

@@ -64,7 +64,7 @@ protected:
     // Test get APIs
     // *******************************
 
-    // Speaker with channel index = -1, output index = 1. Arbitray speaker
+    // Speaker with channel index = -1, output index = 1. Arbitrary speaker
     // azimuth and elevation -30 and 45
     RenderSpeaker testSpeaker1 =
         RenderSpeaker("TestSpeaker1", -1, 1, -30.0f, 45.0f, "TestSpeaker1_URI");

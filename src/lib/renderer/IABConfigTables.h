@@ -290,7 +290,7 @@ const std::string soundfieldURI_714_ITUJ =
 // *******************
 // Defines an IAB bed channel's associated speaker URI and spatial coordinates.
 // Speaker URI will be used to find the channel's position in the renderer
-// output buffer block If the speaker assoicated with the bed channel is not
+// output buffer block If the speaker associated with the bed channel is not
 // present in the target layout, the bed channel will be rendered as an object
 // using the spatial coordinates.
 typedef struct IABRendererBedChannelInfo {
@@ -331,7 +331,7 @@ typedef std::map<std::string, IABUseCaseType> SoundfieldURIToIABUseCaseMap;
 //
 class IABConfigTables {
 public:
-  // (Config channel ID -> speaker/channel infomation) map table
+  // (Config channel ID -> speaker/channel information) map table
   // Map containing speaker URI and VBAP Cartesian coordinates.
   static IABBedChannelInfoMap bedChannelInfoMap;
 

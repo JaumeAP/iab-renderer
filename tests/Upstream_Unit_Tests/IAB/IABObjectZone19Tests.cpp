@@ -187,8 +187,8 @@ protected:
 
     // Test zone definition 19 setters
     // Note that when these subBlocks are passed to
-    // objectZoneDefinition19Interface2. They willl be deleted by its destructor
-    // and no need ot delete them explicitly at end of test
+    // objectZoneDefinition19Interface2. They will be deleted by its destructor
+    // and no need to delete them explicitly at end of test
     std::vector<IABZone19SubBlock *> zone19SubBlocks;
     zone19SubBlocks.push_back(
         dynamic_cast<IABZone19SubBlock *>(zone19SubBlockInterface1));
@@ -378,7 +378,7 @@ protected:
     // Set up IAB packer zone definition 19
     SetupPackerZoneDefinition19();
 
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);

@@ -39,13 +39,13 @@
  * dlc::AudioData instance with the information necessary to construct an IAB
  * AudioDataDLC element, as defined in ST 2098-2.
  *
- * Conversly, a DLC decoder takes a dlc::AudioData instance as input, and
+ * Conversely, a DLC decoder takes a dlc::AudioData instance as input, and
  * decodes it to baseband PCM audio samples.
  *
- * <em>NOTE: This documenation assumes the reader has access to SMPTE ST 2098-2,
- * and does not duplicate information therein. In particular, maximum and
- * minimum permissible values are not repeated here unless undefined in SMPTE ST
- * 2098-2.</em>
+ * <em>NOTE: This documentation assumes the reader has access to SMPTE ST
+ * 2098-2, and does not duplicate information therein. In particular, maximum
+ * and minimum permissible values are not repeated here unless undefined in
+ * SMPTE ST 2098-2.</em>
  *
  * @file
  */
@@ -145,7 +145,7 @@ static const uint32_t kDLCLPF96kFiltOrder = 128;
 static const uint32_t kDLCLPF96kFiltGrpDelay =
     kDLCLPF96kFiltOrder >> 1; // = (kDLCLPF96kFiltOrder / 2), in samples
 
-// Bit length for converting LPF filter floating-point coefficients to Interger
+// Bit length for converting LPF filter floating-point coefficients to Integer
 static const uint32_t kDLCLPFCoeffIntBitLength = 18;
 
 // LowPassFilterCoeffs: Anti-aliasing LPF coefficients for 96k encoding.

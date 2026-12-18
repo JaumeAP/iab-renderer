@@ -38,16 +38,16 @@
 #define RAD2DEG(x) (57.295779578f * (x))
 #define DEG2RAD(x) (0.0174532925f * (x))
 
-// This custom expect less than tolerance defintion checks the given result,
+// This custom expect less than tolerance definition checks the given result,
 // expected values are less than tolerance.
 
-// Co-ordinate tolerance
+// Coordinate tolerance
 const float TOL_COORDINATE_DIFFERENCE = 0.00001f;
 
 // Gain tolerance is set to 10e-3 because the discrete gain is chosen from the
 // predetermined gain table using the gain table index. The gain table index is
-// calculated from the co-ordinates, there is a chance that Cross-platform
-// computations slips to adjancent gain table indexes, choosing the adjancent
+// calculated from the coordinates, there is a chance that Cross-platform
+// computations slips to adjacent gain table indexes, choosing the adjacent
 // gains from the table. The discrete gain step is identified as 10e-3
 // tolerance.
 const float TOL_GAIN_DIFFERENCE = 0.01f;
@@ -131,7 +131,7 @@ void IABInterior_Test_TestWithRadius_equal_to_1_Test::TestBody() {
   CHECK((oZ) == (extendedSources[0].position_.getZ()));
   CHECK((1.0f) == (extendedSources[0].extSourceGain_));
 
-  // Clear for re-use
+  // Clear for reuse
   extendedSources.clear();
 
   elevation = DEG2RAD(0.0f), azimuth = DEG2RAD(0.0f), radius = 1.0f;
@@ -221,7 +221,7 @@ void IABInterior_Test_TestWithRadius_less_than_1_Test::TestBody() {
   CHECK((fabs(0.17274728 - extendedSources[IABInterior::eProjectedNormObject]
                                .extSourceGain_)) <= (TOL_GAIN_DIFFERENCE));
 
-  // Clear for re-use
+  // Clear for reuse
   extendedSources.clear();
 
   elevation = DEG2RAD(90.0f), azimuth = DEG2RAD(0.0f), radius = 0.5f;
@@ -309,7 +309,7 @@ void IABInterior_Test_TestWithRadius_greater_than_1_Test::TestBody() {
   CHECK((fabs(1.0f - extendedSources[0].extSourceGain_)) <=
         (TOL_GAIN_DIFFERENCE));
 
-  // Clear for re-use
+  // Clear for reuse
   extendedSources.clear();
 
   elevation = DEG2RAD(0.0f), azimuth = DEG2RAD(0.0f), radius = 1.5f;
@@ -362,7 +362,7 @@ void IABInterior_Test_TestWithRadius_less_than_0_Test::TestBody() {
           azimuth, elevation, radius, aperture, divergence, extendedSources)));
   CHECK((0u) == (extendedSources.size()));
 
-  // Clear for re-use
+  // Clear for reuse
   extendedSources.clear();
 
   // for test we pass -0.0f

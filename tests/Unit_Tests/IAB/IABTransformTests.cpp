@@ -198,7 +198,7 @@ protected:
   // 2) Two selected, in-range 1d spread values
   //
   void Sample1dSpreadTests() {
-    float spreadIn;                   // input, IAB 1d spread
+    float spreadInput;                // input, IAB 1d spread
     float apertureOut, divergenceOut; // output, aperture (and divergence = 0
                                       // per current algorithm)
     float spreadConvertedBack; // Store converted back spread from apertureOut.
@@ -208,31 +208,31 @@ protected:
 
     // Test 1: Out-of range x coordinate, expect error
     //
-    spreadIn = 1.01f;
+    spreadInput = 1.01f;
     CHECK((iabTransform_->TransformIAB1DSpreadToVBAPExtent(
-              spreadIn, apertureOut, divergenceOut)) != (kIABNoError));
+              spreadInput, apertureOut, divergenceOut)) != (kIABNoError));
 
     // Test 2: test sample value of 0.357
     //
-    spreadIn = 0.357f;
+    spreadInput = 0.357f;
     CHECK((iabTransform_->TransformIAB1DSpreadToVBAPExtent(
-              spreadIn, apertureOut, divergenceOut)) == (kIABNoError));
+              spreadInput, apertureOut, divergenceOut)) == (kIABNoError));
     CHECK((0.0f) == (divergenceOut)); // Divergence fixed to 0
     apertureTospread1d(apertureOut,
                        spreadConvertedBack); // Reverse convert aperture
-    CHECK((std::fabs(spreadConvertedBack - spreadIn)) <=
+    CHECK((std::fabs(spreadConvertedBack - spreadInput)) <=
           (tolerance_)); // Diff either 0 or very close to 0. Use tolerance
                          // comparison to allow floatingP discrenpancy
 
     // Test 3: test sample value of 0.789
     //
-    spreadIn = 0.789f;
+    spreadInput = 0.789f;
     CHECK((iabTransform_->TransformIAB1DSpreadToVBAPExtent(
-              spreadIn, apertureOut, divergenceOut)) == (kIABNoError));
+              spreadInput, apertureOut, divergenceOut)) == (kIABNoError));
     CHECK((0.0f) == (divergenceOut)); // Divergence fixed to 0
     apertureTospread1d(apertureOut,
                        spreadConvertedBack); // Reverse convert aperture
-    CHECK((std::fabs(spreadConvertedBack - spreadIn)) <=
+    CHECK((std::fabs(spreadConvertedBack - spreadInput)) <=
           (tolerance_)); // Diff either 0 or very close to 0. Use tolerance
                          // comparison to allow floatingP discrenpancy
   }
@@ -249,13 +249,14 @@ protected:
                                // Reverse conversion to spread1dToAperture().
 
     // Test full range of IAB 1d spread [0, 1]
-    for (float spreadIn = 0.0f; spreadIn <= 1.0f; (spreadIn += stepSpread)) {
+    for (float spreadInput = 0.0f; spreadInput <= 1.0f;
+         (spreadInput += stepSpread)) {
       CHECK((iabTransform_->TransformIAB1DSpreadToVBAPExtent(
-                spreadIn, apertureOut, divergenceOut)) == (kIABNoError));
+                spreadInput, apertureOut, divergenceOut)) == (kIABNoError));
       CHECK((0.0f) == (divergenceOut)); // Divergence fixed to 0
       apertureTospread1d(apertureOut,
                          spreadConvertedBack); // Reverse convert aperture
-      CHECK((std::fabs(spreadConvertedBack - spreadIn)) <=
+      CHECK((std::fabs(spreadConvertedBack - spreadInput)) <=
             (tolerance_)); // Diff either 0 or very close to 0. Use tolerance
                            // comparison to allow floatingP discrenpancy
     }
@@ -402,7 +403,7 @@ protected:
 private:
   // Private function used for verifying converted aperture values from
   // TransformIAB1DSpreadToVBAPExtent() (ie forward conversion)
-  // Coversion algorithm reverse convert aperture back to 1d spread
+  // Conversion algorithm reverse convert aperture back to 1d spread
   // (For unit test uses only)
   //
   void apertureTospread1d(float iAperture, float &o1dSpread) const {
@@ -427,8 +428,8 @@ private:
   // Generated using the pyra-mesa transform
   //
   // Contains 728 transform positions (rows)
-  // Each row contains 6 coodinates (columns). The first 3 represent (x y z)
-  // input in IAB space. Columns 4-6 as (x y z) in MDA normlized room, using
+  // Each row contains 6 coordinates (columns). The first 3 represent (x y z)
+  // input in IAB space. Columns 4-6 as (x y z) in MDA normalized room, using
   // pyra-mesa.
   //
   static const float IABToMDAPositionTransformTests_[728][6];
@@ -551,8 +552,9 @@ void IABTransformTest_MDA_To_IAB_Conversion_Bounds_Test_Test::TestBody() {
 // Generated using the pyra-mesa transform
 //
 // Contains 728 transform positions (rows)
-// Each row contains 6 coodinates (columns). The first 3 represent (x y z) input
-// in IAB space. Columns 4-6 as (x y z) in MDA normlized room, using pyra-mesa.
+// Each row contains 6 coordinates (columns). The first 3 represent (x y z)
+// input in IAB space. Columns 4-6 as (x y z) in MDA normalized room, using
+// pyra-mesa.
 //
 // Array initialization
 const float IABTransformTest::IABToMDAPositionTransformTests_[728][6] = {

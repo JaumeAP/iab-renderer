@@ -105,7 +105,7 @@ static const uint32_t kIABObjectZoneCount19 = 19;
 static const float kEPSILON = 8 * std::numeric_limits<float>::epsilon();
 
 /**
- * Platform-independent defition of Pi.
+ * Platform-independent definition of Pi.
  */
 static const float iabKPI = 3.141592653589793f;
 
@@ -678,7 +678,7 @@ struct CS_IMF_ST2067_201_2019_SUP {
       validBitDepth_;                      /**< List of valid bit depth codes */
   std::set<IABUseCaseType> validUseCases_; /**< List of valid use case codes */
 
-  // No additional constriants on top of IMF_ST2098_2_2019
+  // No additional constraints on top of IMF_ST2098_2_2019
 } static const ConstraintSet_IMF_ST2067_201_2019;
 
 /**

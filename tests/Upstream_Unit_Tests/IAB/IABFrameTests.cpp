@@ -63,10 +63,10 @@ protected:
 
     maxRendered_ = 1; // No bed channel, 1 object
 
-    // Initialize bed defintion variables, no sub element in bed definition
+    // Initialize bed definition variables, no sub element in bed definition
     bedDefinitionMetaID_ = 0;
 
-    // Initialize object varaibles, no sub element in object definition
+    // Initialize object variables, no sub element in object definition
     objectMetaID_ = 1;
     objectAudioDataID_ = 30;
     numPanSubblocks_ = 8; // use 8 panning subblocks for 24 FPS
@@ -535,7 +535,7 @@ protected:
     REQUIRE((GetIABNumSubBlocks(static_cast<IABFrameRateType>(10))) == (0));
 
     // Test default setting: 24 Frames per second (FPS), 24-bit, 48KHz sample
-    // rate Note Current DLC implmentation does not support 96KHz sample rate,
+    // rate Note Current DLC implementation does not support 96KHz sample rate,
     // so no 96KHz test
     sampleRate_ = kIABSampleRate_48000Hz;
     bitDepth_ = kIABBitDepth_24Bit;
@@ -642,7 +642,7 @@ protected:
     // Set up IAB packer frame
     SetupPackerFrame();
 
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);
@@ -860,7 +860,7 @@ protected:
     // Set up IAB packer frame
     SetupPackerFrame();
 
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);
@@ -1015,7 +1015,7 @@ protected:
 
     // Set up for serialize-deserialize test
     //
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);
@@ -1153,7 +1153,7 @@ private:
   // Bed definition data members
   IABMetadataIDType bedDefinitionMetaID_;
 
-  // Object defintition data members
+  // Object definition data members
   IABMetadataIDType objectMetaID_;
   IABAudioDataIDType objectAudioDataID_;
   uint8_t numPanSubblocks_;

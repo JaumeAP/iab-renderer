@@ -70,10 +70,10 @@ MakeRenderer(RenderUtils::IRendererConfiguration &config) {
 }
 
 // Renders one 24 fps frame at the given sample rate and appends every output
-// channel to oOutput.
+// channel to output.
 void RenderFrame(IABRendererMTInterface &iRenderer,
                  IABSampleRateType iSampleRate, uint32_t iFrameSamples,
-                 std::vector<float> &oOutput) {
+                 std::vector<float> &outputBuffer) {
   uint32_t const outputs = iRenderer.GetOutputChannelCount();
   std::vector<std::vector<float>> buffers(outputs,
                                           std::vector<float>(iFrameSamples));
@@ -141,7 +141,8 @@ void RenderFrame(IABRendererMTInterface &iRenderer,
   IABFrameInterface::Delete(frame);
 
   for (uint32_t c = 0; c < outputs; ++c) {
-    oOutput.insert(oOutput.end(), buffers[c].begin(), buffers[c].end());
+    outputBuffer.insert(outputBuffer.end(), buffers[c].begin(),
+                        buffers[c].end());
   }
 }
 

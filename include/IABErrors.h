@@ -180,7 +180,7 @@ enum commonErrorCodes {
   kIABParserInvalidBitDepthError =
       2029, /**< Parsing error: Found an invalid bit depth. Fatal. */
   kIABParserFrameRateNotImplementedError =
-      2030, /**< Parsing error: Support for this frame rate is not implmented.
+      2030, /**< Parsing error: Support for this frame rate is not implemented.
                Fatal. */
 
   kIABRendererGeneralError =
@@ -214,7 +214,7 @@ enum commonErrorCodes {
                attempting to render a bed channel */
   kIABRendererCoordConversionError =
       3010, /**< IAB renderer error. IAB renderer has encountered an error while
-               attempting to convert VBAP coordinate to IAB coordiante */
+               attempting to convert VBAP coordinate to IAB coordinate */
   kIABRendererZone9Error =
       3011, /**< IAB renderer error. IAB renderer has encountered an error while
                attempting to render an object zone9 */
@@ -293,7 +293,7 @@ enum commonErrorCodes {
                                                  Duplication. */
   kValidateErrorBedDefinitionMultiActiveSubElements, /**< IAB validation error.
                                                         BedDefinition containing
-                                                        mutiple simultaneous
+                                                        multiple simultaneous
                                                         active sub-elements. */
   kValidateErrorBedDefinitionHierarchyLevelExceeded, /**< IAB validation error.
                                                         BedDefinition
@@ -409,7 +409,7 @@ enum commonErrorCodes {
   kValidateErrorObjectDefinitionMultiActiveSubElements, /**< IAB validation
                                                            error.
                                                            ObjectDefinition
-                                                           containing mutiple
+                                                           containing multiple
                                                            simultaneous active
                                                            sub-elements. */
 

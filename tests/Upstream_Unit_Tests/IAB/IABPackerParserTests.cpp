@@ -171,7 +171,7 @@ protected:
     // Create a channel ID, audio ID map
     IABBedMappingInfo bedInfo(kIABUseCase_5_1, bedID_);
 
-    // Assoicate bed channel ID with a audio ID. Audio ID increments
+    // Associate bed channel ID with a audio ID. Audio ID increments
     // sequentially for each channel
     bedInfo.lookupMap_[kIABChannelID_Left] = audioIDIndex_++;
     bedInfo.lookupMap_[kIABChannelID_Center] = audioIDIndex_++;
@@ -192,7 +192,7 @@ protected:
     // Create a channel ID, audio ID map
     IABBedMappingInfo bedInfo(kIABUseCase_7_1_DS, bedID_);
 
-    // Assoicate bed channel ID with a audio ID. Audio ID increments
+    // Associate bed channel ID with a audio ID. Audio ID increments
     // sequentially for each channel Note that std::map sort according to key in
     // ascending value
     bedInfo.lookupMap_[kIABChannelID_Left] = audioIDIndex_++;
@@ -216,7 +216,7 @@ protected:
     // Create a channel ID, audio ID map
     IABBedMappingInfo bedInfo(kIABUseCase_9_1_OH, bedID_);
 
-    // Assoicate bed channel ID with a audio ID. Audio ID increments
+    // Associate bed channel ID with a audio ID. Audio ID increments
     // sequentially for each channel Note that std::map sort according to key in
     // ascending value
     bedInfo.lookupMap_[kIABChannelID_Left] = audioIDIndex_++;

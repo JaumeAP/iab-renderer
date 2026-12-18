@@ -251,7 +251,7 @@ ReturnCode BitStreamWriterT<StreamType>::Init(unsigned char *iBuffer,
 }
 
 /*
- * Retreiving the number of used bits
+ * Retrieving the number of used bits
  */
 template <typename StreamType>
 BitCount_t BitStreamWriterT<StreamType>::getBitCount(void) {

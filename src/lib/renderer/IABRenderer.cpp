@@ -241,7 +241,7 @@ void IABRenderer::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
       iConfig.GetSpeakerURIToOutputIndexMap();
 
   // Also get all URI'ed speakers to "old/original-speaker index" map
-  // Note the map values are "old/original-speaker index", refering index in ""
+  // Note the map values are "old/original-speaker index", referring index in ""
   // list
   totalURIedSpeakerToTotalSpeakerListMap_ =
       iConfig.GetSpeakerURIToSpeakerIndexMap();
@@ -796,7 +796,7 @@ iabError IABRenderer::RenderIABObject(
   iIABObject.GetAudioDataID(audioDataID);
 
   if (audioDataID == 0) {
-    // set to same as iOutputSampleBufferCount fo now, so it is not seen as an
+    // set to same as iOutputSampleBufferCount of now, so it is not seen as an
     // error by the caller
     oRenderedOutputSampleCount = iOutputSampleBufferCount;
 
@@ -1017,7 +1017,7 @@ iabError IABRenderer::RenderIABObjectSubBlock(
 
       // Transform IAB positions into VBAP x, y, z positions.
       // Note, IABTransform must be applied (ie. using PyramMesa algorithm) for
-      // converstion of (iabPosX, iabPosY, iabPosZ). This is because that
+      // conversion of (iabPosX, iabPosY, iabPosZ). This is because that
       // (iabPosX, iabPosY, iabPosZ) covers the full range of unit cube
       // listening space, including interior positions(!). As a result,
       // (iabPosX, iabPosY, iabPosZ) cannot be simply converted to a
@@ -1385,7 +1385,7 @@ iabError IABRenderer::RenderIABChannel(
 
   if (gain == 0.0f) {
     // zero channel gain, no further processing required.
-    // set to same as iOutputSampleBufferCount fo now, so it is not seen as an
+    // set to same as iOutputSampleBufferCount of now, so it is not seen as an
     // error by the caller
     oRenderedOutputSampleCount = iOutputSampleBufferCount;
     return kIABNoError;
@@ -1508,7 +1508,7 @@ iabError IABRenderer::RenderIABChannel(
     // Keep track of warnings, but don't return error
     warnings_[kIABRendererNoLFEInConfigForBedLFEWarning] = 1;
 
-    // set to same as iOutputSampleBufferCount fo now, so it is not seen as an
+    // set to same as iOutputSampleBufferCount of now, so it is not seen as an
     // error by the caller
     oRenderedOutputSampleCount = iOutputSampleBufferCount;
 
@@ -1642,7 +1642,7 @@ iabError IABRenderer::RenderIABBedRemap(
   //
 
   // To allow for this, buffers holding decoded source channel assets must be
-  // allocated (Dev note: optimization posibility to IABRenderer class to avoid
+  // allocated (Dev note: optimization possibility to IABRenderer class to avoid
   // alloc-dealloc?. Challenge: Source channel number depending on source bed
   // and not pre-known. Pre-alloc buffers for all supported/legal SMPTE
   // channels.)
@@ -2036,7 +2036,7 @@ iabError IABRenderer::RenderIABBedRemap(
           }
         }
 
-        // Remap done for the distination ID. As it is not in speaker list,
+        // Remap done for the destination ID. As it is not in speaker list,
         // samples in tempRemappedPCMBuffer is further rendered as object,
 
         // Set up output buffer pointers for sub-block, per remap subblock index

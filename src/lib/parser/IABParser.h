@@ -177,7 +177,7 @@ public:
   const std::string &getStringForErrorCode(commonErrorCodes iErrorCode);
 
 private:
-  // GetAudioAsset assoicated with the given audio data ID.
+  // GetAudioAsset associated with the given audio data ID.
   // The function calls DLC decoder to decode the channel into audioSample.
   iabError GetAudioAssetFromDLC(IABAudioDataIDType iAudioDataID,
                                 uint32_t iNumSamples, int32_t *oAudioSamples);

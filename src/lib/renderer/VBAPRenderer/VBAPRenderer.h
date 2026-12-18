@@ -139,7 +139,7 @@ public:
    * Removes any "un-touched" extended source from from "previously rendered
    * extended source" history list.
    *
-   * The purpose of this function is to only permit the re-use of rendered gains
+   * The purpose of this function is to only permit the reuse of rendered gains
    * from the point of history clear/reset.
    *
    * @memberof VBAPRenderer
@@ -259,7 +259,7 @@ private:
    * by the VBAP renderer.
    *
    * The VBAP-generated gain coefficients are stored such that they can be
-   * re-used later for extent source with identical parameters. It is by calling
+   * reused later for extent source with identical parameters. It is by calling
    * ReusePreviouslyRendered().
    *
    * NOTE: This function internally creates its own copy from *pSource. Client

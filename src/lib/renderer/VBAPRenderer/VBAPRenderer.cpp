@@ -71,7 +71,7 @@ VBAPRenderer::InitWithConfig(RenderUtils::IRendererConfiguration *iConfig) {
   // Right now it's NOT allowed!
   //
   // (So if client need to re-configure, the recommended practice seems to
-  // create another instance rather then re-use existing one.)
+  // create another instance rather then reuse existing one.)
   //
   if (topVirtualSources_)
     return kVBAPAlreadyInitError;
@@ -178,7 +178,7 @@ vbapError VBAPRenderer::RenderObject(vbapRendererObject *iObject) {
   //
   std::fill(iObject->channelGains_.begin(), iObject->channelGains_.end(), 0.0f);
 
-  // Retrive number of extended source in iObject
+  // Retrieve number of extended source in iObject
   uint32_t numExtendedSources =
       static_cast<uint32_t>(iObject->extendedSources_.size());
 
@@ -685,7 +685,7 @@ vbapError VBAPRenderer::RenderExtent(const CoreUtils::Vector3 &iSource,
   assert(iDivergence <= CoreUtils::kPI && iDivergence >= 0.0f);
 
   float norm =
-      iSource.norm(); // "iSource.norm()" mathematically calulates the vector
+      iSource.norm(); // "iSource.norm()" mathematically calculates the vector
                       // length (or magnitude) of vector "iSource".
   CoreUtils::Vector3 center3 =
       iSource / norm; // == "iSource * (1 / norm)". The factor "1 / norm" is
@@ -900,7 +900,7 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
 
   float countActivePatches = 0;
 
-  // "iSource.norm()" mathematically calulates the vector length (or magnitude)
+  // "iSource.norm()" mathematically calculates the vector length (or magnitude)
   // of vector "iSource". This is equivalent to "nsource = iSource * (1 /
   // iSource.norm()". The factor "1 / iSource.norm()" is used to normalize
   // vector "iSource" to radius of "1".

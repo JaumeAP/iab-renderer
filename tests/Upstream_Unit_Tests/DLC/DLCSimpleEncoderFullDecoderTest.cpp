@@ -366,7 +366,7 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
   uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
   std::vector<int32_t> out_samples(frameSize);
 
-  // 2nd frame, continous from the 1st frame
+  // 2nd frame, continuous from the 1st frame
   std::vector<int32_t> in_samples_2(frameSize);
   std::vector<int32_t> out_samples_2(frameSize);
 

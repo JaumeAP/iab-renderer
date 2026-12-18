@@ -65,7 +65,7 @@ public:
   /// Default constructor
   NestedAllPassFilter();
 
-  /// Paramerized constructor
+  /// Parameterized constructor
   NestedAllPassFilter(float iGainCoeff, int32_t iDelayLength,
                       NestedAllPassFilter *iChildAPF);
 
