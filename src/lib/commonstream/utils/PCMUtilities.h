@@ -204,7 +204,7 @@ CMNSTRM_INLINE int PCM32ToInt32(int *pDest, char *pSrc, unsigned int pCount) {
 }
 
 /**
- * Converts 32-bit native interger samples to 32-bit PCM samples.
+ * Converts 32-bit native integer samples to 32-bit PCM samples.
  *
  * @param pDest Pointer to a buffer of pCount PCM32 samples.
  * @param pSrc Pointer to a buffer of pCount int samples.
@@ -232,7 +232,7 @@ CMNSTRM_INLINE int Int32ToPCM32(char *pDest, int *pSrc, unsigned int pCount) {
 }
 
 /**
- * Converts 32-bit native interger samples to 24-bit PCM samples.
+ * Converts 32-bit native integer samples to 24-bit PCM samples.
  *
  * @param pDest Pointer to a buffer of pCount PCM24 samples.
  * @param pSrc Pointer to a buffer of pCount int samples.

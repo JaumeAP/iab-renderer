@@ -277,7 +277,7 @@ protected:
     // Serialize
     // **********************
 
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);
@@ -374,8 +374,10 @@ protected:
 
     // Compare PCM sample values
     for (uint32_t i = 0; i < frameSampleCount_; i++) {
-      CHECK(((static_cast<uint32_t>(*inputSample++) & byteMask)) ==
-            ((static_cast<uint32_t>(*outputSample++) & byteMask)));
+      // No increments inside CHECK: its expression can be expanded twice.
+      const uint32_t inputValue = static_cast<uint32_t>(*inputSample++);
+      const uint32_t outputValue = static_cast<uint32_t>(*outputSample++);
+      CHECK((inputValue & byteMask) == (outputValue & byteMask));
     }
 
     delete[] sourceAudioSamples;

@@ -132,7 +132,7 @@ protected:
       gain += 0.1f;
     }
 
-    // Test ID Set and Get. Vaid gain range [0.0f, 1.0f]
+    // Test ID Set and Get. Valid gain range [0.0f, 1.0f]
 
     // Set to an arbitrary value
     CHECK((kVBAPNoError) == (lfeChannel.SetId(100)));

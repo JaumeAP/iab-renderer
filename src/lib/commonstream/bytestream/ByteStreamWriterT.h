@@ -220,7 +220,7 @@ ReturnCode ByteStreamWriterT<StreamType>::Init(unsigned char *iBuffer,
 }
 
 /*
- * Retreiving the number of used bytes
+ * Retrieving the number of used bytes
  */
 template <typename StreamType>
 ByteCount_t ByteStreamWriterT<StreamType>::getByteCount(void) {

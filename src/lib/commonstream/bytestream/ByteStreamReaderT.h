@@ -468,7 +468,7 @@ ReturnCode ByteStreamReaderT<StreamType>::sync(const uint8_t *iVal,
 }
 
 /*
- * Retreiving the number of used bytes
+ * Retrieving the number of used bytes
  */
 
 template <typename StreamType>

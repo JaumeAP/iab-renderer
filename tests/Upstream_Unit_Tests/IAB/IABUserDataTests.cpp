@@ -127,7 +127,7 @@ protected:
     CHECK((iabPackerUserData_->SetUserDataBytes(testUserData)) ==
           (kIABNoError));
 
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);
@@ -148,7 +148,7 @@ protected:
     bytesInStream -= 4; // Deduct 3 bytes for element ID (0xFF0101) and 1 byte
                         // for element size code
 
-    // elementSize is also Plex coded. The following is to resolve number fo
+    // elementSize is also Plex coded. The following is to resolve number of
     // bytes used for coding "size" It depends on its value range: 8-bit?
     // 16-bit? or greater (32-bit is the current MAX).
     if (elementSize >= 255) {

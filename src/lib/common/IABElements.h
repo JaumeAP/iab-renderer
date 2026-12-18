@@ -313,9 +313,9 @@ protected:
 class IABFrame : public virtual IABElement, public IABFrameInterface {
 public:
   // Constructors
-  IABFrame(); // Default contructor for client-constructed IAB frame (content
+  IABFrame(); // Default constructor for client-constructed IAB frame (content
               // creation)
-  IABFrame(std::istream *inputStream); // Contructor with input stream, for IAB
+  IABFrame(std::istream *inputStream); // Constructor with input stream, for IAB
                                        // frame constructed from parsing an
                                        // inpuit IAB bitstream/frame
 
@@ -945,7 +945,7 @@ public:
   // Set object gain
   iabError SetObjectGain(IABGain const &iObjectGain);
 
-  // Get object postion and convert/map to unit cube coordinates (using mapping
+  // Get object position and convert/map to unit cube coordinates (using mapping
   // in section 6.4)
   void
   GetObjectPositionToUnitCube(CartesianPosInUnitCube &oObjectPositionUC) const;
@@ -1010,7 +1010,7 @@ private:
   static const uint3_t reserved1_ = 1; // 3-bit
 
   // Specifies object position (objectPosX, objectPosY, objectPosZ)
-  // Note that postions to serialize to/deserialize from, is a member of this
+  // Note that positions to serialize to/deserialize from, is a member of this
   // variable
   CartesianPosInUnitCube objectPosition_;
 
@@ -1533,7 +1533,7 @@ private:
 
   // Pointer to internal buffer that stores decoded PCM samples
   // from audioData_
-  // Intialized to nullptr, allocated upon DecodeDLCToMonoPCM() call
+  // Initialized to nullptr, allocated upon DecodeDLCToMonoPCM() call
   int32_t *decodedPCM_;
   // Number of samples decodedPCM_ holds. A later decode at a larger size
   // (96k after 48k) reallocates it.
@@ -1721,7 +1721,7 @@ private:
   uint8_t *pcmBytes_; // 16-bit or 24-bit PCM samples in bytes, little endian
 
   // Pointer to internal buffer that stores unpacked PCM samples
-  // Intialized to nullptr, allocated upon UnpackPCMToMonoSamplesInternal() call
+  // Initialized to nullptr, allocated by UnpackPCMToMonoSamplesInternal()
   int32_t *unpackedPCM_;
 };
 

@@ -540,7 +540,7 @@ IABObjectZone9::ProcessZoneGains(IABObjectZoneGain9 iZoneGains,
     return kIABBadArgumentsError;
   }
 
-  // Trys to match gains to a supported pattern and save result in
+  // Tries to match gains to a supported pattern and save result in
   // objectZone9GainPattern_
   MatchZoneGainPattern(iZoneGains);
 
@@ -1105,7 +1105,7 @@ void IABObjectZone9::RedistributeForSurroundOnly(
   // center and right) are re-distributed to side (wall), in order of
   // preference, to front, then mid, or rear.
 
-  // To ensure that energies from screen center zone be distrbuted evenly to
+  // To ensure that energies from screen center zone be distributed evenly to
   // both sides, a pre-step of screen-center to screen-left/right is processed
   // first. This is followed by re-distributing screen-left/right energies to
   // their respective sides, ensuring proper energy movements from all 3 screen

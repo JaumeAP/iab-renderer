@@ -113,7 +113,7 @@ gainsProcError ChannelGainsProcessor::ApplyChannelGains(
     }
 
     // Compare iCurrentChannelGains with iTargetChannelGains
-    // to decide if smoothing is really nedded
+    // to decide if smoothing is really needed
     //
     // We first assume that smoothing may not be needed...
     iEnableSmoothing = false;
@@ -172,7 +172,7 @@ gainsProcError ChannelGainsProcessor::ApplyChannelGains(
   if (iEnableSmoothing) // Smoothing enabled
   {
     // Calculate gain changing ramp period, slope, etc.
-    // rampPeriod contains an initilialized value per iSampleCount
+    // rampPeriod contains an initialized value per iSampleCount
     //
     uint32_t initRampPeriod =
         (MAX_RAMP_SAMPLES < iSampleCount) ? MAX_RAMP_SAMPLES : iSampleCount;
@@ -242,7 +242,7 @@ gainsProcError ChannelGainsProcessor::ApplyChannelGains(
       }
 
       // At this point, the resulting maximum value of realRampPeriod is
-      // MAX_RAMP_SAMPLES, currenlty 4800 samples. the minimum value is either
+      // MAX_RAMP_SAMPLES, currently 4800 samples. the minimum value is either
       // 1) 1/MAX_SLOPE (which currently corresponds to 480 samples), or
       // 2) = iSampleCount, when (iSampleCount < 1/MAX_SLOPE), or
       // 3) = 0, when (slope == 0.0)
@@ -273,7 +273,7 @@ gainsProcError ChannelGainsProcessor::ApplyChannelGains(
       // Find address of output samples for channel #[i]
       float *channelOutput = oOutputSamples[i];
 
-      // Add (accummulate) gainAppliedSamples to output samples for channel.
+      // Add (accumulate) gainAppliedSamples to output samples for channel.
       vectDSP->add(channelOutput, gainAppliedSamples, channelOutput,
                    iSampleCount);
 
@@ -298,7 +298,7 @@ gainsProcError ChannelGainsProcessor::ApplyChannelGains(
       // Find address of output samples for channel #[i]
       float *channelOutput = oOutputSamples[i];
 
-      // Add (accummulate) gainAppliedSamples to output samples for channel.
+      // Add (accumulate) gainAppliedSamples to output samples for channel.
       vectDSP->add(channelOutput, gainAppliedSamples, channelOutput,
                    iSampleCount);
 

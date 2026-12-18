@@ -589,7 +589,7 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
       iConfig.GetSpeakerURIToOutputIndexMap();
 
   // Also get all URI'ed speakers to "old/original-speaker index" map
-  // Note the map values are "old/original-speaker index", refering index in ""
+  // Note the map values are "old/original-speaker index", referring index in ""
   // list
   totalURIedSpeakerToTotalSpeakerListMap_ =
       iConfig.GetSpeakerURIToSpeakerIndexMap();
@@ -822,8 +822,8 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
 
   // *** Initialize pool of instances, and worker params with Config related
   // parameters (This is only partial initialization. Other parameters depend on
-  // pasred frames, which will be used, once only during rendering first frame,
-  // to complete initialiation.)
+  // parsed frames, which will be used, once only during rendering first frame,
+  // to complete initialization.)
   //
   for (uint32_t i = 0; i < threadPoolSize_; i++) {
     threadFunctionParameters_[i]->threadOutput_ =
@@ -1328,7 +1328,7 @@ iabError IABRendererMT::RenderFrame(
     }
   }
 
-  // Ading objects and beds to queue, here
+  // Adding objects and beds to queue, here
   //
   for (IABElementCountType i = 0; i < subElementCount; i++) {
     frameSubElements[i]->GetElementID(elementID);
@@ -1685,7 +1685,7 @@ void IABObjectSubBlockRenderer::SetSampleRateFactor(
 iabError IABObjectSubBlockRenderer::SetUp(
     ObjectSubBlockRendererParam &iObjectSubBlockRendererParam) {
   // Number of output channels for the current target config.
-  // This number euqals to # of physical speakers. An output must be generated
+  // This number equals to # of physical speakers. An output must be generated
   // from renderer for physical speakers.
   numRendererOutputChannels_ =
       iObjectSubBlockRendererParam.numRendererOutputChannels_;
@@ -1983,7 +1983,7 @@ iabError IABObjectSubBlockRenderer::RenderSubBlockPan(
 
       // Transform IAB positions into VBAP x, y, z positions.
       // Note, IABTransform must be applied (ie. using PyramMesa algorithm) for
-      // converstion of (iabPosX, iabPosY, iabPosZ). This is because that
+      // conversion of (iabPosX, iabPosY, iabPosZ). This is because that
       // (iabPosX, iabPosY, iabPosZ) covers the full range of unit cube
       // listening space, including interior positions(!). As a result,
       // (iabPosX, iabPosY, iabPosZ) cannot be simply converted to a
@@ -2616,7 +2616,7 @@ iabError IABBedChannelRenderer::SetUp(
       iBedChannelRendererParam.speakerIndexToOutputIndexMap_;
 
   // Number of output channels for the current target config.
-  // This number euqals to # of physical speakers. An output must be generated
+  // This number equals to # of physical speakers. An output must be generated
   // from renderer for physical speakers.
   numRendererOutputChannels_ =
       iBedChannelRendererParam.numRendererOutputChannels_;
@@ -2934,7 +2934,7 @@ IABBedRemapRenderer::SetUp(BedRemapRendererParam &iBedRemapRendererParam) {
       iBedRemapRendererParam.speakerIndexToOutputIndexMap_;
 
   // Number of output channels for the current target config.
-  // This number euqals to # of physical speakers. An output must be generated
+  // This number equals to # of physical speakers. An output must be generated
   // from renderer for physical speakers.
   numRendererOutputChannels_ =
       iBedRemapRendererParam.numRendererOutputChannels_;
@@ -3461,7 +3461,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
           }
         }
 
-        // Remap done for the distination ID. As it is not in speaker list,
+        // Remap done for the destination ID. As it is not in speaker list,
         // samples in tempRemappedPCMBuffer is further rendered as object,
 
         // Set up output buffer pointers for sub-block, per remap subblock index
@@ -4003,7 +4003,7 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
     }
 
     // Compare iCurrentChannelGains with iTargetChannelGains
-    // to decide if smoothing is really nedded
+    // to decide if smoothing is really needed
     //
     // We first assume that smoothing may not be needed...
     iEnableSmoothing = false;
@@ -4048,7 +4048,7 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
   if (iEnableSmoothing) // Smoothing enabled
   {
     // Calculate gain changing ramp period, slope, etc.
-    // rampPeriod contains an initilialized value per iSampleCount
+    // rampPeriod contains an initialized value per iSampleCount
     //
     uint32_t initRampPeriod =
         (MAX_RAMP_SAMPLES < iSampleCount) ? MAX_RAMP_SAMPLES : iSampleCount;
@@ -4122,7 +4122,7 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
       }
 
       // At this point, the resulting maximum value of realRampPeriod is
-      // MAX_RAMP_SAMPLES, currenlty 4800 samples. the minimum value is either
+      // MAX_RAMP_SAMPLES, currently 4800 samples. the minimum value is either
       // 1) 1/MAX_SLOPE (which currently corresponds to 480 samples), or
       // 2) = iSampleCount, when (iSampleCount < 1/MAX_SLOPE), or
       // 3) = 0, when (slope == 0.0)
@@ -4210,7 +4210,7 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
       // lock mutex for output buffer
       perChOutputMutex_[i].lock();
 
-      // Add (accummulate) gainAppliedSamples to output samples for channel.
+      // Add (accumulate) gainAppliedSamples to output samples for channel.
       vectDSP_->add(channelOutput, gainAppliedSamples_, channelOutput,
                     iSampleCount);
 
@@ -4272,7 +4272,7 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
       // lock mutex for output buffer
       perChOutputMutex_[i].lock();
 
-      // Add (accummulate) gainAppliedSamples to output samples for channel.
+      // Add (accumulate) gainAppliedSamples to output samples for channel.
       vectDSP_->add(channelOutput, gainAppliedSamples_, channelOutput,
                     iSampleCount);
 

@@ -230,7 +230,7 @@ protected:
     return pcmAudioElement;
   }
 
-  // Create IAB frame with Bed defintion only
+  // Create IAB frame with Bed definition only
   void createIABFrameWithBedDefinition() {
     iabFrameInterface_ = IABFrameInterface::Create(NULL);
 
@@ -254,7 +254,7 @@ protected:
     iabFrameInterface_->SetSubElements(frameSubElements);
   }
 
-  // Create IAB frame with Object defintion only
+  // Create IAB frame with Object definition only
   void createIABFrameWithObjectDefinition() {
     iabFrameInterface_ = IABFrameInterface::Create(NULL);
 
@@ -278,7 +278,7 @@ protected:
     iabFrameInterface_->SetSubElements(frameSubElements);
   }
 
-  // Create IAB frame with Bed defintion element with DLC audio data elemenent
+  // Create IAB frame with Bed definition element with DLC audio data element
   void createIABFrameWithBedDefinitionAndDLCData(uint32_t audioID) {
     iabFrameInterface_ = IABFrameInterface::Create(NULL);
 
@@ -394,7 +394,7 @@ protected:
     std::vector<IABChannel *> bedChannels;
     std::vector<IABElement *> frameSubElements;
 
-    // Set empty bed channels and make bed renderering fail.
+    // Set empty bed channels and make bed rendering fail.
     {
       IABBedDefinition *bed = createBedDefinitionElement(0);
       bed->SetBedChannels(bedChannels);
@@ -869,7 +869,7 @@ protected:
 
   // Tests the object definition rendering with authoring tool element.
   void Test_ObjectRenderingWithAuthoringTool() {
-    // Create IAB frame with Object defintion only
+    // Create IAB frame with Object definition only
     iabFrameInterface_ = IABFrameInterface::Create(NULL);
     REQUIRE((iabFrameInterface_ != NULL));
 
@@ -920,7 +920,7 @@ protected:
 
   // Tests the object definition rendering with user data element.
   void Test_ObjectRenderingWithUserData() {
-    // Create IAB frame with Object defintion only
+    // Create IAB frame with Object definition only
     iabFrameInterface_ = IABFrameInterface::Create(NULL);
     REQUIRE((iabFrameInterface_ != NULL));
 
@@ -987,7 +987,7 @@ private:
   IABFrameInterface *iabFrameInterface_;
 
   // Maximum number of samples per channel supported by the IAB Renderer. It is
-  // used for memory allocation purpose to ensure Test shoud allocate enough
+  // used for memory allocation purpose to ensure Test should allocate enough
   // buffer to handle the maximum size. Actual number of rendered samples
   // depends on frame rate and sample rate of the parsed IAB frame and will be
   // less than or equal to the maximum value. See iabFrameSampleCount_ below.
@@ -996,7 +996,7 @@ private:
   // Number of samples per rendered output channel for current frame, derived
   // from frame rate and sample rate of current parsed IAB frame In practice,
   // the entire bitstream is expected to have fixed sample rate and frame rate,
-  // so frame sample count should stay the same throughtout
+  // so frame sample count should stay the same throughout
   IABRenderedOutputSampleCountType iabFrameSampleCount_;
 
   // Stores channel labels from renderer configuration file. Each label is used

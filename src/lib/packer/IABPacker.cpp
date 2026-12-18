@@ -634,7 +634,7 @@ iabError IABPacker::UpdateObjectMetaData(
 
         for (uint32_t i = 0; i < numSubBlocks_; i++) {
           if (0 == i) {
-            // pan exsit flag is not required for first subbock, set to 1 for
+            // pan exist flag is not required for first subbock, set to 1 for
             // consistency
             panInfoExists = 1;
           } else {

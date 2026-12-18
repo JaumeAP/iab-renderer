@@ -40,7 +40,7 @@ def analyze_one(job: tuple[str, str, list[str], str, bool]) -> tuple[str, str | 
 
 
 def main(argv: list[str]) -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("scratch", help="scratch directory for all build outputs")
     args = parser.parse_args(argv)
     scratch = os.path.abspath(args.scratch)

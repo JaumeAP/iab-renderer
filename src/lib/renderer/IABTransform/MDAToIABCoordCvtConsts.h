@@ -74,7 +74,7 @@
  *  y = radius * cos(theta) * cos(phi)
  *  z = radius * sin(phi)
  *
- * For current MDA VBAP implemenation, radius = 1.
+ * For current MDA VBAP implementation, radius = 1.
  * See Recommended_Practices_for_MDA_Production_Internal document (RP) for a
  * description on Pyra-mesa and vertices, coordinates and angles.
  */

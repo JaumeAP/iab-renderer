@@ -121,7 +121,7 @@ public:
    * rendered and written into each of the audio channel arrays in
    * oOutputChannels. Smaller than or equal to iOutputSampleBufferCount.
    * @return \link iabKNoError \endlink if no errors occurred. Other return
-   * values indicate that an error has occured, no valid rendered samples are
+   * values indicate that an error has occurred, no valid rendered samples are
    * returned, and the IABRendererInterface instance can no longer be used.
    */
   virtual iabError RenderIABFrame(
@@ -225,7 +225,7 @@ public:
    * time of an IABRendererMT instance.
    *
    * When calling RenderIABFrame(), the total number of threads is (1 +
-   * iThreadPoolSize), with the "1" running at IAB fram level and sending jobs
+   * iThreadPoolSize), with the "1" running at IAB frame level and sending jobs
    * to job queue for iThreadPoolSize worker to process.
    *
    * The range of iThreadPoolSize is [1, 8]. It is, however, recommended to set
@@ -350,7 +350,7 @@ public:
    * channel. Must be equal to the sample count of the frame being rendered;
    * other values are rejected.
    * @return \link iabKNoError \endlink if no errors occurred. Other return
-   * values indicate that an error has occured, no valid rendered samples are
+   * values indicate that an error has occurred, no valid rendered samples are
    * returned, and the IABRendererMTInterface instance can no longer be used.
    */
   virtual iabError

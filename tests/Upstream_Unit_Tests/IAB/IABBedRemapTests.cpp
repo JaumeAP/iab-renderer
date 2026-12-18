@@ -291,7 +291,7 @@ protected:
     // Test setters and setting up a bed remap
     for (uint16_t i = 0; i < numRemapSubBlocks; i++) {
       // NOTE: These will be deleted by IABBedRemap destructor, no need to
-      // delete them explictly at end of test
+      // delete them explicitly at end of test
       IABBedRemapSubBlock *bedRemapSubBlock =
           new IABBedRemapSubBlock(numberDestination, numberSource);
 
@@ -493,7 +493,7 @@ protected:
     // Test setters and set up a bed remap for serialisation
     for (uint16_t i = 0; i < numRemapSubBlocks_; i++) {
       // NOTE: These will be deleted by IABBedRemap destructor, no need to
-      // delete them explictly at end of test
+      // delete them explicitly at end of test
       IABBedRemapSubBlock *bedRemapSubBlock =
           new IABBedRemapSubBlock(numberDestination_, numberSource_);
 
@@ -532,7 +532,7 @@ protected:
         remapCoeffArray.push_back(destChannelRemapCoeff);
       }
 
-      // Add coefficient array to curent subBlock
+      // Add coefficient array to current subBlock
       CHECK((bedRemapSubBlock->SetRemapCoeffArray(remapCoeffArray)) ==
             (kIABNoError));
 
@@ -589,7 +589,7 @@ protected:
         REQUIRE((remapGainCoeffsParser.size()) == (numberSource_));
 
         // Check gain. There may be small difference due to quantisation through
-        // serialze/de-serialize. Use the IABGain == operator to compare
+        // serialize/de-serialize. Use the IABGain == operator to compare
         // quantized values instead of comparing float directly
         float gain = 0.1f;
         IABGain iabGain;
@@ -610,7 +610,7 @@ protected:
 
   void TestSerializeDeSerialize() {
     // NOTE: We are testing the APIs only and will only verify that the same
-    // coefficents go into and come out the bitstream. The coefficients will be
+    // coefficients go into and come out the bitstream. The coefficients will be
     // chosen for convenience and would be different from coefficient sets used
     // in normal/standard downmix.
 
@@ -638,7 +638,7 @@ protected:
     // Set up IAB packer bed remap element
     SetupPackerBedRemap();
 
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);

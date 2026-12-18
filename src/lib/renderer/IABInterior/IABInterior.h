@@ -74,7 +74,7 @@ public:
    * This function returns the vbap extended sources for given the extended
    * source's coordinates. Step 1: converts the extend source into 1 or 3
    * (depends upon the radius) MDA normalised objects. Step 2: creates the vbap
-   * extended sources for converted normalised object co-ordinates and gain.
+   * extended sources for converted normalised object coordinates and gain.
    * Step 3: fills the vbap extended source data structure with aperture,
    * divergence and gain.
    *
@@ -88,7 +88,7 @@ public:
    * free up the vbap extended sources, once the rendering is done.
    *
    * NOTE : floating point input arguments are passed by const reference for
-   * optimisation purpose and to avoid unneccessary floating point precision
+   * optimisation purpose and to avoid unnecessary floating point precision
    * error while copying.
    *
    * @param[in] iAzimuth - extend source's azimuth
@@ -112,7 +112,7 @@ private:
 
   /**
    *
-   * Function to intialise the gain table.
+   * Function to initialise the gain table.
    *
    */
   void initGainTable();

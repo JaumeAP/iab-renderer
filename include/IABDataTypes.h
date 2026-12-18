@@ -205,7 +205,7 @@ typedef float IABSampleType;
 /**
  * @enum IABContainerSubFrameTagType
  *
- * @brief Enumerate currently defined IAB container SubFrame tages, per
+ * @brief Enumerate currently defined IAB container SubFrame tags, per
  * beginning of Section 8.
  *
  */
@@ -960,7 +960,7 @@ public:
 
     if (iSpreadMode == kIABSpreadMode_LowResolution_1D) {
       // Convert spreadXYZ_ using defined relative distance coding, n = 8-bit.
-      // Rnage [0, 255]
+      // Range [0, 255]
       spreadXYZInStream_ =
           static_cast<uint16_t>(floor(spreadXYZ_ * 255.0f + 0.5f));
 
@@ -1217,7 +1217,7 @@ public:
 private:
   IABChannelIDType DestinationChannelID_; /**< Channel ID code for remap
                                              destination channel*/
-  uint16_t numberOfSources_; /**< Numnber of source channels for remapping to
+  uint16_t numberOfSources_; /**< Number of source channels for remapping to
                                 destination channel */
   std::vector<IABGain> remapGainCoeffs_; /**< pointers to "numberOfSources_" of
                                             remap coefficients */

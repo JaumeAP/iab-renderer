@@ -184,7 +184,7 @@ protected:
     outputIndex.push_back(27); // RTS4
     expectedZoneSpeakerMap_[kIABObjectZone9_RightCeiling] = outputIndex;
 
-    // Check zone  9 speaker assignement
+    // Check zone  9 speaker assignment
     if (!CheckSpeakerZoneAssignment())
       return false;
 
@@ -285,7 +285,7 @@ protected:
     outputIndex.push_back(27); // RTS4
     expectedZoneSpeakerMap_[kIABObjectZone9_RightCeiling] = outputIndex;
 
-    // Check zone  9 speaker assignement
+    // Check zone  9 speaker assignment
     if (!CheckSpeakerZoneAssignment())
       return false;
 
@@ -388,7 +388,7 @@ protected:
     outputIndex.push_back(27); // RTS4
     expectedZoneSpeakerMap_[kIABObjectZone9_RightCeiling] = outputIndex;
 
-    // Check zone  9 speaker assignement
+    // Check zone  9 speaker assignment
     if (!CheckSpeakerZoneAssignment())
       return false;
 
@@ -489,7 +489,7 @@ protected:
     outputIndex.push_back(29); // RTS4
     expectedZoneSpeakerMap_[kIABObjectZone9_RightCeiling] = outputIndex;
 
-    // Check zone  9 speaker assignement
+    // Check zone  9 speaker assignment
     if (!CheckSpeakerZoneAssignment())
       return false;
 
@@ -603,7 +603,7 @@ protected:
     outputIndex.push_back(31); // RSH4
     expectedZoneSpeakerMap_[kIABObjectZone9_RightCeiling] = outputIndex;
 
-    // Check zone  9 speaker assignement
+    // Check zone  9 speaker assignment
     if (!CheckSpeakerZoneAssignment())
       return false;
 
@@ -717,7 +717,7 @@ protected:
     outputIndex.push_back(33); // RSH4
     expectedZoneSpeakerMap_[kIABObjectZone9_RightCeiling] = outputIndex;
 
-    // Check zone  9 speaker assignement
+    // Check zone  9 speaker assignment
     if (!CheckSpeakerZoneAssignment())
       return false;
 
@@ -1071,7 +1071,7 @@ private:
   // Gain pattern for unsupported pattern test
   static const float unsupportedZone9GainsPattern[9];
 
-  // Arbitary speaker gains, for testing only, not power normalised
+  // Arbitrary speaker gains, for testing only, not power normalised
   static const float testSpeakerGains91WithArray[30];
 
   // The following expected gains are for 9.1OH configuration
@@ -1100,7 +1100,7 @@ private:
   // zone gain pattern
   static const float expectedSpeakerGainsCenterBackPlusOverhead[30];
 
-  // Expected gains after zone 9 processing for creen only, no overhead zone
+  // Expected gains after zone 9 processing for screen only, no overhead zone
   // gain pattern
   static const float expectedSpeakerGainsScreenOnlyNoOverhead[30];
 
@@ -1453,7 +1453,7 @@ const float IABRendererObjectZone9_Test::fractionalZone9GainsPattern[9] = {
 const float IABRendererObjectZone9_Test::unsupportedZone9GainsPattern[9] = {
     1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f};
 
-// Arbitary speaker gains, for testing only, not power normalised
+// Arbitrary speaker gains, for testing only, not power normalised
 const float IABRendererObjectZone9_Test::testSpeakerGains91WithArray[30] = {
     0.0f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f,
     0.0f, 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f,

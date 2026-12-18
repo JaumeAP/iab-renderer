@@ -54,7 +54,7 @@
 #define RAD2DEG(x) (57.295779578 * (x))
 #define DEG2RAD(x) (0.0174532925 * (x))
 
-// This custom expect less than tolerance defintion checks the given result,
+// This custom expect less than tolerance definition checks the given result,
 // expected values are less than tolerance.
 
 // Channel Gain tolerance (Loss due to floating point handling in cross
@@ -178,14 +178,13 @@ protected:
     IABVBAP::vbapPosition vbapPosition(oX, oY, oZ);
 
     // Create a VBAP extended source
-    IABVBAP::vbapError vbapReturnCode = extendedSource->SetGain(gain);
-    vbapReturnCode = extendedSource->SetPosition(vbapPosition);
+    CHECK((extendedSource->SetGain(gain)) == (IABVBAP::kVBAPNoError));
 
-    return vbapReturnCode;
+    return extendedSource->SetPosition(vbapPosition);
   }
 
-  // Test will loop through given VBAP Reference data co-ordinates, creates a
-  // vBAP object and renders it. The renderered output speaker gains are
+  // Test will loop through given VBAP Reference data coordinates, creates a
+  // vBAP object and renders it. The rendered output speaker gains are
   // compared with reference data. The TOL_VBAP_CH_GAIN_DIFFERENCE is expected
   // as cross platform floating point calculations and floating point usage
   virtual bool TestObjectPointSourceRendering() {
@@ -221,7 +220,7 @@ protected:
 
       CHECK((kVBAPNoError) == (object->SetId(id)));
 
-      // Add the entended source, as the single on-dome source, to object
+      // Add the intended source, as the single on-dome source, to object
       object->extendedSources_.push_back(*extendedSource);
 
       CHECK((kVBAPNoError) == (renderer_->RenderObject(object)));
@@ -250,8 +249,8 @@ protected:
     return true;
   }
 
-  // Test will loop through given VBAP Reference data co-ordinates, creates a
-  // vBAP object and renders it. The renderered output speaker gains are
+  // Test will loop through given VBAP Reference data coordinates, creates a
+  // vBAP object and renders it. The rendered output speaker gains are
   // compared with reference data. The TOL_VBAP_CH_GAIN_DIFFERENCE is expected
   // as cross platform floating point calculations and floating point usage
   virtual bool TestObjectPointSourceRenderingForInteriorObject() {
@@ -284,7 +283,7 @@ protected:
       elevation = VBAPReferenceData71Interior[i][4];
       gain = VBAPReferenceData71Interior[i][5];
       SetupExtendSource(1.0f, azimuth, elevation, gain, extendedSource);
-      // Add the 1st entended source to object
+      // Add the 1st intended source to object
       object->extendedSources_.push_back(*extendedSource);
 
       // Set up 2nd extended source, & add it to object
@@ -292,7 +291,7 @@ protected:
       elevation = VBAPReferenceData71Interior[i][7];
       gain = VBAPReferenceData71Interior[i][8];
       SetupExtendSource(1.0f, azimuth, elevation, gain, extendedSource);
-      // Add the 2nd entended source to object
+      // Add the 2nd intended source to object
       object->extendedSources_.push_back(*extendedSource);
 
       // Set up 3rd extended source, & add it to object
@@ -300,7 +299,7 @@ protected:
       elevation = VBAPReferenceData71Interior[i][10];
       gain = VBAPReferenceData71Interior[i][11];
       SetupExtendSource(1.0f, azimuth, elevation, gain, extendedSource);
-      // Add the 3rd entended source to object
+      // Add the 3rd intended source to object
       object->extendedSources_.push_back(*extendedSource);
 
       CHECK((kVBAPNoError) == (renderer_->RenderObject(object)));
@@ -353,9 +352,9 @@ private:
   /*
    * VBAPReferenceData71Interior
    *
-   * (All co-ordinates in radians)
+   * (All coordinates in radians)
    *
-   * first 3 arguments are co-ordinates of interior object, next 9 parameters
+   * first 3 arguments are coordinates of interior object, next 9 parameters
    * are converted interior into 3 normalised mda object's parameters, next 8
    * arguments are rendered channel gains)
    *
@@ -719,9 +718,9 @@ const float IABVABPRendererPointSourceTest::VBAPReferenceData71[148][14] = {
 /*
  * VBAPReferenceData71Interior
  *
- * (All co-ordinates in radians)
+ * (All coordinates in radians)
  *
- * first 3 arguments are co-ordinates of interior object, next 9 parameters are
+ * first 3 arguments are coordinates of interior object, next 9 parameters are
  * converted interior object into 3 normalised mda object's parameters, next 8
  * arguments are rendered channel gains)
  *

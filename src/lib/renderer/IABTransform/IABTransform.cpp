@@ -145,7 +145,7 @@ void IABTransform::initShoeboxTransform() {
 
   // For converting IAB object positions to coordinates in a normalized room,
   // (!!ideally), the conversion process should be "target speaker layout"
-  // agnostic. However, the tranform algorithm in MDACreator is clearly
+  // agnostic. However, the transform algorithm in MDACreator is clearly
   // target-speaker-dependent.
 
   // pSpeakerCoordinates can set differently, to  1 of 4 pre-defined 16-speaker
@@ -258,7 +258,7 @@ void IABTransform::initShoeboxTransform() {
       a[2][2] = m_roomCoordinates.roomCorners[c_roomCornerLeftRearTop][2] -
                 m_roomCoordinates.roomCorners[c_roomCornerLeftFrontTop][2];
 
-      // Invert and mulitply to intersect line and plane
+      // Invert and multiply to intersect line and plane
       mInvert(a, aInv);
       b[0] = cx - m_roomCoordinates.roomCorners[c_roomCornerLeftFrontTop][0];
       b[1] = cy - m_roomCoordinates.roomCorners[c_roomCornerLeftFrontTop][1];
@@ -434,7 +434,7 @@ iabError IABTransform::TransformCartesianVBAPToIAB(const PyraMesaValueX &iVBAPX,
   float count = 0.0;
 
   CoreUtils::Vector3 coefs(
-      0, 0, 0); // working coefficent vector for calculating IAB position
+      0, 0, 0); // working coefficient vector for calculating IAB position
 
   CoreUtils::Vector3 iab_pos(0, 0, 0); // working IAB position
 
@@ -445,7 +445,7 @@ iabError IABTransform::TransformCartesianVBAPToIAB(const PyraMesaValueX &iVBAPX,
   // the MDA position
   for (int32_t i = 0; i < num_patches; i++) {
 
-    // Compute the coordindate of the MDA position within the basis formed by
+    // Compute the coordinate of the MDA position within the basis formed by
     // the patch (Conv_Doc) step: B = inv(M) . transpose(O)
     coefs = mda_inv_basis[i] * mda_pos;
 

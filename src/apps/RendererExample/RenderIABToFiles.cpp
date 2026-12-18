@@ -123,7 +123,7 @@ bool RenderIABToFiles::CreateOutputFilesForSpeakers(
 
   // iSpeakerToOutputIndexMap contains the short name and corresponding renderer
   // output index of each physical speaker in the configuration. Use this map
-  // information to link each output file wav writer to the corresonding
+  // information to link each output file wav writer to the corresponding
   // renderer output channel and save in outputFileMap_ outputFileMap_ enables
   // the application to access correct rendered channel to write samples to the
   // corresponding wav file.
@@ -623,7 +623,7 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
 
       // Issue one-time warning if unallowed frame sub elements (outside of the
       // "allowed" list as defined in ST2098-2 spec.) are found.
-      // unAllowedWarningIssued used to issue one-time warning (or everytime if
+      // unAllowedWarningIssued used to issue one-time warning (or every time if
       // removed from checking).
       if (!unAllowedWarningIssued && unallowedFrameSubElementCount > 0) {
         std::cerr << "!Warning: Unknown element ID found during frame "
@@ -797,7 +797,7 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
 
       // Issue one-time warning if unallowed frame sub elements (outside of the
       // "allowed" list as defined in ST2098-2 spec.) are found.
-      // unAllowedWarningIssued used to issue one-time warning (or everytime if
+      // unAllowedWarningIssued used to issue one-time warning (or every time if
       // removed from checking).
       if (!unAllowedWarningIssued && unallowedFrameSubElementCount > 0) {
         std::cerr << "!Warning: Unknown element ID found during frame "

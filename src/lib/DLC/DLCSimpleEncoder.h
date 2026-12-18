@@ -120,7 +120,7 @@ private:
   // DLC sub-blocks size, in PCM samples
   uint32_t subBlockSize_;
 
-  // Delay buffer (interger) for accounting delays from LowPassFilterCoeffs and
+  // Delay buffer (integer) for accounting delays from LowPassFilterCoeffs and
   // upsampling 64 + 16 = 80.
   uint32_t delayBuffer96k_[kDLCTotal96kFiltGrpDelay];
 

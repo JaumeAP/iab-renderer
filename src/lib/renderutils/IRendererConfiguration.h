@@ -53,7 +53,7 @@ public:
 
   /**
    * Returns a pointer to a copy of renderer configuration object.
-   * Client is resposible for managing and deleting the copy after use.
+   * Client is responsible for managing and deleting the copy after use.
    *
    * @returns Pointer to a copy of renderer configuration object.
    *
@@ -254,11 +254,11 @@ public:
    * count and internally divides the block into output slots, one for each
    * speaker. A client may use one of the get speaker index APIs to obtain an
    * index to access a particular output buffer slot, e.g. for writing samples
-   * to output file. When chanel count is larger than number of physical
+   * to output file. When channel count is larger than number of physical
    * speakers in the configuration, excess slots will result and these slots
    * become wasted resources. The application will also have to implement a
    * matching buffer arrangement. APIs that get speaker index should be used
-   * with implemetation that allocates buffer based on this channel count.
+   * with implementation that allocates buffer based on this channel count.
    *
    * Note that virtual speakers in the configuration file have "chan" set to "*"
    * and the configuration file utilities map this this to the speaker's ch_ =

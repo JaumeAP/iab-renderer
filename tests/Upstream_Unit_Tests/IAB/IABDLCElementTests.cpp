@@ -253,7 +253,7 @@ protected:
     // Serialize
     // **********************
 
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);

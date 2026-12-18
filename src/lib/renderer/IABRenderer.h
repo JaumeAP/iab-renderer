@@ -335,7 +335,7 @@ private:
   // Soundfield line in the renderer configuration
   std::string targetSoundfield_;
 
-  // Corresponsing IAB use case matching soundfield line in the renderer
+  // Corresponding IAB use case matching soundfield line in the renderer
   // configuration
   IABUseCaseType targetUseCase_;
 
@@ -400,7 +400,7 @@ private:
   // allocation/de-allocation takes time and could cause problems if these
   // happen during time-critcal processing. To support this requirement, the
   // following working buffers and data structures will allocated during
-  // IABRenderer initialisation and re-used when rendering each object (also
+  // IABRenderer initialisation and reused when rendering each object (also
   // used when rendering a bed channell as object). There will be no memory
   // allocation during any post-initialisation IABRenderer calls.
 

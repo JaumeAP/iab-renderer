@@ -71,7 +71,7 @@ struct vbapRendererExtendedSource {
 
   /**
    * Returns true if iSource has the same rendering input values as "this".
-   * Rendering parameters inlcude those below that are used by VBAP renderer.
+   * Rendering parameters include those below that are used by VBAP renderer.
    *   position_ (x, y, z)
    *   aperture_
    *   divergence_
@@ -176,9 +176,9 @@ struct vbapRendererExtendedSource {
   //
   std::vector<float> renderedChannelGains_;
 
-  // This flag is used in the memory for parameter re-use between two successive
+  // This flag is used in the memory for parameter reuse between two successive
   // rendering time segment calls. It is set to true for memorized objects that
-  // have been newly added or have been re-used in the current time segment.
+  // have been newly added or have been reused in the current time segment.
   bool touched_;
 };
 

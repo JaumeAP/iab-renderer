@@ -46,7 +46,7 @@ namespace RenderUtils {
  */
 
 struct RenderPatch {
-  /** channel index associated with its coresponding speaker */
+  /** channel index associated with its corresponding speaker */
   int32_t s1_, s2_, s3_;
 
   /** 3x3 matrix with each row specifying xyz coordinate of a speaker in the

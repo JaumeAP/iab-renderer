@@ -634,7 +634,7 @@ protected:
     // for 24FPS
     for (uint16_t i = 0; i < numPanSubBlocks; i++) {
       // NOTE: These will be deleted by IABBedRemap destructor, no need to
-      // delete them explictly at end of test
+      // delete them explicitly at end of test
       IABBedRemapSubBlock *bedRemapSubBlock =
           new IABBedRemapSubBlock(numDestinationChannels, numSourceChannels);
 
@@ -673,7 +673,7 @@ protected:
         remapCoeffArray.push_back(destChannelRemapCoeff);
       }
 
-      // Add coefficient array to curent subBlock
+      // Add coefficient array to current subBlock
       CHECK((bedRemapSubBlock->SetRemapCoeffArray(remapCoeffArray)) ==
             (kIABNoError));
 
@@ -807,7 +807,7 @@ protected:
 
   void SetupPackerBed91Channels() {
     // NOTE: currently using Ls, Rs because this seems to be what the SMPTE
-    // example stream uses for 9.1 config To be verfied
+    // example stream uses for 9.1 config To be verified
 
     // Set up for 9.1 bed
     // After added to bedDefinition with SetBedChannels call, these IABChannels
@@ -1276,7 +1276,7 @@ protected:
     // Set up IAB packer bed definition element
     SetupPackerBedDefinition();
 
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);
@@ -1360,7 +1360,7 @@ protected:
     // Set up IAB packer bed definition element
     SetupPackerBedDefinition();
 
-    // stream buffer to hold serialzed stream
+    // stream buffer to hold serialized stream
     std::stringstream elementBuffer(std::stringstream::in |
                                     std::stringstream::out |
                                     std::stringstream::binary);

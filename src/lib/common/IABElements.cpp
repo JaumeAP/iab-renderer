@@ -704,7 +704,7 @@ IABFrame::IABFrame(std::istream *inputStream)
     elementReader_ = new StreamReader(*inputStream);
   } else {
     // Error to console for now.
-    // May move this to outside constrcutor as an initilization step for error
+    // May move this to outside constructor as an initialization step for error
     // reporting.
     std::cerr
         << "!Error: Unable to create StreamReader due to errors in inputStream."
@@ -815,7 +815,7 @@ IABFrame::SetSubElements(const std::vector<IABElement *> iSubElements) {
   // Report error if duplicate sub-elements are in the list.
   std::set<IABElement *>
       tempSet; // Using Set datastructure, Existence check can be done easily.
-               // i.e set doenst allow the dublicates.
+               // i.e set doesn't allow the duplicates.
   for (std::vector<IABElement *>::const_iterator iter = iSubElements.begin();
        iter != iSubElements.end(); ++iter) {
     // finds the duplicate
@@ -1075,7 +1075,7 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     return isToContinue;
   }
 
-  // ST2098_2_2018 checks completed, change validation constriant set to
+  // ST2098_2_2018 checks completed, change validation constraint set to
   // kConstraints_set_Cinema_ST429_18_2019 Note that ST429_18_2019 is a super
   // set of ST2098_2_2018 and the preceding checks are required to validate
   // bitstream against ST429_18_2019
@@ -1295,7 +1295,7 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     }
   }
 
-  // ST2098_2_2019 checks completed, change validation constriant set to
+  // ST2098_2_2019 checks completed, change validation constraint set to
   // kConstraints_set_IMF_ST2067_201_2019 Note that ST2067_201_2019 is a super
   // set of ST2098_2_2019 and the preceding ST2098_2_2019 checks are required to
   // validate bitstream against ST2067_201_2019
@@ -1360,7 +1360,7 @@ bool IABFrame::IsSubElement(IABElement *iSubElement) {
   // Check against sub element list
   for (std::vector<IABElement *>::iterator iter = frameSubElements_.begin();
        iter != frameSubElements_.end(); iter++) {
-    // Find the matching entry (same ponter address) from the list...
+    // Find the matching entry (same pointer address) from the list...
     if (iSubElement == *iter) {
       // found, return true
       return true;
@@ -2106,7 +2106,7 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     }
   }
 
-  // ST2098_2_2018 checks completed, change validation constriant set to
+  // ST2098_2_2018 checks completed, change validation constraint set to
   // kConstraints_set_Cinema_ST429_18_2019 Note that ST429_18_2019 is a super
   // set of ST2098_2_2018 and the preceding checks are required to validate
   // bitstream against ST429_18_2019
@@ -2470,7 +2470,7 @@ IABBedDefinition::SetSubElements(const std::vector<IABElement *> iSubElements) {
   // Report error if duplicate sub-elements are in the list.
   std::set<IABElement *>
       tempSet; // Using Set datastructure, Existence check can be done easily.
-               // i.e set doenst allow the dublicates.
+               // i.e set doesn't allow the duplicates.
   for (std::vector<IABElement *>::const_iterator iter = iSubElements.begin();
        iter != iSubElements.end(); ++iter) {
     // finds the duplicate
@@ -2541,7 +2541,7 @@ bool IABBedDefinition::IsSubElement(IABElement *iSubElement) {
   // Check against sub element list
   for (std::vector<IABElement *>::iterator iter = bedSubElements_.begin();
        iter != bedSubElements_.end(); iter++) {
-    // Find the matching entry (same ponter address) from the list...
+    // Find the matching entry (same pointer address) from the list...
     if (iSubElement == *iter) {
       // found, return true
       return true;
@@ -2571,7 +2571,7 @@ iabError IABBedDefinition::RemoveSubElement(IABElement *iSubElement) {
           1; // Decrement subElementCount_ to account for removal of 1 entry
 
       errorCode = kIABNoError;
-      break; // Entry found abnd removed. Break.
+      break; // Entry found and removed. Break.
     }
   }
 
@@ -3220,7 +3220,7 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     }
   }
 
-  // ST2098_2_2018 checks completed, change validation constriant set to
+  // ST2098_2_2018 checks completed, change validation constraint set to
   // kConstraints_set_Cinema_ST429_18_2019 Note that ST429_18_2019 is a super
   // set of ST2098_2_2018 and the preceding checks are required to validate
   // bitstream against ST429_18_2019
@@ -3379,7 +3379,7 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     }
   }
 
-  // ST2098_2_2019 checks completed, change validation constriant set to
+  // ST2098_2_2019 checks completed, change validation constraint set to
   // kConstraints_set_IMF_ST2067_201_2019 Note that ST2067_201_2019 is a super
   // set of ST2098_2_2019 and the preceding ST2098_2_2019 checks are required to
   // validate bitstream against ST2067_201_2019
@@ -4276,13 +4276,13 @@ bool IABBedRemap::Validate(IABEventHandler &iEvenHandler,
     }
   }
 
-  // ST2098_2_2018 checks completed, change validation constriant set to
+  // ST2098_2_2018 checks completed, change validation constraint set to
   // kConstraints_set_Cinema_ST429_18_2019 Note that ST429_18_2019 is a super
   // set of ST2098_2_2018 and the preceding checks are required to validate
   // bitstream against ST429_18_2019
 
   // ST429_18_2019 additional checks on IABBedRemap :
-  // 1. Invaid use cases : 0x30 to 0xFE inclusive
+  // 1. Invalid use cases : 0x30 to 0xFE inclusive
 
   if ((remapUseCase_ >=
        ConstraintSet_ST429_18_2019.inValidUseCaseLowerBound_) &&
@@ -5538,7 +5538,7 @@ iabError IABObjectDefinition::SetSubElements(
   // Report error if duplicate sub-elements are in the list.
   std::set<IABElement *>
       tempSet; // Using Set datastructure, Existence check can be done easily.
-               // i.e set doenst allow the dublicates.
+               // i.e set doesn't allow the duplicates.
   for (std::vector<IABElement *>::const_iterator iter = iSubElements.begin();
        iter != iSubElements.end(); ++iter) {
     // finds the duplicate
@@ -5611,7 +5611,7 @@ bool IABObjectDefinition::IsSubElement(IABElement *iSubElement) {
   // Check against sub element list
   for (std::vector<IABElement *>::iterator iter = objectSubElements_.begin();
        iter != objectSubElements_.end(); iter++) {
-    // Find the matching entry (same ponter address) from the list...
+    // Find the matching entry (same pointer address) from the list...
     if (iSubElement == *iter) {
       // found, return true
       return true;
@@ -6272,7 +6272,7 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
     }
   }
 
-  // ST2098_2_2018 checks completed, change validation constriant set to
+  // ST2098_2_2018 checks completed, change validation constraint set to
   // kConstraints_set_Cinema_ST429_18_2019 Note that ST429_18_2019 is a super
   // set of ST2098_2_2018 and the preceding checks are required to validate
   // bitstream against ST429_18_2019
@@ -6448,7 +6448,7 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
     }
   }
 
-  // ST2098_2_2019 checks completed, change validation constriant set to
+  // ST2098_2_2019 checks completed, change validation constraint set to
   // kConstraints_set_IMF_ST2067_201_2019 Note that ST2067_201_2019 is a super
   // set of ST2098_2_2019 and the preceding ST2098_2_2019 checks are required to
   // validate bitstream against ST2067_201_2019
@@ -6791,7 +6791,7 @@ iabError IABObjectZoneDefinition19::Serialize(std::ostream &outStream) {
     zone19SubBlocks_[i]->Serialize(elementPayloadWriter_);
   }
 
-  // Current specificaion v4.34 does not require alingment post Zone19?
+  // Current specificaion v4.34 does not require alignment post Zone19?
   // Strongly suggest to add alignment to 25CSS group
   // I am adding alignment in anticipation, as not having it would
   // mean that DLC element may not be byte aligned, causing issues!
@@ -6910,7 +6910,7 @@ bool IABObjectZoneDefinition19::Validate(
     }
   }
 
-  // ST2098_2_2018 checks completed, change validation constriant set to
+  // ST2098_2_2018 checks completed, change validation constraint set to
   // kConstraints_set_Cinema_ST429_18_2019 Note that ST429_18_2019 is a super
   // set of ST2098_2_2018 and the preceding checks are required to validate
   // bitstream against ST429_18_2019
@@ -7570,7 +7570,7 @@ iabError IABAudioDataDLC::Serialize(std::ostream &outStream) {
                                                   // residual samples
         int32_t residualValue = 0;      // Residual value, as-is retrieved
         uint32_t residualMagnitude = 0; // Stores residual magnitude
-        uint1_t residualSign = 0; // 1-bit sign, 0 == postive, 1 == negative
+        uint1_t residualSign = 0; // 1-bit sign, 0 == positive, 1 == negative
 
         for (uint32_t i = 0; i < subBlockSize; i++) {
           residualValue = *pResiduals++;
@@ -7645,7 +7645,7 @@ iabError IABAudioDataDLC::Serialize(std::ostream &outStream) {
                                                     // of residual samples
           int32_t residualValue = 0;      // Residual value, as-is retrieved
           uint32_t residualMagnitude = 0; // Stores residual magnitude
-          uint1_t residualSign = 0; // 1-bit sign, 0 == postive, 1 == negative
+          uint1_t residualSign = 0; // 1-bit sign, 0 == positive, 1 == negative
 
           for (uint32_t i = 0; i < subBlockSize; i++) {
             residualValue = *pResiduals++;
@@ -7731,8 +7731,8 @@ iabError IABAudioDataDLC::DecodeDLCToMonoPCMInternal(
   //
   uint32_t dlcNumPCMSamples = dlcNumDLCSubBlocks_ * dlcBlockLength_;
 
-  // dlcBlockLength_ is initilized based on 48k sampling rate. As a result.
-  // dlcNumPCMSamples is caculated based on 48k at this point.
+  // dlcBlockLength_ is initialized based on 48k sampling rate. As a result.
+  // dlcNumPCMSamples is calculated based on 48k at this point.
   //
   // For 96k DLC element, and when decoding to 96k output, do (dlcNumPCMSamples
   // *= 2). Otherwise, decoded sampling rate remains at 48k
@@ -7744,7 +7744,7 @@ iabError IABAudioDataDLC::DecodeDLCToMonoPCMInternal(
   // Check iSampleCount against
   // 1. ST2098-2, and also
   // 2. requested sample rate
-  // Requested iSampleCount must be euqal to resolved decoded samples
+  // Requested iSampleCount must be equal to resolved decoded samples
   //
   if (iSampleCount != dlcNumPCMSamples) {
     return kIABArgumentIncorrectDLCSampleCount;
@@ -7948,7 +7948,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
           pcmResidualsSubBlock
               ->getResiduals();  // Get pointer to beginning of residual samples
       int32_t residualValue = 0; // Residual value, as-is retrieved
-      uint8_t residualSign = 0;  // 1-bit sign, 0 == postive, 1 == negative
+      uint8_t residualSign = 0;  // 1-bit sign, 0 == positive, 1 == negative
 
       for (uint32_t i = 0; i < subBlockSize; i++) {
         if (bitDepth == 0) {
@@ -8002,7 +8002,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
 
       for (uint32_t i = 0; i < subBlockSize; i++) {
         int32_t remainder = 0; // Residual value, as-is retrieved
-        char residualSign = 1; // 1-bit sign, 0 == postive (maps to 1 for DLC
+        char residualSign = 1; // 1-bit sign, 0 == positive (maps to 1 for DLC
                                // lib), 1 == negative (maps to -1 for DLC lib)
         int32_t quotient = 0;
 
@@ -8128,7 +8128,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
             pcmResidualsSubBlock->getResiduals(); // Get pointer to beginning of
                                                   // residual samples
         int32_t residualValue = 0; // Residual value, as-is retrieved
-        uint8_t residualSign = 0;  // 1-bit sign, 0 == postive, 1 == negative
+        uint8_t residualSign = 0;  // 1-bit sign, 0 == positive, 1 == negative
 
         for (uint32_t i = 0; i < subBlockSize; i++) {
 
@@ -8158,7 +8158,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
       }
       // If encoded using Rice/Golomb entropy compression
       else {
-        // Note that this block of 96KHz code has not beed tested since there is
+        // Note that this block of 96KHz code has not been tested since there is
         // no 96KHz bitstream available Initialise residual block to Rice type
         audioData_.initDLCSubBlock96(n, dlc::eCodeType_RICE_CODE_TYPE,
                                      (dlcBlockLength_ * 2));
@@ -8184,7 +8184,7 @@ iabError IABAudioDataDLC::DeSerialize(StreamReader &streamReader) {
 
         for (uint32_t i = 0; i < subBlockSize; i++) {
           int32_t remainder = 0; // Residual value, as-is retrieved
-          char residualSign = 1; // 1-bit sign, 0 == postive (maps to 1 for DLC
+          char residualSign = 1; // 1-bit sign, 0 == positive (maps to 1 for DLC
                                  // lib), 1 == negative (maps to -1 for DLC lib)
           int32_t quotient = 0;
 
@@ -8393,7 +8393,7 @@ bool IABAudioDataDLC::Validate(IABEventHandler &iEvenHandler,
     }
   }
 
-  // ST2098_2_2019 checks completed, change validation constriant set to
+  // ST2098_2_2019 checks completed, change validation constraint set to
   // kConstraints_set_IMF_ST2067_201_2019 Note that ST2067_201_2019 is a super
   // set of ST2098_2_2019 and the preceding ST2098_2_2019 checks are required to
   // validate bitstream against ST2067_201_2019
@@ -8433,7 +8433,7 @@ IABAudioDataPCM::IABAudioDataPCM(IABFrameRateType iFrameRateCode,
   unpackedPCM_ = nullptr;
 
   // Set per-sample byte count per iBitDepth
-  numBytePerSample_ = 3; // deafult to 24-bit / 3 bytes, unless ...
+  numBytePerSample_ = 3; // default to 24-bit / 3 bytes, unless ...
   if (bitDepthCode_ == kIABBitDepth_16Bit) {
     numBytePerSample_ = 2;
   }
@@ -8758,7 +8758,7 @@ bool IABAudioDataPCM::Validate(IABEventHandler &iEvenHandler,
     }
   }
 
-  // ST2098_2_2018 checks completed, change validation constriant set to
+  // ST2098_2_2018 checks completed, change validation constraint set to
   // kConstraints_set_Cinema_ST429_18_2019 Note that ST429_18_2019 is a super
   // set of ST2098_2_2018 and the preceding checks are required to validate
   // bitstream against ST429_18_2019

@@ -63,7 +63,7 @@ namespace ImmersiveAudioBitstream {
  *
  * The following APIs are offered as helper/utility/short-cut. However, the
  * helper APIs cover only limited and constrained constructs and use scenarios.
- * Due to the nature of infinite diversity in content creation, the usefullness
+ * Due to the nature of infinite diversity in content creation, the usefulness
  * and scope of helper APIs is likely to be limited and therefore may not meet
  * the specific needs of all clients, both in parameter values and constructed
  * hierarchy. GetNextUniqueMetaID() - Returns a unique meta ID (only if caller
@@ -126,10 +126,10 @@ public:
   /**
    * Set the frame rate for IAB packer.
    *
-   * Note - IABPackerInterface::SetFrameRate() API is designed te be used during
+   * Note - IABPackerInterface::SetFrameRate() API is designed to be used during
    * initialization of IABPacker instance.
    *
-   * It is not recommeded to change the frame rate of an IABPacker instance in
+   * It is not recommended to change the frame rate of an IABPacker instance in
    * the middle of its life cycle, even for use cases such as repurposing.
    * Instead, it is recommended that an IABPacker instance is created for a
    * single IAB stream/frame, and deleted after completion of stream/frame.
@@ -159,7 +159,7 @@ public:
    * API for caller to get access to internal IABFrame for directly
    * updating/modifying sub-elements and their lower level sub-elements if
    * present. Modification can be performed in-situ. Refer to APIs contained in
-   * "IABElementsAPI.h" for upating/modifying IAB elements of various types.
+   * "IABElementsAPI.h" for updating/modifying IAB elements of various types.
    *
    * The API gives caller the ability to update/modify directly IABFrame before
    * calling PackIABFrame() for packing. It offers high flexibity that is
@@ -253,7 +253,7 @@ public:
    * @param[in] iBedID meta ID for the bed element.
    * @param[in] iBedLayout layout for the bed element.
    * @param[in] iAudioIDs Channel composition list and their mapping to
-   * corrsponding Audio IDs.
+   * corresponding Audio IDs.
    * @param[out] oBedDefinition pointer to the created bed element.
    *
    * @return \link iabError \endlink if no errors. Other values indicate an
@@ -282,7 +282,7 @@ public:
    *
    * @param[in] iObjectID meta ID for the object element.
    * @param[in] iBedLayout layout for the bed element.
-   * @param[in] iAudioDataID corrsponding Audio ID.
+   * @param[in] iAudioDataID corresponding Audio ID.
    * @param[out] oObjectDefinition pointer reference to the created object
    * element.
    *
@@ -371,7 +371,7 @@ public:
    *
    * @param[in] iAuthoringToolInfoString string with authoring tool information.
    * The packer only checks that the string is not empty and does not validate
-   * its content. The caller is responsibile for ensuring that the string is
+   * its content. The caller is responsible for ensuring that the string is
    * constructed correctly per 2098-2 specification.
    *
    * @return \link iabError \endlink if no errors. Other values indicate an
@@ -391,10 +391,10 @@ public:
    *
    * @param[in] iUserID SMPTE-Administered Universal Label.
    * matches the length of a SMPTE-Administered Universal Label and does not
-   * validate its content. The caller is responsibile for ensuring that the
+   * validate its content. The caller is responsible for ensuring that the
    * string is constructed correctly per 2098-2 specification.
    * @param[in] iUserDataBytes user data bytes. The packer only checks that the
-   * vector size is not empty and the caller is responsibile for ensuring that
+   * vector size is not empty and the caller is responsible for ensuring that
    * the data block is constructed correctly per 2098-2 specification.
    *
    * @return \link iabError \endlink if no errors. Other values indicate an

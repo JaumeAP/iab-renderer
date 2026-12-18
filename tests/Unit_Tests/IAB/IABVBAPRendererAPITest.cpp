@@ -178,7 +178,7 @@ protected:
     // object contains 0 extended source, expect error
     CHECK((kVBAPNoExtendedSourceError) == (renderer_->RenderObject(object)));
 
-    // Add the entended source, as the single on-dome source, to object
+    // Add the intended source, as the single on-dome source, to object
     object->extendedSources_.push_back(*extendedSource);
 
     // With 1 extended source added, expect no error

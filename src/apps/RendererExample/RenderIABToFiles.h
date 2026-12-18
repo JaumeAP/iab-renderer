@@ -225,13 +225,13 @@ private:
   // Number of samples per rendered output channel for current frame, derived
   // from frame rate and sample rate of current parsed IAB frame In practice,
   // the entire bitstream is expected to have fixed sample rate and frame rate,
-  // so frame sample count should stay the same throughtout
+  // so frame sample count should stay the same throughout
   IABRenderedOutputSampleCountType iabFrameSampleCount_;
 
   // This map provides output file information including channel name, rendered
-  // output index and wav writter Map key is the rendered output channel index.
-  // Map value is a struture containing channel name and wav writer pointer This
-  // map is created from configuration speaker list during IABRenderer
+  // output index and wav written Map key is the rendered output channel index.
+  // Map value is a structure containing channel name and wav writer pointer
+  // This map is created from configuration speaker list during IABRenderer
   // initialisation and is used to access the correct channel when writing
   // rendered samples to wav files.
   std::map<int32_t, OutputFileInfo> outputFileMap_;

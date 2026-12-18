@@ -196,13 +196,13 @@ public:
   /**
    * Sets frame rate code to the IABFrame parameter.
    *
-   * Note - IABFrameInterface::SetFrameRate() API is designed te be used during
+   * Note - IABFrameInterface::SetFrameRate() API is designed to be used during
    * initialization of IABFrame instance. It does not update frame rate for any
    * of the sub-elements contained in the IABFrame instance.
    *
-   * !Caution - For IABFrame instances that are contructed or partially
+   * !Caution - For IABFrame instances that are constructed or partially
    * constructed with sub-elements, changing frame rate using SetFrameRate()
-   * likely results in mis-alignment between frame rate code at IABFrame level,
+   * likely results in misalignment between frame rate code at IABFrame level,
    * and frame rates of its sub-elements. Do not use it in this manner.
    *
    * @memberof IABFrameInterface
@@ -396,7 +396,7 @@ public:
    * De-serializes an IAB frame from input stream.
    * For IAB parsing application, an IABframe instance is constructed on
    * std::istream. Upon construction, a valid bitstream reader is instantiated.
-   * DeSerialize() parses the input bitstream using the reader and contructed
+   * DeSerialize() parses the input bitstream using the reader and constructed
    * the IABFrame content from parsed elements and data fields.
    *
    * For an IABFrame instance without a valid bitstream reader,
@@ -681,7 +681,7 @@ public:
   // Setters and Getters
 
   /**
-   * Gets metadata ID of current bed defintion element.
+   * Gets metadata ID of current bed definition element.
    *
    * @memberof IABBedDefinitionInterface
    *
@@ -834,7 +834,7 @@ public:
   /**
    * Gets elements (sub-elements) contained in this element.
    * See SMPTE Immersive Audio Bitstream specification document for types of
-   * sub-element allowed within a bed definiton element.
+   * sub-element allowed within a bed definition element.
    *
    * @memberof IABBedDefinitionInterface
    *
@@ -847,7 +847,7 @@ public:
   /**
    * Sets elements (sub-elements) contained in this element.
    * See SMPTE Immersive Audio Bitstream specification document for types of
-   * sub-element allowed within a bed definiton element.
+   * sub-element allowed within a bed definition element.
    *
    * @warning Deletion of sub-element instance may occur if client calls API
    * more than once.
@@ -1719,7 +1719,7 @@ public:
   /**
    * Gets elements (sub-elements) contained in this element.
    * See SMPTE Immersive Audio Bitstream specification document for types of
-   * sub-element allowed within a object definiton element.
+   * sub-element allowed within a object definition element.
    *
    * @memberof IABObjectDefinitionInterface
    *
@@ -1732,7 +1732,7 @@ public:
   /**
    * Sets elements (sub-elements) contained in this element.
    * See SMPTE Immersive Audio Bitstream specification document for types of
-   * sub-element allowed within a object definiton element.
+   * sub-element allowed within a object definition element.
    *
    * @warning Deletion of sub-element instance may occur if client calls API
    * more than once.
@@ -2059,8 +2059,8 @@ public:
    *
    * @memberof IABAuthoringToolInfoInterface
    *
-   * @param[out] oAuthoringToolURI pointer (by refernce) to NULL-terminated
-   * authroing tool info text.
+   * @param[out] oAuthoringToolURI pointer (by reference) to NULL-terminated
+   * authoring tool info text.
    *
    */
   virtual void GetAuthoringToolInfo(const char *&oAuthoringToolURI) const = 0;
@@ -2072,7 +2072,7 @@ public:
    * @memberof IABAuthoringToolInfoInterface
    *
    * @param[in] iAuthoringToolURI pointer to client defined, NULL-terminated
-   * authroing tool info text.
+   * authoring tool info text.
    *
    * @returns \link kIABNoError \endlink if no errors. Other values indicate an
    * error.

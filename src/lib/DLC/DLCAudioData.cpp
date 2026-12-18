@@ -341,7 +341,7 @@ char RiceResidual::getSign() const { return this->sign_; }
 void RiceResidual::setSign(char iSign) {
   if (iSign == 0) {
     throw std::out_of_range("The sign of the remainder must be set by a "
-                            "striclty positive or negative integer.");
+                            "strictly positive or negative integer.");
   }
 
   this->sign_ = iSign > 0 ? 1 : -1;

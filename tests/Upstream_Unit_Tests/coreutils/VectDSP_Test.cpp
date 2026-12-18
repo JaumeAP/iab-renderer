@@ -474,7 +474,7 @@ TEST_CASE("VectDSP.VectDSPCase_Fill") {
     fillBuffer[i] = (float)i * 0.25f;
   }
 
-  // Filll length = 0, expect no change to buffer
+  // Fill length = 0, expect no change to buffer
   nonAccelerated->fill(fillValue, fillBuffer, 0);
 
   // Check 3 sample points
@@ -547,7 +547,7 @@ TEST_CASE("VectDSP.VectDSPCase_Fill") {
     fillBuffer[i] = (float)i * 0.25f;
   }
 
-  // Filll length = 0, expect no change to buffer
+  // Fill length = 0, expect no change to buffer
   macAccelerated->fill(fillValue, fillBuffer, 0);
 
   // Check 3 sample points
