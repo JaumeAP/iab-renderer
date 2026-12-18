@@ -207,6 +207,56 @@ std::size_t ActiveChannels(ChannelEnergy const &iEnergy) {
 
 using Buffers = std::vector<std::vector<float>>;
 
+Buffers MakeBuffers(uint32_t iChannels) {
+  return Buffers(iChannels, std::vector<float>(kFrameSamples, 0.0f));
+}
+
+std::vector<float *> PointersTo(Buffers &ioBuffers) {
+  std::vector<float *> pointers;
+  for (std::vector<float> &buffer : ioBuffers) {
+    pointers.push_back(buffer.data());
+  }
+  return pointers;
+}
+
+// The float-frame multi-thread render of one object with the given pan.
+Buffers RenderFloatObject(IABFloatPan const &iPan) {
+  auto config = LoadConfig();
+  std::unique_ptr<IABRendererMTInterface, void (*)(IABRendererMTInterface *)>
+      renderer(IABRendererMTInterface::Create(*config, 1, false),
+               &IABRendererMTInterface::Delete);
+  uint32_t const outputs = renderer->GetOutputChannelCount();
+  Buffers buffers = MakeBuffers(outputs);
+  std::vector<float *> pointers = PointersTo(buffers);
+  std::vector<float> samples(kFrameSamples);
+  for (uint32_t s = 0; s < kFrameSamples; ++s) {
+    samples[s] = Sample(s);
+  }
+  IABFloatFrame frame;
+  IABFloatObject object;
+  object.metadataId = 1;
+  object.samples = samples.data();
+  object.pans.assign(kSubBlocks, iPan);
+  frame.objects.push_back(object);
+  CHECK((kIABNoError) ==
+        (renderer->RenderFloatFrame(
+            frame, pointers.data(),
+            static_cast<IABRenderedOutputChannelCountType>(outputs),
+            kFrameSamples)));
+  return buffers;
+}
+
+// The remapped centre channel: the left and right sources, each scaled by its
+// bed channel gain and its remap coefficient. A silent right source adds
+// nothing.
+double ExpectedRemap(uint32_t iSample, bool iSilentRight) {
+  double const left = double(LeftSample(iSample)) * kLeftGain * kLeftCoeff;
+  double const right =
+      iSilentRight ? 0.0
+                   : double(RightSample(iSample)) * kRightGain * kRightCoeff;
+  return left + right;
+}
+
 Buffers RenderBuffersSingleThread(IABFrameInterface *iFrame,
                                   std::string const &iConfig = c916cfg) {
   auto config = LoadConfig(iConfig);
@@ -214,12 +264,8 @@ Buffers RenderBuffersSingleThread(IABFrameInterface *iFrame,
       renderer(IABRendererInterface::Create(*config),
                &IABRendererInterface::Delete);
   uint32_t const outputs = renderer->GetOutputChannelCount();
-  std::vector<std::vector<float>> buffers(
-      outputs, std::vector<float>(kFrameSamples, 0.0f));
-  std::vector<float *> pointers(outputs);
-  for (uint32_t c = 0; c < outputs; ++c) {
-    pointers[c] = buffers[c].data();
-  }
+  Buffers buffers = MakeBuffers(outputs);
+  std::vector<float *> pointers = PointersTo(buffers);
   std::unique_ptr<IABFrameInterface, void (*)(IABFrameInterface *)> const frame(
       iFrame, &IABFrameInterface::Delete);
   IABRenderedOutputSampleCountType rendered = 0;
@@ -239,12 +285,8 @@ Buffers RenderBuffersMultiThread(IABFrameInterface *iFrame,
       renderer(IABRendererMTInterface::Create(*config, iThreads, false),
                &IABRendererMTInterface::Delete);
   uint32_t const outputs = renderer->GetOutputChannelCount();
-  std::vector<std::vector<float>> buffers(
-      outputs, std::vector<float>(kFrameSamples, 0.0f));
-  std::vector<float *> pointers(outputs);
-  for (uint32_t c = 0; c < outputs; ++c) {
-    pointers[c] = buffers[c].data();
-  }
+  Buffers buffers = MakeBuffers(outputs);
+  std::vector<float *> pointers = PointersTo(buffers);
   std::unique_ptr<IABFrameInterface, void (*)(IABFrameInterface *)> const frame(
       iFrame, &IABFrameInterface::Delete);
   CHECK((kIABNoError) ==
@@ -332,8 +374,7 @@ TEST_CASE("IABRendererSceneTests: "
     ChannelEnergy const energy = Energy(out);
     double expectedEnergy = 0;
     for (uint32_t s = 0; s < kFrameSamples; ++s) {
-      double const v = double(LeftSample(s)) * kLeftGain * kLeftCoeff +
-                       double(RightSample(s)) * kRightGain * kRightCoeff;
+      double const v = ExpectedRemap(s, false);
       expectedEnergy += v * v;
     }
     // The remapped signal is on one output channel and nowhere else.
@@ -344,8 +385,7 @@ TEST_CASE("IABRendererSceneTests: "
       }
       matching++;
       for (uint32_t s = 0; s < kFrameSamples; ++s) {
-        double const v = double(LeftSample(s)) * kLeftGain * kLeftCoeff +
-                         double(RightSample(s)) * kRightGain * kRightCoeff;
+        double const v = ExpectedRemap(s, false);
         INFO(SelfcheckFormat("renderer %d, sample %u", renderer, s));
         CHECK((std::fabs(out[c][s] - v)) <= (1e-4));
       }
@@ -357,38 +397,13 @@ TEST_CASE("IABRendererSceneTests: "
 
 TEST_CASE("IABRendererSceneTests: "
           "AFloatObjectWithASnapToleranceOfOneMovesOntoOneSpeaker") {
-  auto config = LoadConfig();
-  std::unique_ptr<IABRendererMTInterface, void (*)(IABRendererMTInterface *)>
-      renderer(IABRendererMTInterface::Create(*config, 1, false),
-               &IABRendererMTInterface::Delete);
-  uint32_t const outputs = renderer->GetOutputChannelCount();
-  Buffers buffers(outputs, std::vector<float>(kFrameSamples, 0.0f));
-  std::vector<float *> pointers(outputs);
-  for (uint32_t c = 0; c < outputs; ++c) {
-    pointers[c] = buffers[c].data();
-  }
-  std::vector<float> samples(kFrameSamples);
-  for (uint32_t s = 0; s < kFrameSamples; ++s) {
-    samples[s] = Sample(s);
-  }
-  IABFloatFrame frame;
-  IABFloatObject object;
-  object.metadataId = 1;
-  object.samples = samples.data();
   IABFloatPan pan;
   pan.x = 0.3f;
   pan.y = 0.6f;
   pan.z = 0.0f;
   pan.snap = true;
   pan.snapTolerance = 1.0f;
-  object.pans.assign(kSubBlocks, pan);
-  frame.objects.push_back(object);
-  CHECK((kIABNoError) ==
-        (renderer->RenderFloatFrame(
-            frame, pointers.data(),
-            static_cast<IABRenderedOutputChannelCountType>(outputs),
-            kFrameSamples)));
-  CHECK((ActiveChannels(Energy(buffers))) == (1u));
+  CHECK((ActiveChannels(Energy(RenderFloatObject(pan)))) == (1u));
 }
 
 TEST_CASE("IABRendererSceneTests: "
@@ -418,20 +433,21 @@ TEST_CASE("IABRendererSceneTests: "
 TEST_CASE("IABRendererSceneTests: "
           "ASourceChannelWithNoAudioIsSilentInTheRemap") {
   // The renderer must clear the buffer of a source channel that has no audio
-  // element: fill the heap with a value first, so a buffer that is not cleared
-  // shows it.
+  // element. A block of the same size is filled and freed first, so that a
+  // buffer that is not cleared very likely shows it (best effort: the allocator
+  // may not reuse the block; the energy check below holds either way).
   for (int const renderer : kRenderers) {
     {
       std::vector<float> dirt(std::size_t{2} * kFrameSamples, 1.0f);
       // Read it through a volatile, so the allocation is not optimized away.
       volatile float const sink = dirt[kFrameSamples];
-      CHECK((sink) == (1.0f));
+      static_cast<void>(sink);
     }
     Buffers const out = RenderWith(
         renderer, BuildRemapFrame(kIABChannelID_Center, 1.0f, true), c916cfg);
     double expectedEnergy = 0;
     for (uint32_t s = 0; s < kFrameSamples; ++s) {
-      double const v = double(LeftSample(s)) * kLeftGain * kLeftCoeff;
+      double const v = ExpectedRemap(s, true);
       expectedEnergy += v * v;
     }
     std::size_t matching = 0;
