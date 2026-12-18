@@ -1099,10 +1099,10 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
       isToContinue = iEvenHandler.Handle(iValidationIssue);
       break;
     }
-  }
-
-  if (!isToContinue) {
-    return isToContinue;
+    // Honour a stop request before the next sub-element is validated
+    if (!isToContinue) {
+      return isToContinue;
+    }
   }
 
   // ST2098_2_2018 checks completed, change validation constraint set to

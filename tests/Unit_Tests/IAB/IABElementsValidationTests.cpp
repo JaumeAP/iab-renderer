@@ -376,3 +376,22 @@ TEST_CASE("IABElementsValidationTests: ARemapSubBlockWithTwoBadDestinations") {
                     ValidationIssue &i) { return subBlock.Validate(h, i); },
                 {{11013, 0}, {11013, 0}, {11013, 3}, {11013, 3}});
 }
+
+TEST_CASE(
+    "IABElementsValidationTests: AFrameStopsAtTheFirstSubElementThatStops") {
+  IABFrame frame;
+  // The frame owns the sub-elements.
+  std::vector<IABElement *> subElements;
+  for (int n = 0; n < 2; n++) {
+    auto *pcm = new IABAudioDataPCM(kIABFrameRate_24FPS, kIABSampleRate_48000Hz,
+                                    kIABBitDepth_24Bit);
+    pcm->SetAudioDataID(0);
+    subElements.push_back(pcm);
+  }
+  REQUIRE(frame.SetSubElements(subElements) == kIABNoError);
+  CheckScenario(
+      [&](IABEventHandler &h, ValidationIssue &i) {
+        return frame.Validate(h, i);
+      },
+      {{10058, 0}, {10060, 1}, {10058, 3}, {10058, 0}, {10060, 1}, {10058, 3}});
+}
