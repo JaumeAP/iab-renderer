@@ -41,6 +41,8 @@ bool gFewerLater = false;
 bool gPcm = false;
 // Frames Render renders (VBAPCacheResetKeepsTheRender sets more).
 uint32_t gFrames = 3;
+// The object of Objects() that gEmptyPans leaves without pan sub-blocks.
+constexpr uint32_t kEmptyPanObject = 5;
 // When set, one object of the frame has no pan sub-blocks, which the renderer
 // refuses (ErrorFrameIsRefused).
 bool gEmptyPans = false;
@@ -66,6 +68,7 @@ private:
 // The objects of the test: distinct positions, one with spread, one with snap,
 // one with zone gains, one decorrelated.
 std::vector<ObjectSpec> Objects(uint32_t iFrame) {
+  static_assert(kEmptyPanObject < 16, "the refused object must exist");
   std::vector<ObjectSpec> objects;
   for (uint32_t j = 0; j < 16; ++j) {
     float const t = 0.05f * static_cast<float>(iFrame);
@@ -197,7 +200,8 @@ IABFrameInterface *MakeFrame(uint32_t iFrame, bool iBeds, bool iObjects,
       object->SetAudioDataID(data(10 + j));
       object->SetConditionalObject(0);
       std::vector<IABObjectSubBlock *> subs;
-      for (uint32_t s = 0; s < (gEmptyPans && j == 5 ? 0u : 8u); ++s) {
+      for (uint32_t s = 0; s < (gEmptyPans && j == kEmptyPanObject ? 0u : 8u);
+           ++s) {
         IABObjectSubBlock *sub = new IABObjectSubBlock();
         FillSubBlock(specs[j], *sub);
         subs.push_back(sub);

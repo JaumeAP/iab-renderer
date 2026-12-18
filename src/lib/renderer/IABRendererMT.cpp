@@ -1303,6 +1303,9 @@ iabError IABRendererMT::RenderFrame(
   // lock mutex for adding objects and beds to job queue
   jobQueueMutex.lock();
 
+  // pushThreadJob hands the jobs out in turn from the first thread on
+  assert(threadJobCount() == 0);
+
   // The objects and beds of a float frame
   if (iFloatFrame != NULL) {
     for (std::size_t j = 0; j < iFloatFrame->objects.size(); j++) {

@@ -1543,7 +1543,8 @@ private:
   // so the last bit of some samples, changed from run to run.
   std::vector<std::queue<QueueJobParam>> threadJobQueues_;
 
-  // Queues jobParameterCarrier_ as an object or bed job of the next thread.
+  // Queues jobParameterCarrier_ as an object or bed job of thread (jobs queued
+  // so far) % threadPoolSize_.
   // Call with jobQueueMutex locked.
   void pushThreadJob();
 
