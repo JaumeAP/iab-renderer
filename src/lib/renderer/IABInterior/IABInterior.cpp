@@ -33,9 +33,17 @@
  * @file
  */
 
+#include <cstdint>
+#include <cmath>
+#include <cstddef>
 #include <cstring>
+#include <vector>
 
+#include "IABDataTypes.h"
+#include "IABErrors.h"
 #include "common/IABConstants.h"
+#include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
+#include "renderer/VBAPRenderer/VBAPRendererErrors.h"
 #include "renderer/IABInterior/IABInterior.h"
 
 namespace SMPTE {
@@ -93,6 +101,8 @@ void IABInterior::initGainTable() {
 // oVBAPExtendedSources - vector of pointers to vbap extend source
 // iabError - returns the error if any error occurs during the conversion.
 iabError IABInterior::MapExtendedSourceToVBAPExtendedSources(
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     const float &iAzimuth, const float &iElevation, const float &iRadius,
     const float &iAperture, const float &iDivergence,
     std::vector<IABVBAP::vbapRendererExtendedSource> &oVBAPExtendedSources) {
@@ -212,10 +222,10 @@ iabError IABInterior::MapExtendedSourceToVBAPExtendedSources(
       pGain = 0.0;
 
     // Normalized room side speakers
-    float nsfl = Norm_side_front_left * iabKPI / 180.0f;
-    float nsfr = Norm_side_front_right * iabKPI / 180.0f;
-    float nsrl = Norm_side_rear_left * iabKPI / 180.0f;
-    float nsrr = Norm_side_rear_right * iabKPI / 180.0f;
+    float const nsfl = Norm_side_front_left * iabKPI / 180.0f;
+    float const nsfr = Norm_side_front_right * iabKPI / 180.0f;
+    float const nsrl = Norm_side_rear_left * iabKPI / 180.0f;
+    float const nsrr = Norm_side_rear_right * iabKPI / 180.0f;
 
     // Restrict side objects to norm room side speaker locations
     if (rAzimuth < nsfr) {
@@ -291,14 +301,16 @@ void IABInterior::PutExtendedSource(
 }
 
 iabError IABInterior::CreateExtendSource(
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     const float &iElevation, const float &iAzimuth, const float &iGain,
     const float &iAperture, const float &iDivergence,
     IABVBAP::vbapRendererExtendedSource &oExtendedSource) {
   // Convert Polar back to Cartesian
-  float oX = 1.0f * cos(iElevation) * sin(iAzimuth);
-  float oY = 1.0f * cos(iElevation) * cos(iAzimuth);
-  float oZ = 1.0f * sin(iElevation);
-  IABVBAP::vbapPosition vbapPosition(oX, oY, oZ);
+  float const oX = 1.0f * cos(iElevation) * sin(iAzimuth);
+  float const oY = 1.0f * cos(iElevation) * cos(iAzimuth);
+  float const oZ = 1.0f * sin(iElevation);
+  IABVBAP::vbapPosition const vbapPosition(oX, oY, oZ);
 
   // Create a VBAP extended source
   // NOTE: freeing up this extendedSource is the responsibiltiy of the client

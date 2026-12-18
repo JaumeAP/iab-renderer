@@ -54,7 +54,9 @@
  */
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <limits>
 #include <math.h>
 #include <stdint.h>
 
@@ -99,7 +101,7 @@ namespace {
 TEST_CASE("VectDSP.VectDSPCase_Add") {
   VectDSPInterface *nonAccelerated = new VectDSP();
 
-  long length = TESTBUFFERSIZE;
+  long const length = TESTBUFFERSIZE;
   float vectorA[TESTBUFFERSIZE]; // Input vector A
   float vectorB[TESTBUFFERSIZE]; // Input vector B
   float resultsBuffer[TESTBUFFERSIZE];
@@ -212,7 +214,7 @@ TEST_CASE("VectDSP.VectDSPCase_Add") {
 TEST_CASE("VectDSP.VectDSPCase_Mult") {
   VectDSPInterface *nonAccelerated = new VectDSP();
 
-  long length = TESTBUFFERSIZE;
+  long const length = TESTBUFFERSIZE;
   float vectorA[TESTBUFFERSIZE]; // Input vector A
   float vectorB[TESTBUFFERSIZE]; // Input vector B
   float resultsBuffer[TESTBUFFERSIZE];
@@ -300,7 +302,7 @@ TEST_CASE("VectDSP.VectDSPCase_Ramp") {
 
   float cgain = 0.0f;
   float tgain = 1.0f;
-  long realRampPeriod = RAMPBUFFERSIZE;
+  long const realRampPeriod = RAMPBUFFERSIZE;
 
   float resultsBuffer[RAMPBUFFERSIZE];
 
@@ -393,12 +395,12 @@ TEST_CASE("VectDSP.VectDSPCase_Ramp") {
  */
 
 TEST_CASE("VectDSP.VectDSPCase_Fill") {
-  int32_t fillStartIndex0 = 1000; // Start index for to fill 0
-  int32_t fillStartIndexMax =
+  int32_t const fillStartIndex0 = 1000; // Start index for to fill 0
+  int32_t const fillStartIndexMax =
       2000; // start index for to fill maximum float value
-  int32_t fillStartIndexMin =
+  int32_t const fillStartIndexMin =
       3000; // Start index for to fill minumumm positive float value
-  int32_t fillStartIndexLowest =
+  int32_t const fillStartIndexLowest =
       4000; // Start index to fill most negative float value
   float fillValue0 = 0.0f;
   float fillValueMax = std::numeric_limits<float>::max();
@@ -414,7 +416,7 @@ TEST_CASE("VectDSP.VectDSPCase_Fill") {
 #endif
 
   float fillValue;
-  long fillLength = 1000;
+  long const fillLength = 1000;
   float fillBuffer[TESTBUFFERSIZE];
 
   VectDSPInterface *nonAccelerated = new VectDSP();
@@ -708,9 +710,9 @@ TEST_CASE("VectDSP.VectDSPCase_Ramp_Compare") {
       new VectDSPMacAccelerate(maxVectorSize);
   VectDSPInterface *macAcceleratedFloat = new VectDSPMacAccelerateFloat32();
 
-  float cgain = 0.1f;
-  float tgain = 0.9f;
-  long realRampPeriod = 4800;
+  float const cgain = 0.1f;
+  float const tgain = 0.9f;
+  long const realRampPeriod = 4800;
   float vgains_NonAccelerated[maxVectorSize];
   float vgains_AcceleratedDouble[maxVectorSize];
   float vgains_AcceleratedFloat[maxVectorSize];
@@ -761,7 +763,7 @@ TEST_CASE("VectDSP.VectDSPCase_Fill_Compare") {
       new VectDSPMacAccelerate(maxVectorSize);
   VectDSPInterface *macAcceleratedFloat = new VectDSPMacAccelerateFloat32();
 
-  float fill = 0.0f;
+  float const fill = 0.0f;
 
   float vgains_NonAccelerated[maxVectorSize];
   float vgains_AcceleratedDouble[maxVectorSize];

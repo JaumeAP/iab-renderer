@@ -28,17 +28,20 @@
  *======================================================================*/
 
 #include "RendererConfigUtils.h"
+#include <utility>
+#include <vector>
+#include <string>
 
 namespace RenderUtils {
 
 template <> std::vector<std::string> linize(std::string str) {
 
-  return tokenize<std::string>(str, "\n");
+  return tokenize<std::string>(std::move(str), "\n");
 }
 
 template <> std::vector<std::string> tokenize(std::string str) {
 
-  return tokenize<std::string>(str, "\t\n ");
+  return tokenize<std::string>(std::move(str), "\t\n ");
 }
 
 } // namespace RenderUtils

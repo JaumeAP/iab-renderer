@@ -33,9 +33,16 @@
  * @file
  */
 
+#include <cstddef>
+#include <cstdint>
 #include <math.h>
+#include <vector>
 
 #include "renderer/IABDecorrelation/IABDecorrelation.h"
+#include "IABDataTypes.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderutils/RenderSpeaker.h"
+#include "IABErrors.h"
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
@@ -59,6 +66,8 @@ NestedAllPassFilter::NestedAllPassFilter() {
 }
 
 // Parameterized constructor
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 NestedAllPassFilter::NestedAllPassFilter(float iGainCoeff, int32_t iDelayLength,
                                          NestedAllPassFilter *iChildAPF) {
   gainCoeff_ = iGainCoeff;
@@ -75,8 +84,12 @@ NestedAllPassFilter::~NestedAllPassFilter() {
     delete innerAPF_;
   }
 }
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 
 // NestedAllPassFilter::Reset() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 void NestedAllPassFilter::Reset() {
   // Clear delay line/buffer to 0s
   for (uint32_t i = 0; i < kNestedAllpassL2LengthMax; i++) {
@@ -275,6 +288,8 @@ void IABDecorrelation::Reset() {
 // IABDecorrelation::DecorrelateDecorOutputs() implementation
 iabError IABDecorrelation::DecorrelateDecorOutputs(
     IABSampleType **ioOutputChannels,
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     IABRenderedOutputChannelCountType iOutputChannelCount,
     IABRenderedOutputSampleCountType iOutputSampleBufferCount) {
   // Check if iOutputChannelCount is as expected.

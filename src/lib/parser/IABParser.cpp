@@ -34,15 +34,20 @@
  */
 
 #include <assert.h>
-#include <stack>
+#include <istream>
+#include <cstdint>
+#include <sstream>
+#include <map>
 #include <vector>
 #include <stdlib.h>
 
 #include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABParserAPI.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
 #include "IABUtilities.h"
 #include "parser/IABParser.h"
-#include "IABVersion.h"
 
 #define IABParserAPIHighVersion 0
 #define IABParserAPILowVersion 0
@@ -263,6 +268,8 @@ IABMaxRenderedRangeType IABParser::GetMaximumAssetsToBeRendered() {
   return maxRendered;
 }
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 iabError IABParser::GetAudioAssetFromDLC(IABAudioDataIDType iAudioDataID,
                                          uint32_t iNumSamples,
                                          int32_t *oAudioSamples) {
@@ -304,6 +311,7 @@ iabError IABParser::GetAudioAssetFromDLC(IABAudioDataIDType iAudioDataID,
   return kIABNoError;
 }
 
+namespace {
 std::map<commonErrorCodes, std::string> createErrorCodeMap() {
   std::map<commonErrorCodes, std::string> errorCodeMap;
 
@@ -421,13 +429,16 @@ std::map<commonErrorCodes, std::string> createErrorCodeMap() {
 
   return errorCodeMap;
 }
+} // namespace
 
+// The table is built once at start up from constant data.
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization,cert-err58-cpp)
 std::map<commonErrorCodes, std::string> IABParser::errorCodeMap_ =
     createErrorCodeMap();
 
 const std::string &
 IABParser::getStringForErrorCode(commonErrorCodes iErrorCode) {
-  std::map<commonErrorCodes, std::string>::iterator iter =
+  std::map<commonErrorCodes, std::string>::iterator const iter =
       this->errorCodeMap_.find(iErrorCode);
 
   if (iter != this->errorCodeMap_.end()) {

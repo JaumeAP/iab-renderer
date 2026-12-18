@@ -26,11 +26,17 @@
  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
+#include "IABDataTypes.h"
+#include "IABErrors.h"
+#include "IABElementsAPI.h"
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "common/IABElements.h"
 #include "IABUtilities.h"
+#include <cstddef>
+#include <cstdint>
+#include <sstream>
+#include <ios>
 #include <vector>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
@@ -176,8 +182,8 @@ protected:
 
     // For creation of IABBedRemapInterface and IABBedRemapSubBlockInterface
     uint8_t numRemapSubBlocks;
-    uint16_t numberDestination = 8;
-    uint16_t numberSource = 8;
+    uint16_t const numberDestination = 8;
+    uint16_t const numberSource = 8;
 
     frameRate_ = kIABFrameRate_24FPS; // 24 frames/second
     numRemapSubBlocks_ = GetIABNumSubBlocks(frameRate_);
@@ -506,7 +512,7 @@ protected:
       std::vector<IABChannelIDType>::iterator iterDest =
           destinationList_.begin();
 
-      for (uint8_t j = 0; j < numberDestination_; j++) {
+      for (uint16_t j = 0; j < numberDestination_; j++) {
         // Gain coeffiecent array for each destination channel
         IABRemapCoeff *destChannelRemapCoeff = new IABRemapCoeff();
         remapGainCoeffs.clear();
@@ -514,7 +520,7 @@ protected:
         float gain = 0.1f;
 
         // Set up some non-zero gains at 0.1f increments
-        for (uint8_t k = 0; k < numberSource_; k++) {
+        for (uint16_t k = 0; k < numberSource_; k++) {
           gainCoeff.setIABGain(gain);
           remapGainCoeffs.push_back(gainCoeff);
           gain += 0.1f;
@@ -578,7 +584,7 @@ protected:
           destinationList_.begin();
 
       // Get remap coeff array in this subBlock and verify
-      for (uint8_t j = 0; j < numberDestination_; j++) {
+      for (uint16_t j = 0; j < numberDestination_; j++) {
         REQUIRE((remapCoeffArrayParser[j] != NULL));
 
         // Check against the expected channel ID list
@@ -593,7 +599,7 @@ protected:
         // quantized values instead of comparing float directly
         float gain = 0.1f;
         IABGain iabGain;
-        for (uint8_t k = 0; k < numberSource_; k++) {
+        for (uint16_t k = 0; k < numberSource_; k++) {
           iabGain.setIABGain(gain);
           CHECK(((remapGainCoeffsParser[k] == iabGain)) == (true));
           gain += 0.1f;
@@ -648,7 +654,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end);
 
-    IABStreamPos pos = elementBuffer.tellg();
+    IABStreamPos const pos = elementBuffer.tellg();
 
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
 
@@ -686,7 +692,7 @@ protected:
 
     // Verify element size
 
-    IABStreamPos readerPos = elementReader.streamPosition();
+    IABStreamPos const readerPos = elementReader.streamPosition();
 
     bytesInStream = static_cast<IABElementSizeType>(readerPos);
 

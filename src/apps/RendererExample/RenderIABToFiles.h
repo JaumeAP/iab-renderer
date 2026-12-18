@@ -165,7 +165,7 @@ private:
   } OutputFileInfo;
 
   // Opens the specified file, creates a stream and assigns pointer to file_
-  iabError OpenInputFile(std::string iInputFileName);
+  iabError OpenInputFile(const std::string &iInputFileName);
 
   // Closes input and output files
   iabError CloseInputOutputFiles();
@@ -173,11 +173,11 @@ private:
   // Creates output mono wav file
   bool CreateOutputFilesForSpeakers(
       uint32_t iSampleRate,
-      const std::map<std::string, int32_t> iSpeakerToOutputIndexMap);
+      const std::map<std::string, int32_t> &iSpeakerToOutputIndexMap);
 
   // Creates an IAB Renderer and initialises with the specified renderer
   // configuration file
-  bool CreateAndInitializeRenderer(std::string iRendererConfigFilePath,
+  bool CreateAndInitializeRenderer(const std::string &iRendererConfigFilePath,
                                    bool iEnableMT, uint32_t iThreadPoolSize);
 
   // Writes a frame of rendered audio samples to wav files

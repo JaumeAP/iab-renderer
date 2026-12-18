@@ -3,12 +3,17 @@
 // spread, snap, zone gains and decorrelation, and a bed, over several frames
 // (the gain smoothing across frames), at 24 and 25 fps.
 
+#include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <cstddef>
 #include <memory>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
 #include "IABRendererAPI.h"
 #include "renderutils/IRendererConfiguration.h"
@@ -34,13 +39,15 @@ uint32_t const kObjects = 12;
 // The pan of object iObject in sub-block iSub of frame iFrame: moving
 // positions, one with spread, one with snap, one with zone gains, one
 // decorrelated, gains below 1.
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 IABFloatPan Pan(uint32_t iFrame, uint32_t iObject, uint32_t iSub) {
   IABFloatPan pan;
   float const t = 0.01f * static_cast<float>(iFrame * 8 + iSub);
   float const object = static_cast<float>(iObject);
   pan.x = std::fmod(0.07f * object + t, 1.0f);
   pan.y = std::fmod(0.11f * object + 0.5f * t, 1.0f);
-  pan.z = (iObject % 3) * 0.5f;
+  pan.z = static_cast<float>(iObject % 3) * 0.5f;
   pan.gain = 0.4f + 0.05f * object;
   pan.spreadX = pan.spreadY = pan.spreadZ = iObject == 1 ? 0.3f : 0.0f;
   pan.snap = iObject == 2;
@@ -53,6 +60,8 @@ IABFloatPan Pan(uint32_t iFrame, uint32_t iObject, uint32_t iSub) {
   return pan;
 }
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 float Sample(uint32_t iFrame, uint32_t iChannel, uint32_t iSample,
              uint32_t iFrameSamples) {
   double const n = double(iFrame) * iFrameSamples + iSample;
@@ -69,7 +78,7 @@ void FillSubBlock(IABFloatPan const &iPan, IABObjectSubBlock &oSub) {
   IABObjectSnap snap = IABObjectSnap();
   snap.objectSnapPresent_ = iPan.snap ? 1 : 0;
   snap.objectSnapTolerance_ =
-      static_cast<uint16_t>(iPan.snapTolerance * 4095.0f + 0.5f);
+      static_cast<uint16_t>(std::lround(iPan.snapTolerance * 4095.0f));
   IABObjectZoneGain9 zones = IABObjectZoneGain9();
   zones.objectZoneControl_ = iPan.zoneControl ? 1 : 0;
   for (int z = 0; z < 9 && iPan.zoneControl; ++z) {

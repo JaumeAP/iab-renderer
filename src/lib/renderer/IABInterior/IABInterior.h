@@ -36,6 +36,7 @@
 #ifndef __IABINTERIOR_H__
 #define __IABINTERIOR_H__
 
+#include "IABDataTypes.h"
 #include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
 
 namespace SMPTE {

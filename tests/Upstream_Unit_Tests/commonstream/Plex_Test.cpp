@@ -34,13 +34,17 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <cstdint>
+#include <fstream>
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamWriterT.h"
 #include "commonstream/bitstream/BitStreamIOHelpers.h"
+#include "commonstream/stream/StreamDefines.h"
+#include "commonstream/stream/StreamTypes.h"
 
 using namespace CommonStream;
 
+namespace {
 class Plex_Test {
 public:
   Plex_Test() { SetUp(); }
@@ -86,7 +90,7 @@ protected:
   template <uint32_t N> void TestWrite(BitStreamWriterT<std::ofstream> &bsw) {
     ReturnCode rc = CMNSTRM_OK;
 
-    Plex<N> test0(value0_);
+    Plex<N> const test0(value0_);
     rc = write(bsw, test0);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -94,7 +98,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test1(value1_);
+    Plex<N> const test1(value1_);
     rc = write(bsw, test1);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -102,7 +106,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test2(value2_);
+    Plex<N> const test2(value2_);
     rc = write(bsw, test2);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -110,7 +114,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test3(value3_);
+    Plex<N> const test3(value3_);
     rc = write(bsw, test3);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -118,7 +122,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test4(value4_);
+    Plex<N> const test4(value4_);
     rc = write(bsw, test4);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -126,7 +130,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test5(value5_);
+    Plex<N> const test5(value5_);
     rc = write(bsw, test5);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -134,7 +138,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test6(value6_);
+    Plex<N> const test6(value6_);
     rc = write(bsw, test6);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -142,7 +146,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test7(value7_);
+    Plex<N> const test7(value7_);
     rc = write(bsw, test7);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -150,7 +154,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test8(value8_);
+    Plex<N> const test8(value8_);
     rc = write(bsw, test8);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -158,7 +162,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test9(value9_);
+    Plex<N> const test9(value9_);
     rc = write(bsw, test9);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -166,7 +170,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test10(value10_);
+    Plex<N> const test10(value10_);
     rc = write(bsw, test10);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -174,7 +178,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test11(value11_);
+    Plex<N> const test11(value11_);
     rc = write(bsw, test11);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -182,7 +186,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test12(value12_);
+    Plex<N> const test12(value12_);
     rc = write(bsw, test12);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -190,7 +194,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test13(value13_);
+    Plex<N> const test13(value13_);
     rc = write(bsw, test13);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -198,7 +202,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test14(value14_);
+    Plex<N> const test14(value14_);
     rc = write(bsw, test14);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -206,7 +210,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test15(value15_);
+    Plex<N> const test15(value15_);
     rc = write(bsw, test15);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -214,7 +218,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test16(value16_);
+    Plex<N> const test16(value16_);
     rc = write(bsw, test16);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -222,7 +226,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test17(value17_);
+    Plex<N> const test17(value17_);
     rc = write(bsw, test17);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -230,7 +234,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test18(value18_);
+    Plex<N> const test18(value18_);
     rc = write(bsw, test18);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -238,7 +242,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test19(value19_);
+    Plex<N> const test19(value19_);
     rc = write(bsw, test19);
 
     REQUIRE((rc == CMNSTRM_OK));
@@ -246,7 +250,7 @@ protected:
     if (aligned_)
       bsw.align();
 
-    Plex<N> test20(value20_);
+    Plex<N> const test20(value20_);
     rc = write(bsw, test20);
 
     REQUIRE((rc == CMNSTRM_PARAMS_BAD));
@@ -559,6 +563,7 @@ private:
     //uint32_t plex8Resultvalue22_ = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000000000000000FFFFFFFFFFFFFFFF;
 #endif
 };
+} // namespace
 
 TEST_CASE_METHOD(Plex_Test, "Plex_Test.Plex_Test_Case1") {
   setByteUnaligned();

@@ -31,13 +31,16 @@
 
 #include <cfloat>
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
+#include "renderer/VBAPRenderer/VBAPRendererErrors.h"
 #include <cmath>
+#include <cstdint>
 #include <cstring>
+#include <vector>
 #include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
 
 using namespace IABVBAP;
 
+namespace {
 class IABVBAPObjectTest {
 protected:
   virtual void SetUp() {}
@@ -46,7 +49,7 @@ protected:
 
   bool TestSetterGetterAPIs() {
     // Arbitrary chnannel count, e.g. 5.1 config with a virtual top speaker
-    uint32_t channelCount = 6;
+    uint32_t const channelCount = 6;
     IABVBAP::vbapRendererObject testObject =
         IABVBAP::vbapRendererObject(channelCount);
 
@@ -100,7 +103,9 @@ protected:
 
 private:
 };
+} // namespace
 
+namespace {
 class IABVBAPObjectTest_TestAPIs_Test : public IABVBAPObjectTest {
 public:
   void TestBody();
@@ -110,6 +115,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVBAPObjectTest_TestAPIs_Test::TestBody() {
   if (!TestSetterGetterAPIs())
     return;

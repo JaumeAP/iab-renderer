@@ -4,9 +4,10 @@
 // URI, and the errors of the lookups for a speaker that is not there. The
 // configuration is the 9.1 OH soundfield of testConfig.h.
 
-#include "renderutils/RendererConfigurationFile.h"
+#include "renderutils/IRendererConfiguration.h"
 #include "renderutils/RendererConfigErrors.h"
 
+#include <catch2/catch_message.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include "selfcheck_format.h"
 #include <cstdint>
@@ -17,6 +18,7 @@
 using namespace RenderUtils;
 
 // The configuration of every test, read before it and freed after it.
+namespace {
 struct RendererConfigurationAccessors_Test {
   RendererConfigurationAccessors_Test()
       : config_(IRendererConfigurationFile::FromBuffer(
@@ -27,8 +29,11 @@ struct RendererConfigurationAccessors_Test {
   RendererConfigurationAccessors_Test &
   operator=(RendererConfigurationAccessors_Test const &) = delete;
 
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   IRendererConfigurationFile *config_;
 };
+} // namespace
 
 TEST_CASE_METHOD(RendererConfigurationAccessors_Test,
                  "RendererConfigurationAccessors_Test: "

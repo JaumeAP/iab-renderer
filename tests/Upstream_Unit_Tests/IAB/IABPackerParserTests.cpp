@@ -28,13 +28,19 @@
  *======================================================================*/
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "IABDataTypes.h"
+#include "IABErrors.h"
+#include "IABElementsAPI.h"
+#include "IABPackerAPI.h"
+#include "IABParserAPI.h"
 #include "common/IABElements.h"
-#include "packer/IABPacker.h"
-#include "parser/IABParser.h"
 
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <cstring>
+#include <sstream>
 #include <vector>
-#include <memory>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
 
@@ -81,6 +87,10 @@ protected:
     authoringToolInfo_.clear();
     userDataBytes_.clear();
 
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see.
+
+    // NOLINTNEXTLINE(misc-const-correctness)
     uint8_t *userID = userID_;
 
     for (uint8_t i = 0; i < 16; i++) {
@@ -274,7 +284,7 @@ protected:
 
     // Test IABPacker UpdateAudioSamples API
     // Update samples and run DLC encoding
-    iabError returnCode = iabPacker_->UpdateAudioSamples(audioSamplesMap);
+    const iabError returnCode = iabPacker_->UpdateAudioSamples(audioSamplesMap);
 
     // Delete temporary sample buffers
     for (iterASM = audioSamplesMap.begin(); iterASM != audioSamplesMap.end();
@@ -635,7 +645,9 @@ protected:
     uint8_t userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,
                           0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
 
-    uint8_t *srcUserID = userID;
+    const uint8_t *srcUserID = userID;
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     uint8_t *destUserID = userID_;
     for (uint8_t i = 0; i < 16; i++) {
       *destUserID++ = *srcUserID++;

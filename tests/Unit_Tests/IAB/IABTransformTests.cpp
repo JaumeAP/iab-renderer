@@ -27,15 +27,16 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
-#include <fstream> // std::ofstream
+#include <cstdint>
+#include <catch2/catch_message.hpp>
 
-#include <cfloat>
 #include <cmath>
 #include <cstring>
+#include "IABErrors.h"
 #include "common/IABConstants.h"
 #include <catch2/catch_test_macros.hpp>
+#include "renderer/IABTransform/MDAToIABCoordCvtConsts.h"
 #include "selfcheck_format.h"
-#include "renderer/IABTransform/IABTransformDataType.h"
 #include "renderer/IABTransform/IABTransform.h"
 #include "math.h"
 
@@ -154,8 +155,9 @@ protected:
   //
   void FullSweepThroughRoomTest() {
     int32_t i;
-    int32_t numPositions = sizeof IABToMDAPositionTransformTests_ /
-                           sizeof IABToMDAPositionTransformTests_[0]; // 728
+    int32_t const numPositions =
+        sizeof IABToMDAPositionTransformTests_ /
+        sizeof IABToMDAPositionTransformTests_[0]; // 728
 
     float xIn, yIn, zIn;    // input, IAB x y z coordinates
     float xOut, yOut, zOut; // output, transformed MDA x y z from DUT
@@ -241,7 +243,7 @@ protected:
   // Granuarity set by stepSpread
   //
   void FullRange1dSpreadTest() {
-    float stepSpread =
+    float const stepSpread =
         0.01f; // Set stepSpread to 0.01f. Full range contains 100 test points.
     float apertureOut, divergenceOut; // output, aperture (and divergence = 0
                                       // per current algorithm)
@@ -249,6 +251,8 @@ protected:
                                // Reverse conversion to spread1dToAperture().
 
     // Test full range of IAB 1d spread [0, 1]
+    // A fixed-step sweep in a test.
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,cert-flp30-c)
     for (float inSpread = 0.0f; inSpread <= 1.0f; (inSpread += stepSpread)) {
       CHECK((iabTransform_->TransformIAB1DSpreadToVBAPExtent(
                 inSpread, apertureOut, divergenceOut)) == (kIABNoError));
@@ -271,7 +275,7 @@ protected:
     float iab_z;
 
     for (int32_t i = 0; i < num_vertices; i++) {
-      int32_t retval = iabTransform_->TransformCartesianVBAPToIAB(
+      int32_t const retval = iabTransform_->TransformCartesianVBAPToIAB(
           vertices[i][3], vertices[i][4], vertices[i][5], iab_x, iab_y, iab_z);
 
       {
@@ -326,21 +330,22 @@ protected:
     const int32_t elevation_res = 64;
 
     for (int32_t i = 0; i < elevation_res; i++) {
-      double elevation = ((float)i) / (elevation_res - 1.0) * iabKPI / 2.0;
+      double const elevation =
+          ((float)i) / (elevation_res - 1.0) * iabKPI / 2.0;
 
-      int32_t azimuth_res =
+      int32_t const azimuth_res =
           i == (elevation_res - 1)
               ? 1
               : (int32_t)round((double)(elevation_res)*cos(elevation));
 
       for (int32_t j = 0; j < azimuth_res; j++) {
-        double azimuth = (((double)j) / azimuth_res) * 2.0 * iabKPI;
+        double const azimuth = (((double)j) / azimuth_res) * 2.0 * iabKPI;
 
         mda_x = (float)(cos(elevation) * sin(azimuth));
         mda_y = (float)(cos(elevation) * cos(azimuth));
         mda_z = (float)(sin(elevation));
 
-        int32_t retval = iabTransform_->TransformCartesianVBAPToIAB(
+        int32_t const retval = iabTransform_->TransformCartesianVBAPToIAB(
             mda_x, mda_y, mda_z, iab_x, iab_y, iab_z);
 
         {

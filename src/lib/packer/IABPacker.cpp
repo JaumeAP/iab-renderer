@@ -34,11 +34,16 @@
  */
 
 #include <assert.h>
-#include <stack>
+#include <ostream>
+#include <cstdint>
+#include <map>
 #include <vector>
 #include <stdlib.h>
 
 #include "IABDataTypes.h"
+#include "IABPackerAPI.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
 #include "IABUtilities.h"
 #include "packer/IABPacker.h"
@@ -53,6 +58,8 @@
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
+// Kept with external linkage on purpose: the version string must stay in the
+// binary. NOLINTNEXTLINE(misc-use-internal-linkage)
 const char *gpEmbeddedPckrVersionString = IAB_PACKERLIB_EMBEDDED_STRFILEVER;
 
 // ****************************************************************************
@@ -440,6 +447,8 @@ IABPacker::AddBedDefinition91OH(IABMetadataIDType iBedID,
 
 // IABPacker::AddObjectDefinition() implementation
 iabError IABPacker::AddObjectDefinition(
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     IABMetadataIDType iObjectID, IABAudioDataIDType iAudioDataID,
     IABObjectDefinitionInterface *&oObjectDefinition) {
   IABObjectDefinition *packerObjectDefinition =
@@ -487,7 +496,7 @@ iabError IABPacker::AddObjectDefinition(
     packerObjectSubBlock->SetPanInfoExists(panInfoExists);
 
     // Preset to defaults, They will be updated in every frame
-    IABGain objectGain = IABGain();
+    IABGain const objectGain = IABGain();
 
     IABObjectSnap objectSnap;
     objectSnap.objectSnapPresent_ = 0;
@@ -511,7 +520,7 @@ iabError IABPacker::AddObjectDefinition(
 
     // Set position to zero during construction. It will be updated for every
     // frame
-    CartesianPosInUnitCube objectPositionUC = CartesianPosInUnitCube();
+    CartesianPosInUnitCube const objectPositionUC = CartesianPosInUnitCube();
     packerObjectSubBlock->SetObjectGain(objectGain);
     packerObjectSubBlock->SetObjectPositionFromUnitCube(objectPositionUC);
     packerObjectSubBlock->SetObjectSnap(objectSnap);
@@ -618,7 +627,7 @@ iabError IABPacker::UpdateObjectMetaData(
   for (iterFSE = frameSbElements.begin(); iterFSE != frameSbElements.end();
        iterFSE++) {
     IABMetadataIDType objectMetaID;
-    IABObjectDefinition *objectElement =
+    IABObjectDefinition const *objectElement =
         dynamic_cast<IABObjectDefinition *>(*iterFSE);
 
     if (objectElement != nullptr) {
@@ -661,11 +670,11 @@ iabError IABPacker::UpdateObjectMetaData(
 // IABPacker::UpdateBedChannelGain() implementation
 iabError IABPacker::UpdateBedChannelGain(IABChannelIDType chanId,
                                          IABGain iChannelGain) {
-  IABBedDefinition *bedElement = nullptr;
+  IABBedDefinition const *bedElement = nullptr;
   std::vector<IABChannel *> bedChannels;
   std::vector<IABChannel *>::const_iterator iterBC;
   IABChannelIDType channelID;
-  bool found = false;
+  bool const found = false;
 
   std::vector<IABElement *> frameSbElements;
   iabPackerFrame_->GetSubElements(frameSbElements);

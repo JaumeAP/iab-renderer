@@ -35,7 +35,7 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <string>
 #include "commonstream/utils/StringUtils.h"
 
 using namespace CommonStream;
@@ -46,9 +46,9 @@ TEST_CASE("UTF8Test.UTF8TestCase") {
 
   std::wstring french(L"liberté");
 
-  std::string cstr = StringUtils::wtoutf8(chinese);
+  std::string const cstr = StringUtils::wtoutf8(chinese);
 
-  std::string fstr = StringUtils::wtoutf8(french);
+  std::string const fstr = StringUtils::wtoutf8(french);
 
   //	std::cout << "UTF-8 : French : ";
   //

@@ -27,8 +27,12 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "commonstream/rawstream/RawStream.h"
+#include "commonstream/stream/StreamDefines.h"
 #include "commonstream/stream/StreamPos.h"
+#include <cstdint>
 #include <cstring>
+#include <ios>
 
 #include "commonstream/rawstream/RawIStream.h"
 
@@ -44,7 +48,9 @@ RawIStream::RawIStream(BitCount_t bufsize) : RawStream(bufsize) {}
 RawIStream::RawIStream(const RawIStream &s2) : RawStream(s2) {}
 
 RawIStream &RawIStream::operator=(const RawIStream &s2) {
-  RawStream::operator=(s2);
+  if (this != &s2) {
+    RawStream::operator=(s2);
+  }
   return *this;
 }
 
@@ -76,12 +82,12 @@ ReturnCode RawIStream::get(char &c) {
 BitCount_t RawIStream::tellg() const { return RawStream::tell(); }
 
 ReturnCode RawIStream::seekg(IABStreamPos pos) {
-  BitCount_t bpos = static_cast<BitCount_t>(pos);
+  BitCount_t const bpos = static_cast<BitCount_t>(pos);
   return RawStream::seek(bpos);
 }
 
 ReturnCode RawIStream::seekg(IABStreamOff offs, std::ios_base::seekdir way) {
-  SBitCount_t boffs = static_cast<SBitCount_t>(offs);
+  SBitCount_t const boffs = static_cast<SBitCount_t>(offs);
   return RawStream::seek(boffs, way);
 }
 

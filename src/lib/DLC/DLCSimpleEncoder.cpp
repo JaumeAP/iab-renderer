@@ -28,7 +28,10 @@
  *======================================================================*/
 
 #include "DLC/DLCSimpleEncoder.h"
+#include "DLC/DLCCodec.h"
+#include "DLC/DLCAudioData.h"
 #include <algorithm>
+#include <cstdint>
 #include <stdexcept>
 #include <cstdlib>
 
@@ -212,7 +215,7 @@ void SimpleEncoder::encode(const int32_t *iSamples, uint32_t iSampleCount,
   // LSB positions
   int32_t shiftedInputSamplesInt[kDLCMaxFrameSize96k];
 
-  uint5_t shiftBits = oDLCData.getShiftBits();
+  uint5_t const shiftBits = oDLCData.getShiftBits();
   for (uint32_t i = 0; i < frameSize_; i++) {
     shiftedInputSamplesInt[i] = iSamples[i] >> shiftBits;
   }
@@ -459,7 +462,7 @@ SimpleEncoder::StatusCode
 SimpleEncoder::downSampling96kTo48k(int32_t *iSamples, uint32_t iSampleCount,
                                     int32_t *oSamples) {
   for (uint32_t i = 0; i < iSampleCount / 2; i++) {
-    oSamples[i] = iSamples[2 * i];
+    oSamples[i] = iSamples[2 * static_cast<size_t>(i)];
     iSamples[2 * i + 1] = 0; // Prep for upsampling back to 96k
   }
 

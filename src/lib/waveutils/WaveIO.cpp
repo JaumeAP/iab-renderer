@@ -234,6 +234,9 @@ int WAVFile::writeSamplesToFile(int numChannels, int *sampleBuffer[],
 
   int nVal;
 
+  // The pointee is written through this pointer, which clang-tidy does not see.
+
+  // NOLINTNEXTLINE(misc-const-correctness)
   char *ptrDest = tempBuf;
   char temp1, temp2, temp3;
 
@@ -255,16 +258,16 @@ int WAVFile::writeSamplesToFile(int numChannels, int *sampleBuffer[],
       nVal = *ptrCh++;
       sampleBuffer[k] = ptrCh;
 
-      temp1 = (nVal >> 24) & 0xFF;
-      temp2 = (nVal >> 16) & 0xFF;
+      temp1 = static_cast<char>((nVal >> 24) & 0xFF);
+      temp2 = static_cast<char>((nVal >> 16) & 0xFF);
 
       if (bytesPerSample == 3) {
-        *ptrDest++ = (nVal >> 8) & 0xFF;
+        *ptrDest++ = static_cast<char>((nVal >> 8) & 0xFF);
         ;
       } else if (bytesPerSample == 4) {
-        temp3 = (nVal >> 8) & 0xFF;
+        temp3 = static_cast<char>((nVal >> 8) & 0xFF);
         ;
-        *ptrDest++ = nVal & 0xFF;
+        *ptrDest++ = static_cast<char>(nVal & 0xFF);
         ;
         *ptrDest++ = temp3;
       }
@@ -273,7 +276,7 @@ int WAVFile::writeSamplesToFile(int numChannels, int *sampleBuffer[],
     }
   }
 
-  int nBytes = numChannels * numSamples * bytesPerSample;
+  const int nBytes = numChannels * numSamples * bytesPerSample;
 
   // write samples to file
   pFile->seekp(0, std::ios::end);
@@ -306,7 +309,7 @@ int WAVFile::writeZeroSamplesToFile(int numChannels, int numSamples) {
     bytesPerSample = 2;
   }
 
-  int nBytes = numChannels * numSamples * bytesPerSample;
+  const int nBytes = numChannels * numSamples * bytesPerSample;
 
   // write samples to file
   pFile->seekp(0, std::ios::end);
@@ -323,6 +326,7 @@ int WAVFile::writeZeroSamplesToFile(int numChannels, int numSamples) {
 
 /// Traits supplied by a wav file header
 ///
+namespace {
 struct wavFileTraits {
   wavFileTraits() {
     audioBegin_ = 0;
@@ -332,13 +336,26 @@ struct wavFileTraits {
     bits_ = 0;
     isFloat_ = false;
   }
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   int32_t audioBegin_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   int32_t audioEnd_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint32_t sampleRate_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint32_t channels_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint32_t bits_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   bool isFloat_;
 };
+} // namespace
 
 // ============================================================================
 // WAV File Format Stuff (Not Broadcast Wave) - this was pulled from a very
@@ -347,14 +364,17 @@ struct wavFileTraits {
 // !!! This probably should be replaced with WaveIO implementation in the
 // !!! MDA tools folder
 //
+namespace {
 typedef struct tagIFFHEAD {
   int32_t group;
   int32_t chksize;
   int32_t riff;
 
 } IFFHEAD; // 12 bytes
+} // namespace
 
 #pragma pack(push, 2)
+namespace {
 typedef struct tagWAVHEAD {
   int32_t chunkID;
   int32_t chunkSize;
@@ -367,13 +387,16 @@ typedef struct tagWAVHEAD {
   uint16_t wBitsPerSample;
 
 } WAVHEAD; // 28 bytes
+} // namespace
 #pragma pack(pop)
 
+namespace {
 typedef struct tagSNDHEAD {
   int32_t chunkID;
   int32_t chunkSize;
 
 } SNDHEAD; // 8 bytes
+} // namespace
 /// \endcond
 
 #define wavhelp_groupID 'FFIR'
@@ -383,6 +406,7 @@ typedef struct tagSNDHEAD {
 
 // This is a _very_ simple parser that works best with the standard 44-byte
 // header
+namespace {
 bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
   // file must already be opened and good
   if (!file.is_open() && !file.bad()) {
@@ -429,7 +453,8 @@ bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
     } else {
       // This wasn't it, need to move on
       offsettowavehead += wavsize + static_cast<size_t>(wavHead.chunkSize);
-      file.seekg(static_cast<std::streamoff>(offsettowavehead + headsize),
+      file.seekg(static_cast<std::streamoff>(offsettowavehead) +
+                     static_cast<std::streamoff>(headsize),
                  std::fstream::beg);
     }
   }
@@ -445,9 +470,10 @@ bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
   // Is it bigger than we expected?
 
   if (wavsize < ((unsigned)wavHead.chunkSize + chunkheadsize)) {
-    file.seekg(static_cast<std::streamoff>(
-                   headsize + offsettowavehead +
-                   static_cast<size_t>(wavHead.chunkSize) + chunkheadsize),
+    file.seekg(static_cast<std::streamoff>(headsize) +
+                   static_cast<std::streamoff>(offsettowavehead) +
+                   static_cast<std::streamoff>(wavHead.chunkSize) +
+                   static_cast<std::streamoff>(chunkheadsize),
                std::fstream::beg);
     wavsize += (static_cast<size_t>(wavHead.chunkSize) - sizeof(WAVHEAD) + 8);
   }
@@ -470,8 +496,10 @@ bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
     } else {
       // This wasn't it, need to move on
       offsettosndhead += sndsize + static_cast<size_t>(sndHead.chunkSize);
-      file.seekg(static_cast<std::streamoff>(
-                     offsettosndhead + offsettowavehead + wavsize + headsize),
+      file.seekg(static_cast<std::streamoff>(offsettosndhead) +
+                     static_cast<std::streamoff>(offsettowavehead) +
+                     static_cast<std::streamoff>(wavsize) +
+                     static_cast<std::streamoff>(headsize),
                  std::fstream::beg);
     }
   }
@@ -505,6 +533,7 @@ bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
 
   return (traits.audioEnd_ - traits.audioBegin_) >= 0 ? true : false;
 }
+} // namespace
 
 int WAVFile::readWavHeader() {
 
@@ -517,18 +546,19 @@ int WAVFile::readWavHeader() {
     }
   } else {
     std::cout << "readWavHeader fail over using original implementation"
-              << std::endl;
+              << '\n';
     pFile->seekg((WAV_DATA_CHUNKSIZE_OFFSET + 4), std::ios::beg);
   }
 
   return totalSamplesPerChannel;
 }
 
+namespace {
 void mdaPCM24BEToInt32_LE(int *pDest, char *pSrc, unsigned int pCount) {
 
   unsigned int i;
 
-  unsigned char *lSrc = (unsigned char *)pSrc;
+  const unsigned char *lSrc = (unsigned char *)pSrc;
 
   for (i = 0; i < pCount; i++) {
 
@@ -539,12 +569,16 @@ void mdaPCM24BEToInt32_LE(int *pDest, char *pSrc, unsigned int pCount) {
     pDest++;
   }
 }
+} // namespace
 
 static const double div_2147483648_ = 1.0 / 2147483648.0;
 
-static void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
-                             unsigned int count) {
-  unsigned char *src = (unsigned char *)sourceBuffer;
+namespace {
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
+                      unsigned int count) {
+  const unsigned char *src = (unsigned char *)sourceBuffer;
   float *dest = (float *)destinationBuffer;
   int temp = 0;
 
@@ -561,10 +595,11 @@ static void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
     dest += 1;
   }
 }
+} // namespace
 
 int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
                                     int numSamples) {
-  int nTotalBytes = numChannels * numSamples * 3;
+  const int nTotalBytes = numChannels * numSamples * 3;
   char *tempBuf;
 
   tempBuf = new char[static_cast<size_t>(nTotalBytes)];
@@ -575,7 +610,7 @@ int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
 
   br = pFile->gcount();
 
-  int nSamplesRead = ((int)br) / 3;
+  const int nSamplesRead = ((int)br) / 3;
 
   Int24_To_Float32(sampleBuffer, tempBuf,
                    static_cast<unsigned int>(nSamplesRead));
@@ -589,7 +624,7 @@ int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
 int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer,
                                     int numSamples) {
 
-  int nTotalBytes = numChannels * numSamples * 3;
+  const int nTotalBytes = numChannels * numSamples * 3;
   char *tempBuf;
 
   tempBuf = new char[static_cast<size_t>(nTotalBytes)];
@@ -600,7 +635,7 @@ int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer,
 
   br = pFile->gcount();
 
-  int nSamplesRead = ((int)br) / 3;
+  const int nSamplesRead = ((int)br) / 3;
 
   mdaPCM24BEToInt32_LE(sampleBuffer, tempBuf,
                        static_cast<unsigned int>(nSamplesRead));
@@ -616,8 +651,8 @@ int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer,
 void WAVFile::initBextData() {
 
   // get current time and date
-  time_t now = time(0);
-  struct tm *timeInfo = localtime(&now);
+  const time_t now = time(0);
+  const struct tm *timeInfo = localtime(&now);
 
 #if 0
 

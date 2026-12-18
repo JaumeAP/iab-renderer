@@ -27,12 +27,13 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
-#include <cfloat>
 #include <cmath>
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
+#include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
+#include "IABErrors.h"
+#include <cstdint>
 #include <cstring>
-#include "IABDataTypes.h"
+#include <vector>
 #include "renderer/IABInterior/IABInterior.h"
 
 #define RAD2DEG(x) (57.295779578f * (x))
@@ -76,6 +77,8 @@ protected:
    */
   static const float InteriorToMDAextendedSourcesTestData_[1309][12];
 
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   IABInterior iabInterior_;
 
   void PolarToCartesian(float iElevation, float iAzhimuth, float iRadius,
@@ -110,8 +113,8 @@ void IABInterior_Test_TestWithRadius_equal_to_1_Test::TestBody() {
   float elevation = 0.0f;
   float azimuth = 0.0f;
   float radius = 0.0f;
-  float aperture = 0.0f;
-  float divergence = 0.0f;
+  float const aperture = 0.0f;
+  float const divergence = 0.0f;
 
   // Reference values are calculated using the octave language from the formula
   // given here
@@ -170,8 +173,8 @@ void IABInterior_Test_TestWithRadius_less_than_1_Test::TestBody() {
   float elevation = 0.0f;
   float azimuth = 0.0f;
   float radius = 0.0f;
-  float aperture = 0.0f;
-  float divergence = 0.0f;
+  float const aperture = 0.0f;
+  float const divergence = 0.0f;
 
   // Reference values are calculated from the formula given here
 
@@ -284,8 +287,8 @@ void IABInterior_Test_TestWithRadius_greater_than_1_Test::TestBody() {
   float elevation = 0.0f;
   float azimuth = 0.0f;
   float radius = 0.0f;
-  float aperture = 0.0f;
-  float divergence = 0.0f;
+  float const aperture = 0.0f;
+  float const divergence = 0.0f;
 
   // Reference values are calculated from the formula given here
 
@@ -350,8 +353,8 @@ void IABInterior_Test_TestWithRadius_less_than_0_Test::TestBody() {
   float elevation = 0.0f;
   float azimuth = 0.0f;
   float radius = 0.0f;
-  float aperture = 0.0f;
-  float divergence = 0.0f;
+  float const aperture = 0.0f;
+  float const divergence = 0.0f;
   std::vector<IABVBAP::vbapRendererExtendedSource> extendedSources;
 
   // Test radius error condition using negative radius value of -0.5f
@@ -389,11 +392,12 @@ public:
 void IABInterior_Test_TestWithTableData_Test::TestBody() {
   std::vector<IABVBAP::vbapRendererExtendedSource> extendedSources;
   float oX, oY, oZ;
-  float aperture = 0.0f, divergence = 0.0f;
+  const float aperture = 0.0f, divergence = 0.0f;
 
-  uint32_t start = 0, end = sizeof(InteriorToMDAextendedSourcesTestData_) /
-                            sizeof(InteriorToMDAextendedSourcesTestData_
-                                       [IABInterior::eLeftNormObject]);
+  const uint32_t start = 0,
+                 end = sizeof(InteriorToMDAextendedSourcesTestData_) /
+                       sizeof(InteriorToMDAextendedSourcesTestData_
+                                  [IABInterior::eLeftNormObject]);
 
   for (uint32_t row = start; row < end; row++) {
     CHECK(

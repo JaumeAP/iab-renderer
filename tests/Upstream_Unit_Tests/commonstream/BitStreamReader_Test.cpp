@@ -28,7 +28,7 @@
  *======================================================================*/
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <cstdint>
 #include <fstream>
 
 #include "commonstream/bitstream/BitStreamReaderT.h"
@@ -36,6 +36,7 @@
 
 using namespace CommonStream;
 
+namespace {
 class BitStreamReader_ReadTest {
 
 protected:
@@ -113,6 +114,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitStreamReader_ReadTest,
                  "BitStreamReader_ReadTest.BitStreamReader_Case1") {

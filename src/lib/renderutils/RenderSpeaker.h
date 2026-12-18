@@ -68,8 +68,8 @@ class RenderSpeaker {
 
 public:
   // Constructor
-  RenderSpeaker(const std::string pName, int32_t pChan, int32_t pOutputIndex,
-                float pAzimuth, float pElevation, const std::string pUri);
+  RenderSpeaker(const std::string &pName, int32_t pChan, int32_t pOutputIndex,
+                float pAzimuth, float pElevation, const std::string &pUri);
 
   virtual ~RenderSpeaker() {}
 

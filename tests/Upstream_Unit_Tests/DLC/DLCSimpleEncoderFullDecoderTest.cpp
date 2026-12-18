@@ -28,18 +28,24 @@
  *======================================================================*/
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/generators/catch_generators_range.hpp>
+#include "DLC/DLCAudioData.h"
+#include "DLC/DLCCodec.h"
 #include "DLC/DLCSimpleEncoder.h"
 #include "DLC/DLCFullDecoder.h"
+#include <cstdint>
+#include <cstddef>
 #include <map>
+#include <stdexcept>
 #include <vector>
 
 namespace {
 
 // The frame sizes at 48 kHz that ST 2098-2 specifies: the parameter of the
 // tests that take one.
+// The table is built once at start up from constant data.
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization,cert-err58-cpp)
 const std::vector<uint32_t> kFS48FrameSizes = {2000, 1920, 1600, 1000, 960,
                                                800,  500,  480,  400};
 
@@ -50,6 +56,8 @@ public:
 protected:
   // The frame size of a test that takes one (GENERATE over kFS48FrameSizes).
   uint32_t GetParam() const { return param_; }
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   uint32_t param_ = 0;
 
   void SetUp() {
@@ -76,7 +84,11 @@ protected:
     frameSizeToFrameRateMap96k_[800] = dlc::eFrameRate_120;
   }
 
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   std::map<uint32_t, dlc::FrameRate> frameSizeToFrameRateMap48k_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   std::map<uint32_t, dlc::FrameRate> frameSizeToFrameRateMap96k_;
 };
 
@@ -163,7 +175,7 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
   std::vector<int32_t> in_samples(GetParam(), 0);
   std::vector<int32_t> out_samples(in_samples.size());
 
-  uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
+  uint32_t const frameSize = static_cast<uint32_t>(in_samples.size());
 
   dlc::SimpleEncoder e;
   dlc::FullDecoder d;
@@ -205,7 +217,7 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
                  "FS48FrameSizes/SimpleEncoderFullDecoderTest.Ramp") {
   param_ = GENERATE(from_range(kFS48FrameSizes));
   std::vector<int32_t> in_samples(GetParam());
-  uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
+  uint32_t const frameSize = static_cast<uint32_t>(in_samples.size());
 
   for (uint32_t i = 0; i < in_samples.size(); i++) {
     in_samples[i] = RampSample(i);
@@ -316,11 +328,11 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
 TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
                  "FS48FrameSizes/SimpleEncoderFullDecoderTest.Silent_96k") {
   param_ = GENERATE(from_range(kFS48FrameSizes));
-  std::vector<int32_t> in_samples((2 * GetParam()),
+  std::vector<int32_t> in_samples((2 * static_cast<size_t>(GetParam())),
                                   0); // Double size for 96k tests
   std::vector<int32_t> out_samples(in_samples.size());
 
-  uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
+  uint32_t const frameSize = static_cast<uint32_t>(in_samples.size());
 
   dlc::SimpleEncoder e;
   dlc::FullDecoder d;
@@ -362,8 +374,9 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
   param_ = GENERATE(from_range(kFS48FrameSizes));
   uint32_t i = 0;
 
-  std::vector<int32_t> in_samples(2 * GetParam()); // Double size for 96k tests
-  uint32_t frameSize = static_cast<uint32_t>(in_samples.size());
+  std::vector<int32_t> in_samples(
+      2 * static_cast<size_t>(GetParam())); // Double size for 96k tests
+  uint32_t const frameSize = static_cast<uint32_t>(in_samples.size());
   std::vector<int32_t> out_samples(frameSize);
 
   // 2nd frame, continuous from the 1st frame

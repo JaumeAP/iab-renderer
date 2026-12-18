@@ -28,13 +28,16 @@
  *======================================================================*/
 
 #include "commonstream/bitstream/BitStreamReaderT.h"
+#include "commonstream/stream/StreamDefines.h"
+#include "commonstream/bitstream/BitStreamStateT.h"
 
 #include <assert.h>
+#include <fstream>
+#include <climits>
 #include <iostream>
-#include <locale>
 #include <cstring>
-#include <algorithm>
 #include <limits>
+#include <new>
 
 #if defined(_WIN32) && _MSC_VER >= 1600
 #include <codecvt>
@@ -93,7 +96,7 @@ ReturnCode BitStreamReaderT<RawIStream>::Init(const char *iBuffer,
   if (!stream_) {
     return error_ = CMNSTRM_IO_FAIL;
   }
-  ReturnCode rc = stream_->Init(iBuffer, iBufferLength);
+  ReturnCode const rc = stream_->Init(iBuffer, iBufferLength);
   if (rc) {
     return error_ = rc;
   }
@@ -124,13 +127,13 @@ BitStreamReaderT<RawIStream>::Init(const BitStreamReaderT<RawIStream> &bs2) {
   if (!stream_) {
     return error_ = CMNSTRM_IO_FAIL;
   }
-  ReturnCode rc = stream_->Init(*bs2.stream_);
+  ReturnCode const rc = stream_->Init(*bs2.stream_);
   if (rc) {
     delete stream_;
     stream_ = 0;
     return error_ = CMNSTRM_IO_FAIL;
   }
-  BitStreamStateT<RawIStream> st = bs2.getState();
+  BitStreamStateT<RawIStream> const st = bs2.getState();
   setState(st);
 
 #ifdef CMNSTRM_USE_CHECK_SUM

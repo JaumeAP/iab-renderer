@@ -33,10 +33,36 @@
  * @file
  */
 
+#include <cmath>
+#include <queue>
+#include "IABErrors.h"
+#include <cstring>
+#include <cstdint>
+#include "IABRendererAPI.h"
+#include "renderutils/IRendererConfiguration.h"
+#include <pthread.h>
+#include "renderer/IABConfigTables.h"
+#include "common/IABConstants.h"
+#include "renderer/IABDecorrelation/IABDecorrelation.h"
+#include "coreutils/Vector3.h"
+#include "renderer/IABTransform/IABTransformDataType.h"
+#include "renderutils/RenderSpeaker.h"
+#include <cstddef>
+#include "IABElementsAPI.h"
+#include <utility>
+#include <map>
+#include "renderer/ChannelGainsProcessor/ChannelGainsProcessor.h"
+#include "renderer/IABObjectZones/IABObjectZones.h"
+#include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
+#include "renderer/VBAPRenderer/VBAPRendererErrors.h"
+#include <algorithm>
+#include <string>
+#ifdef __APPLE__
+#include <pthread/qos.h>
+#endif
 #if __linux__ || __APPLE__
 
 #include <assert.h>
-#include <stack>
 #include <vector>
 #include <stdlib.h>
 #include <math.h>
@@ -49,7 +75,6 @@
 #include "IABDataTypes.h"
 #include "common/IABElements.h"
 #include "IABRendererMT.h"
-#include "IABVersion.h"
 #include "renderer/IABTransform/IABTransform.h"
 #include "IABUtilities.h"
 #include "renderer/IABInterior/IABInterior.h"
@@ -62,6 +87,8 @@
 #endif
 
 #ifdef USE_MAC_ACCELERATE
+// clang-tidy maps this to a private platform header instead of the public one.
+// NOLINTNEXTLINE(misc-include-cleaner)
 #include <Accelerate/Accelerate.h>
 #include "coreutils/VectDSPMacAccelerate.h"
 #else
@@ -80,6 +107,7 @@ namespace ImmersiveAudioBitstream {
 
 // Worker function for thread pool approach
 //
+namespace {
 void *MTRenderThreadWorker(void *iParam) {
   ThreadWorkerFunctionParam *myThreadParam =
       static_cast<ThreadWorkerFunctionParam *>(iParam);
@@ -223,6 +251,7 @@ void *MTRenderThreadWorker(void *iParam) {
   }
   return NULL;
 }
+} // namespace
 
 } // namespace ImmersiveAudioBitstream
 } // namespace SMPTE
@@ -250,6 +279,8 @@ bool IsObjectActivatedForRendering(const IABObjectDefinition *iIABObject,
     IABUseCaseType objectUseCase = kIABUseCase_NoUseCase;
     iIABObject->GetObjectUseCase(objectUseCase);
 
+    // The branches are kept separate on purpose.
+    // NOLINTNEXTLINE(bugprone-branch-clone)
     if (objectUseCase == kIABUseCase_Always) {
       // If always use - activated
       return true;
@@ -279,6 +310,8 @@ bool IsBedActivatedForRendering(const IABBedDefinition *iIABBed,
     IABUseCaseType bedUseCase = kIABUseCase_NoUseCase;
     iIABBed->GetBedUseCase(bedUseCase);
 
+    // The branches are kept separate on purpose.
+    // NOLINTNEXTLINE(bugprone-branch-clone)
     if (bedUseCase == kIABUseCase_Always) {
       // If always use - activated
       return true;
@@ -300,6 +333,8 @@ bool IsBedRemapActivatedForRendering(const IABBedRemap *iIABBedRemap,
   IABUseCaseType remapUseCase = kIABUseCase_NoUseCase;
   iIABBedRemap->GetRemapUseCase(remapUseCase);
 
+  // The branches are kept separate on purpose.
+  // NOLINTNEXTLINE(bugprone-branch-clone)
   if (remapUseCase == kIABUseCase_Always) {
     // If always use - activated (This is logically true, but practically may
     // not exist.)
@@ -606,14 +641,15 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // output back to caller in RenderIABFrame() call.
   //
   decorrOutputBuffer_ =
-      new IABSampleType[numRendererOutputChannels_ * kIABMaxFrameSampleCount];
+      new IABSampleType[static_cast<size_t>(numRendererOutputChannels_) *
+                        kIABMaxFrameSampleCount];
   decorrOutputChannelPointers_ =
       new IABSampleType *[numRendererOutputChannels_];
 
   // Set up decorr output buffer pointer array
   for (uint32_t i = 0; i < numRendererOutputChannels_; i++) {
     decorrOutputChannelPointers_[i] =
-        decorrOutputBuffer_ + i * kIABMaxFrameSampleCount;
+        decorrOutputBuffer_ + static_cast<size_t>(i) * kIABMaxFrameSampleCount;
   }
 
   // Create an IABDecorrelation instance
@@ -649,7 +685,8 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // kIABMaxAudioDataElementsInFrame48000Hz = 128, Max number of asset element
   // per frame
   assetSampleBuffer_ =
-      new IABSampleType[kIABMaxAudioDataElementsInFrame48000Hz *
+      new IABSampleType[static_cast<size_t>(
+                            kIABMaxAudioDataElementsInFrame48000Hz) *
                         kIABMaxFrameSampleCount];
   assetSampleBufferPointers_ =
       new IABSampleType *[kIABMaxAudioDataElementsInFrame48000Hz];
@@ -657,7 +694,7 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // Set up deccode asset buffer pointer array
   for (uint32_t i = 0; i < kIABMaxAudioDataElementsInFrame48000Hz; i++) {
     assetSampleBufferPointers_[i] =
-        assetSampleBuffer_ + i * kIABMaxFrameSampleCount;
+        assetSampleBuffer_ + static_cast<size_t>(i) * kIABMaxFrameSampleCount;
   }
 
   // Convert config file speaker VBAP coordinates to IAB unit cube coordinates
@@ -669,7 +706,7 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   IABValueX speakerIABPosX = 0.0f;
   IABValueX speakerIABPosY = 0.0f;
   IABValueX speakerIABPosZ = 0.0f;
-  IABTransform iabTransform;
+  const IABTransform iabTransform;
   iabError iabReturnCode = kIABNoError;
 
   std::vector<RenderUtils::RenderSpeaker>::const_iterator iter;
@@ -827,9 +864,9 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   //
   for (uint32_t i = 0; i < threadPoolSize_; i++) {
     threadFunctionParameters_[i]->threadOutput_ =
-        &threadOutputPointers_[(2 * i) * threadChannels];
+        &threadOutputPointers_[static_cast<size_t>(2 * i) * threadChannels];
     threadFunctionParameters_[i]->threadDecorrOutput_ =
-        &threadOutputPointers_[(2 * i + 1) * threadChannels];
+        &threadOutputPointers_[static_cast<size_t>(2 * i + 1) * threadChannels];
     threadFunctionParameters_[i]->wroteOutput_ = false;
     threadFunctionParameters_[i]->wroteDecorr_ = false;
     threadFunctionParameters_[i]->workedFrame_ = 0; // frames count from 1
@@ -869,9 +906,13 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // cores first and preempts them least, so no worker straggles behind the
   // frame barrier. Not a real-time policy, which a render that keeps every core
   // busy could starve the system with.
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   pthread_attr_t workerAttributes;
   pthread_attr_init(&workerAttributes);
 #ifdef __APPLE__
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   pthread_attr_set_qos_class_np(&workerAttributes, QOS_CLASS_USER_INTERACTIVE,
                                 0);
 #endif
@@ -1016,7 +1057,7 @@ iabError IABRendererMT::RenderFrame(
                                       kSubblockSize_23_97FPS_48kHz[i - 1];
     }
   } else {
-    uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
+    const uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
 
     // Set up 1st elements
     subBlockSampleCount_[0] = subBlockSampleCount;
@@ -1206,7 +1247,7 @@ iabError IABRendererMT::RenderFrame(
       } else if (kIABElementID_AudioDataFloat == elementID) {
         // Float audio data (not in ST 2098-2): nothing to decode, the renderers
         // read its samples where they are
-        IABAudioDataFloat *floatElement =
+        const IABAudioDataFloat *floatElement =
             dynamic_cast<IABAudioDataFloat *>(frameSubElements[i]);
         IABAudioDataIDType floatAudioDataID = 0;
         floatElement->GetAudioDataID(floatAudioDataID);
@@ -1334,7 +1375,7 @@ iabError IABRendererMT::RenderFrame(
     frameSubElements[i]->GetElementID(elementID);
 
     if (kIABElementID_ObjectDefinition == elementID) {
-      IABObjectDefinition *elementToRender =
+      const IABObjectDefinition *elementToRender =
           dynamic_cast<IABObjectDefinition *>(frameSubElements[i]);
 
       // Indicate object element (important)
@@ -1457,7 +1498,7 @@ iabError IABRendererMT::RenderFrame(
   // them into the frame's, in thread order (also after an error). Each thread
   // clears its outputs itself, on its first job of a later frame.
   for (uint32_t t = 0; t < threadPoolSize_; t++) {
-    ThreadWorkerFunctionParam &thread = *threadFunctionParameters_[t];
+    const ThreadWorkerFunctionParam &thread = *threadFunctionParameters_[t];
     if (thread.workedFrame_ != frameIndex_) {
       continue; // no job of this frame: what it holds is from an earlier frame,
                 // already added
@@ -1598,7 +1639,7 @@ void IABRendererMT::UpdateFrameGainsHistory() {
            frameEntityGainHistory_.begin();
        iter != frameEntityGainHistory_.end();) {
     if (!(*iter).second.touched_) {
-      std::map<uint32_t, IABGAINSPROC::EntityPastChannelGains>::iterator
+      const std::map<uint32_t, IABGAINSPROC::EntityPastChannelGains>::iterator
           tmpIter = iter;
       ++iter;
 
@@ -1628,19 +1669,35 @@ void IABRendererMT::ResetFrameGainsHistory() {
   // *****  End critical section  *****
 }
 
+namespace {
 struct candidateSpeaker {
+  // The parameter order is part of the existing interface.
+  // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
   candidateSpeaker(int32_t index, float posX, float posY, float posZ) {
     index_ = index;
     posX_ = posX;
     posY_ = posY;
     posZ_ = posZ;
+    // Plain data holder with public members.
+    // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   }
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
 
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   int32_t index_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posX_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posY_;
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   float posZ_;
 };
+} // namespace
 
 /****************************************************************************
  * IABObjectSubBlockRenderer
@@ -1766,7 +1823,7 @@ iabError IABObjectSubBlockRenderer::InitVBAPSpeakerToIABPositionMap(
   IABValueX speakerIABPosX = 0.0f;
   IABValueX speakerIABPosY = 0.0f;
   IABValueX speakerIABPosZ = 0.0f;
-  IABTransform iabTransform;
+  const IABTransform iabTransform;
   iabError iabReturnCode = kIABNoError;
 
   std::vector<RenderUtils::RenderSpeaker>::const_iterator iter;
@@ -1838,7 +1895,7 @@ void IABObjectSubBlockRenderer::PanOf(const IABFloatPan &iPan,
           ? 0.0f
           : (iPan.snapTolerance > 1.0f ? 1.0f : iPan.snapTolerance);
   oPan.snap.objectSnapTolerance_ =
-      static_cast<uint16_t>(tolerance * 4095.0f + 0.5f);
+      static_cast<uint16_t>(std::lround(tolerance * 4095.0f));
   oPan.zones = IABObjectZoneGain9();
   oPan.zones.objectZoneControl_ = iPan.zoneControl ? 1 : 0;
   for (int z = 0; z < 9 && iPan.zoneControl; z++) {
@@ -1917,7 +1974,8 @@ iabError IABObjectSubBlockRenderer::RenderSubBlockPan(
 
     // Get spread info
     objectSpread = iPan.spread;
-    IABSpreadModeType objectSpreadMode = objectSpread.getIABObjectSpreadMode();
+    const IABSpreadModeType objectSpreadMode =
+        objectSpread.getIABObjectSpreadMode();
     objectSpread.getIABObjectSpread(spreadXYZ, spreadY, spreadZ);
 
     // Check spread mode and spread values
@@ -1945,8 +2003,8 @@ iabError IABObjectSubBlockRenderer::RenderSubBlockPan(
 
       if (objectSnap.objectSnapPresent_) {
         // Convert quantized value to float range [0.0, 1.0]
-        float snapTolerance =
-            static_cast<float>((objectSnap.objectSnapTolerance_) / 4095.0f);
+        const float snapTolerance =
+            static_cast<float>(objectSnap.objectSnapTolerance_) / 4095.0f;
 
         // Find speaker that satisfies the snap criteria
         // Return value of -1 means no speaker satisfies the criteria and snap
@@ -2048,7 +2106,7 @@ iabError IABObjectSubBlockRenderer::RenderSubBlockPan(
       // Retrieve objectIABGain from sub-block
       panObjectIABGain = iPan.gain;
       // Retrieve linear gain scale factor
-      float objectGain = panObjectIABGain.getIABGain();
+      const float objectGain = panObjectIABGain.getIABGain();
       // Set it to iVbapObject
       iVbapObject->SetGain(objectGain);
 
@@ -2280,23 +2338,29 @@ iabError IABObjectRenderer::SetFrameParameter(FrameParam &iFrameParam) {
                                       kSubblockSize_23_97FPS_48kHz[i - 1];
     }
   } else {
-    uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
+    const uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
 
     // Set up 1st elements
     subBlockSampleCount_[0] = subBlockSampleCount;
     subBlockSampleStartOffset_[0] = 0;
 
     for (uint32_t i = 1; i < numPanSubBlocks_; i++) {
+      // The recursion follows the nested structure and is bounded by it.
+      // NOLINTNEXTLINE(misc-no-recursion)
       subBlockSampleCount_[i] = subBlockSampleCount;
       subBlockSampleStartOffset_[i] =
           subBlockSampleStartOffset_[i - 1] + subBlockSampleCount;
     }
   }
 
+  // The recursion follows the nested structure and is bounded by it.
+  // NOLINTNEXTLINE(misc-no-recursion)
   return kIABNoError;
 }
 
 // IABObjectRenderer::RenderIABObject() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 iabError IABObjectRenderer::RenderIABObject(
     const IABObjectDefinition &iIABObject, IABSampleType **oOutputChannels,
     IABRenderedOutputChannelCountType iOutputChannelCount,
@@ -2457,7 +2521,7 @@ iabError IABObjectRenderer::RenderPans(
   vbapObject_->SetId(static_cast<uint32_t>(objectMetaID));
 
   // The pans of the sub-blocks (pans_, read by the caller)
-  uint32_t numSubBlocks = static_cast<uint32_t>(pans_.size());
+  const uint32_t numSubBlocks = static_cast<uint32_t>(pans_.size());
   uint32_t subBlockSampleCount = 0;
 
   // Sub block input and output PCM buffer pointers
@@ -2683,7 +2747,7 @@ iabError IABBedChannelRenderer::RenderChannel(
     return kIABNoError;
   }
 
-  IABSampleType *ptrInputSamples = iAssetSamples;
+  const IABSampleType *ptrInputSamples = iAssetSamples;
 
   // Use bed channel ID to find the corresponding config file speaker label
   IABBedChannelInfoMap::const_iterator iterBedChannelMap;
@@ -2699,7 +2763,7 @@ iabError IABBedChannelRenderer::RenderChannel(
   // config file speaker list
 
   // First, from physical URI'ed speakers, in precedence
-  std::map<std::string, int32_t>::iterator iterChannelIndexMap =
+  const std::map<std::string, int32_t>::iterator iterChannelIndexMap =
       physicalURIedBedSpeakerOutputIndexMap_->find(
           iterBedChannelMap->second.speakerURI_);
 
@@ -2708,7 +2772,7 @@ iabError IABBedChannelRenderer::RenderChannel(
   // will locate both physical AND virtual ones. The physical ones overlap with
   // the first "find" above. When the first, physical ones are not found, this
   // will help to "find" virtual ones, if present
-  std::map<std::string, int32_t>::iterator iterVirtualSpeakerIndexMap =
+  const std::map<std::string, int32_t>::iterator iterVirtualSpeakerIndexMap =
       totalURIedSpeakerToTotalSpeakerListMap_->find(
           iterBedChannelMap->second.speakerURI_);
 
@@ -2719,11 +2783,13 @@ iabError IABBedChannelRenderer::RenderChannel(
     }
 
     // Add asset to the buffer
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABSampleType *ptrChannelBuffer =
         oOutputChannels[iterChannelIndexMap->second];
 
     // *****  MT critical section  *****
-    int chNum = iterChannelIndexMap->second;
+    const int chNum = iterChannelIndexMap->second;
     // lock mutex for output buffer
     perChOutputMutex_[static_cast<size_t>(chNum)].lock();
 
@@ -2759,8 +2825,9 @@ iabError IABBedChannelRenderer::RenderChannel(
 
     // Aggregate channel gain with map coefficients
     std::vector<RenderUtils::DownmixValue> aggregatedDownmixMap;
-    uint32_t sizeDownmixMap = static_cast<uint32_t>(downmixMap.size());
+    const uint32_t sizeDownmixMap = static_cast<uint32_t>(downmixMap.size());
 
+    aggregatedDownmixMap.reserve(aggregatedDownmixMap.size() + sizeDownmixMap);
     for (uint32_t i = 0; i < sizeDownmixMap; i++) {
       aggregatedDownmixMap.push_back(RenderUtils::DownmixValue(
           downmixMap[i].ch_, (downmixMap[i].coefficient_ * gain)));
@@ -2769,7 +2836,7 @@ iabError IABBedChannelRenderer::RenderChannel(
     // Mix bed channel samples into mapped physical output channels, as listed
     // in aggregatedDownmixMap
     for (uint32_t i = 0; i < sizeDownmixMap; i++) {
-      float downmixChannelGain = aggregatedDownmixMap[i].coefficient_;
+      const float downmixChannelGain = aggregatedDownmixMap[i].coefficient_;
 
       ptrInputSamples = iAssetSamples; // Reset input sample pointer for each
                                        // downmix output speaker
@@ -2782,12 +2849,16 @@ iabError IABBedChannelRenderer::RenderChannel(
         return kIABRendererDownmixChannelError;
       }
 
+      // The pointee is written through this pointer, which clang-tidy does not
+      // see.
+
+      // NOLINTNEXTLINE(misc-const-correctness)
       IABSampleType *ptrOutputChannelBuffer =
           oOutputChannels[speakerIndexToOutputIndexMap_->at(
               aggregatedDownmixMap[i].ch_)]; // pointer to downmix output
                                              // channel
 
-      int chNum =
+      const int chNum =
           speakerIndexToOutputIndexMap_->at(aggregatedDownmixMap[i].ch_);
       // *****  MT critical section  *****
 
@@ -2821,7 +2892,7 @@ iabError IABBedChannelRenderer::RenderChannel(
 
     // VBAP object requires an ID. Create one by combining channelID,
     // containerBedMetaID_, and then adding 0xff000000, for improved uniqueness
-    uint32_t vbapIDforChannel =
+    const uint32_t vbapIDforChannel =
         channelID + (containerBedMetaID_ << 8) + 0xff000000;
 
     // Set VBAP object ID
@@ -3006,7 +3077,7 @@ iabError IABBedRemapRenderer::SetFrameParameter(FrameParam &iFrameParam) {
                                       kSubblockSize_23_97FPS_48kHz[i - 1];
     }
   } else {
-    uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
+    const uint32_t subBlockSampleCount = frameSampleCount_ / numPanSubBlocks_;
 
     // Set up 1st elements
     subBlockSampleCount_[0] = subBlockSampleCount;
@@ -3026,6 +3097,8 @@ iabError IABBedRemapRenderer::SetFrameParameter(FrameParam &iFrameParam) {
 iabError IABBedRemapRenderer::RenderIABBedRemap(
     const IABBedRemap &iIABBedRemap, const IABBedDefinition &iParentBed,
     IABSampleType **oOutputChannels,
+    // The parameter order is part of the existing interface.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     IABRenderedOutputChannelCountType iOutputChannelCount,
     IABRenderedOutputSampleCountType iOutputSampleBufferCount) {
   iabError iabReturnCode = kIABNoError;
@@ -3157,7 +3230,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
   // *** Looping through remap sub blocks
   for (uint32_t n = 0; n < numRemapSubBlocks; n++) {
     // number of samples per remap sub-block
-    uint32_t subBlockSampleCount = subBlockSampleCount_[n];
+    const uint32_t subBlockSampleCount = subBlockSampleCount_[n];
 
     // Check RemapInfoExists - always exist for the first sub block
     remapSubBlocks[n]->GetRemapInfoExists(remapInfoExist);
@@ -3211,7 +3284,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
       // Is this destination channel ID in config file speaker list?
       // (use the channel's speaker label to check)
       // First, from physical URI'ed speakers, in precedence
-      std::map<std::string, int32_t>::iterator iterChannelIndexMap =
+      const std::map<std::string, int32_t>::iterator iterChannelIndexMap =
           physicalURIedBedSpeakerOutputIndexMap_->find(
               iterDestChannelMap->second.speakerURI_);
 
@@ -3220,9 +3293,10 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
       // "find" will locate both physical AND virtual ones. The physical ones
       // overlap with the first "find" above. When the first, physical ones are
       // not found, this will help to "find" virtual ones, if present
-      std::map<std::string, int32_t>::iterator iterVirtualSpeakerIndexMap =
-          totalURIedSpeakerToTotalSpeakerListMap_->find(
-              iterDestChannelMap->second.speakerURI_);
+      const std::map<std::string, int32_t>::iterator
+          iterVirtualSpeakerIndexMap =
+              totalURIedSpeakerToTotalSpeakerListMap_->find(
+                  iterDestChannelMap->second.speakerURI_);
 
       // Three possibilities for remap processing below.
       // 1) Destination channel ID in the target physical speaker list -
@@ -3249,7 +3323,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
             oOutputChannels[iterChannelIndexMap->second] +
             subBlockSampleStartOffset_[n];
 
-        int chNum = iterChannelIndexMap->second;
+        const int chNum = iterChannelIndexMap->second;
         // Extra check on numSource in remapCoeffArray[i]
         numSource = remapCoeffArray[i]->getRemapSourceNumber();
         if (numSource != sourceChannelCount) {
@@ -3282,12 +3356,12 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
           remapScale = remapGain.getIABGain();
 
           // jth-source channel buffer. Note to shift by n sub-blocks
-          IABSampleType *srcChannelBuffer =
+          const IABSampleType *srcChannelBuffer =
               sourceBufferPointers[j] + subBlockSampleStartOffset_[n];
 
           // Apply both remap scale and source channel scale for jth source, in
           // tandem and accumulate remapped PCM to output
-          float combinedScale = remapScale * sourceChannelScales[j];
+          const float combinedScale = remapScale * sourceChannelScales[j];
 
           if (combinedScale == 0.0f) {
             continue;
@@ -3319,7 +3393,8 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
             (totalSpeakerList_->at(
                  static_cast<size_t>(iterVirtualSpeakerIndexMap->second)))
                 .getNormalizedDownmixValues();
-        uint32_t sizeDownmixMap = static_cast<uint32_t>(downmixMap.size());
+        const uint32_t sizeDownmixMap =
+            static_cast<uint32_t>(downmixMap.size());
 
         // For each of the downmixed physical speakers (for the URIed virtual
         // speaker), need to apply a combined gain scale factor to source
@@ -3354,7 +3429,8 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
                   downmixMap[m].ch_)] +
               subBlockSampleStartOffset_[n];
 
-          int chNum = speakerIndexToOutputIndexMap_->at(downmixMap[m].ch_);
+          const int chNum =
+              speakerIndexToOutputIndexMap_->at(downmixMap[m].ch_);
           // Loop through source channel for the mth physical speaker of the
           // virtual destination speaker
           for (uint32_t j = 0; j < sourceChannelCount; j++) {
@@ -3381,7 +3457,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
             remapScale = remapGain.getIABGain();
 
             // jth-source channel buffer. Note to shift by n sub-blocks
-            IABSampleType *srcChannelBuffer =
+            const IABSampleType *srcChannelBuffer =
                 sourceBufferPointers[j] + subBlockSampleStartOffset_[n];
 
             // Comnine both remap scale and source channel scale for jth source,
@@ -3444,13 +3520,13 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
           remapScale = remapGain.getIABGain();
 
           // jth-source channel buffer. Note to shift by n sub-blocks
-          IABSampleType *srcChannelBuffer =
+          const IABSampleType *srcChannelBuffer =
               sourceBufferPointers[j] + subBlockSampleStartOffset_[n];
 
           // Apply remap scale and source channel scale for jth source, in
           // tandem. Mapped PCM output to be sent (copied/overwritten) to
           // tempRemappedPCMBuffer
-          float combinedScale = remapScale * sourceChannelScales[j];
+          const float combinedScale = remapScale * sourceChannelScales[j];
 
           if (combinedScale == 0.0f) {
             continue;
@@ -3485,7 +3561,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
         // VBAP object requires an ID. Create one by combining destination
         // channelID, parentBedMetaID, and then adding 0xff000000, for improved
         // uniqueness
-        uint32_t vbapIDforChannel =
+        const uint32_t vbapIDforChannel =
             destinationChannelID + (parentBedMetaID << 8) + 0xff000000;
 
         // Set VBAP object ID
@@ -3621,6 +3697,8 @@ iabError IABBedRenderer::SetFrameParameter(FrameParam &iFrameParam) {
   // Pointer frame asset map.
   frameAudioDataIDToAssetPointerMap_ =
       iFrameParam.frameAudioDataIDToAssetPointerMap_;
+  // The recursion follows the nested structure and is bounded by it.
+  // NOLINTNEXTLINE(misc-no-recursion)
 
   // Set up bed remap frame parameters
   remapRenderer_.SetFrameParameter(iFrameParam);
@@ -3629,10 +3707,14 @@ iabError IABBedRenderer::SetFrameParameter(FrameParam &iFrameParam) {
   frameSampleCount_ = iFrameParam.frameSampleCount_;
   channelRenderer_.SetSampleRateFactor(iFrameParam.sampleRateFactor_);
 
+  // The recursion follows the nested structure and is bounded by it.
+  // NOLINTNEXTLINE(misc-no-recursion)
   return kIABNoError;
 }
 
 // IABBedRenderer::RenderIABBed() implementation
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 iabError IABBedRenderer::RenderIABBed(
     const IABBedDefinition &iIABBed, IABSampleType **oOutputChannels,
     IABRenderedOutputChannelCountType iOutputChannelCount,
@@ -3642,7 +3724,7 @@ iabError IABBedRenderer::RenderIABBed(
   // Warning if no LFE config, but input has LFE
   bool noLfeInConfig = false;
   // Warning if no LFE config for remap, input has LFE
-  bool noLfeInConfigForRemap = false;
+  const bool noLfeInConfigForRemap = false;
 
   // First, set meta ID to channelRenderer_, as it may need this ID to create
   // unique ID for a "channel object".
@@ -3888,8 +3970,11 @@ IABAudioAssetDecoder::DecodeIABAsset(IABAudioDataDLC *iIABAudioDLC,
     return errorCode;
   }
 
-  float scaleFactor = kInt32BitMaxValue; // scale to 32-bit signed integer range
-  int32_t *decodedSample = iIABAudioDLC->GetDecodedSampleBuffer();
+  const float scaleFactor =
+      kInt32BitMaxValue; // scale to 32-bit signed integer range
+  const int32_t *decodedSample = iIABAudioDLC->GetDecodedSampleBuffer();
+  // The pointee is written through this pointer, which clang-tidy does not see.
+  // NOLINTNEXTLINE(misc-const-correctness)
   IABSampleType *convertedSample = iOutputSampleBuffer;
 
   for (uint32_t i = 0; i < frameSampleCount_; i++) {
@@ -3911,7 +3996,7 @@ IABAudioAssetDecoder::DecodeIABAsset(IABAudioDataPCM *iIABAudioPCM,
   }
 
   // Get frame sample count for checking
-  uint32_t sampleCount = iIABAudioPCM->GetPCMSampleCount();
+  const uint32_t sampleCount = iIABAudioPCM->GetPCMSampleCount();
   if (sampleCount != frameSampleCount_) {
     return kIABRendererSampleCountMismatchError;
   }
@@ -3923,8 +4008,11 @@ IABAudioAssetDecoder::DecodeIABAsset(IABAudioDataPCM *iIABAudioPCM,
     return errorCode;
   }
 
-  float scaleFactor = kInt32BitMaxValue; // scale to 32-bit signed integer range
-  int32_t *decodedSample = iIABAudioPCM->GetUnpackedSampleBuffer();
+  const float scaleFactor =
+      kInt32BitMaxValue; // scale to 32-bit signed integer range
+  const int32_t *decodedSample = iIABAudioPCM->GetUnpackedSampleBuffer();
+  // The pointee is written through this pointer, which clang-tidy does not see.
+  // NOLINTNEXTLINE(misc-const-correctness)
   IABSampleType *convertedSample = iOutputSampleBuffer;
 
   for (uint32_t i = 0; i < frameSampleCount_; i++) {
@@ -4050,7 +4138,7 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
     // Calculate gain changing ramp period, slope, etc.
     // rampPeriod contains an initialized value per iSampleCount
     //
-    uint32_t initRampPeriod =
+    const uint32_t initRampPeriod =
         (MAX_RAMP_SAMPLES < iSampleCount) ? MAX_RAMP_SAMPLES : iSampleCount;
 
     // realRampPeriod is the final ramp period value that is created when
@@ -4155,11 +4243,15 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
         perChOutputMutex_[i].lock();
 
         if (rampSamples > 0) {
+          // clang-tidy maps this to a private platform header instead of the
+          // public one. NOLINTNEXTLINE(misc-include-cleaner)
           vDSP_vrampmuladd(iInputSamples, 1, &rampGain, &rampStep,
                            channelOutput, 1, rampSamples);
         }
 
         if (rampSamples < iSampleCount) {
+          // clang-tidy maps this to a private platform header instead of the
+          // public one. NOLINTNEXTLINE(misc-include-cleaner)
           vDSP_vsma(iInputSamples + rampSamples, 1, &targetGain,
                     channelOutput + rampSamples, 1, channelOutput + rampSamples,
                     1, iSampleCount - rampSamples);

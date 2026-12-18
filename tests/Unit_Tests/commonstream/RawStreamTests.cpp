@@ -32,8 +32,11 @@
 // ByteStream and BitStream reader and writer specializations.
 
 #include <catch2/catch_test_macros.hpp>
+#include "commonstream/stream/StreamDefines.h"
+#include "commonstream/stream/StreamPos.h"
 #include "selfcheck_format.h"
 #include <cstring>
+#include <ios>
 
 #include "commonstream/rawstream/RawStream.h"
 #include "commonstream/rawstream/RawIStream.h"
@@ -52,7 +55,7 @@ static const std::ios_base::iostate kRawEof =
     static_cast<std::ios_base::iostate>(4);
 
 TEST_CASE("RawStreamTests: DefaultConstructedIsEmptyAndGood") {
-  RawStream s;
+  RawStream const s;
   CHECK((s.buffer() == nullptr));
   CHECK((s.buffer_size()) == (0u));
   CHECK((s.tell()) == (0u));
@@ -71,7 +74,7 @@ TEST_CASE("RawStreamTests: ExternalBufferIsUsedWithoutCopy") {
   CHECK((s.buffer() == buf));
   CHECK((s.buffer_size()) == (8u));
 
-  RawStream cs(cbuf, 4);
+  RawStream const cs(cbuf, 4);
   CHECK((cs.buffer() == cbuf));
   CHECK((cs.buffer_size()) == (4u));
 
@@ -105,7 +108,7 @@ TEST_CASE("RawStreamTests: CopyConstructorMakesAnIndependentCopy") {
   CHECK((a.seek(static_cast<BitCount_t>(2))) == (CMNSTRM_OK));
   a.setstate(kRawEof);
 
-  RawStream b(a);
+  RawStream const b(a);
   if (b.buffer() == nullptr) {
     FAIL_CHECK(SelfcheckFormat("copy has no buffer"));
     return;
@@ -122,10 +125,10 @@ TEST_CASE("RawStreamTests: CopyConstructorMakesAnIndependentCopy") {
 
 TEST_CASE("RawStreamTests: InitReuseKeepsALargeEnoughBuffer") {
   char src[4] = {1, 2, 3, 4};
-  RawStream source(src, 4);
+  RawStream const source(src, 4);
 
   RawStream big(16);
-  char *bigStorage = big.buffer();
+  char const *bigStorage = big.buffer();
   CHECK((big.InitReuse(source)) == (CMNSTRM_OK));
   CHECK((big.buffer() == bigStorage));
   CHECK((big.buffer_size()) == (4u));
@@ -159,8 +162,8 @@ TEST_CASE("RawStreamTests: AssignmentCopiesAndSelfAssignmentIsANoOp") {
   CHECK((target.tell()) == (1u));
   CHECK((memcmp(target.buffer(), src, 3)) == (0));
 
-  char *before = target.buffer();
-  RawStream &alias = target;
+  char const *before = target.buffer();
+  RawStream const &alias = target;
   target = alias;
   CHECK((target.buffer() == before));
   CHECK((target.buffer_size()) == (3u));
@@ -275,10 +278,10 @@ TEST_CASE("RawStreamTests: IStreamSeekgAbsoluteAndRelative") {
 }
 
 TEST_CASE("RawStreamTests: IStreamOwnStorageCopyAndAssignment") {
-  RawIStream empty;
+  RawIStream const empty;
   CHECK((empty.buffer() == nullptr));
 
-  RawIStream owned(static_cast<BitCount_t>(6));
+  RawIStream const owned(static_cast<BitCount_t>(6));
   if (owned.buffer() == nullptr) {
     FAIL_CHECK(SelfcheckFormat("no storage"));
     return;
@@ -328,13 +331,13 @@ TEST_CASE("RawStreamTests: OStreamSeekpOverwrites") {
 }
 
 TEST_CASE("RawStreamTests: OStreamOwnStorageCopyAndAssignment") {
-  RawOStream empty;
+  RawOStream const empty;
   CHECK((empty.buffer() == nullptr));
 
   RawOStream owned(static_cast<BitCount_t>(3));
   CHECK((owned.write("pqr", 3)) == (CMNSTRM_OK));
 
-  RawOStream copy(owned);
+  RawOStream const copy(owned);
   CHECK((copy.buffer() != owned.buffer()));
   CHECK((copy.tellp()) == (3u));
   CHECK((memcmp(copy.buffer(), "pqr", 3)) == (0));

@@ -28,30 +28,54 @@
  *======================================================================*/
 
 #include "RenderIABToFiles.h"
+#include "IABErrors.h"
+#include "IABRendererAPI.h"
+#include "IABParserAPI.h"
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
 #include "common/IABConstants.h"
 #include "IABUtilities.h"
+#include <cstddef>
+#include <cstdint>
+#include "waveutils/WaveIO.h"
+#include <fstream>
+#include <ios>
+#include <cstring>
+#include <iostream>
+#include "renderutils/IRendererConfiguration.h"
+#include <iomanip>
 #include <limits.h>
+#include <map>
+#include <string>
+#include <sstream>
+#include <ostream>
 
 #if __linux__ || __APPLE__
 // For getTimeMS()
 #include <sys/time.h>
 
 // returns time in ms
+namespace {
 unsigned long getTimeMS() {
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   struct timeval tv;
   gettimeofday(&tv, NULL);
-  return (unsigned long)((tv.tv_sec % (60 * 60 * 24)) * 1000 +
+  return (unsigned long)((tv.tv_sec % (60L * 60L * 24L)) * 1000L +
                          (tv.tv_usec / 1000));
 }
+} // namespace
 #else
 unsigned long getTimeMS() { return 0UL; }
 #endif
 
 #ifdef MT_RENDERER_ENABLED
 // Converts a time in ms to seconds for display
-static double msToSeconds(unsigned long ms) {
+namespace {
+double msToSeconds(unsigned long ms) {
   return static_cast<double>(ms) / 1000.0;
 }
+} // namespace
 #endif
 
 #define RENDERER_SAMPLERATE 48000
@@ -108,12 +132,12 @@ RenderIABToFiles::~RenderIABToFiles() {
 }
 bool RenderIABToFiles::CreateOutputFilesForSpeakers(
     uint32_t iSampleRate,
-    const std::map<std::string, int32_t> iSpeakerToOutputIndexMap) {
+    const std::map<std::string, int32_t> &iSpeakerToOutputIndexMap) {
   bool createFileError = false;
   ;
 
-  uint32_t nWaveChannels = MONO_CHANNEL;
-  uint32_t nWaveBytesPerSample = BITWIDTH_3BYTES; // 24-bit sample width
+  uint32_t const nWaveChannels = MONO_CHANNEL;
+  uint32_t const nWaveBytesPerSample = BITWIDTH_3BYTES; // 24-bit sample width
 
   // Construct file name stem
   std::ostringstream oStrStream;
@@ -213,11 +237,11 @@ bool RenderIABToFiles::CreateOutputFilesForSpeakers(
   }
 
   if (createFileError) {
-    std::cerr << "!Error in creating output wav files." << std::endl;
+    std::cerr << "!Error in creating output wav files." << '\n';
     std::cerr << "Check the output folder specified with -o exists and has "
                  "write permission."
-              << std::endl;
-    std::cerr << "Check that the disk is not full." << std::endl;
+              << '\n';
+    std::cerr << "Check that the disk is not full." << '\n';
     return false;
   }
 
@@ -226,19 +250,20 @@ bool RenderIABToFiles::CreateOutputFilesForSpeakers(
   if (outputChannelCount_ != outputFileMap_.size()) {
     std::cerr << "Number of wav file does not match number of output channels "
                  "reported by IABRenderer instance."
-              << std::endl;
+              << '\n';
     return false;
   }
 
   // Check output index for consistency
   std::map<int32_t, OutputFileInfo>::iterator iterOutputFile;
-  int32_t highestOutputIndex = static_cast<int32_t>(outputFileMap_.size()) - 1;
+  int32_t const highestOutputIndex =
+      static_cast<int32_t>(outputFileMap_.size()) - 1;
   for (iterOutputFile = outputFileMap_.begin();
        iterOutputFile != outputFileMap_.end(); iterOutputFile++) {
     if (iterOutputFile->first > highestOutputIndex) {
       std::cerr << "Config file processing internal error: Found invalid "
                    "speaker output index while setting up wav files."
-                << std::endl;
+                << '\n';
       return false;
     }
   }
@@ -294,8 +319,9 @@ iabError RenderIABToFiles::WriteRendererOutputToFiles() {
     }
 
     // Update wav header parameters
-    pWav->fileSize += iabFrameSampleCount_ * 3; // wav file is 24-bit
-    pWav->dataSize += iabFrameSampleCount_ * 3;
+    pWav->fileSize +=
+        static_cast<long long>(iabFrameSampleCount_) * 3; // wav file is 24-bit
+    pWav->dataSize += static_cast<long long>(iabFrameSampleCount_) * 3;
 
     pWav->header.fileSize = static_cast<uint32_t>(pWav->fileSize);
     pWav->header.dataChunkSize = static_cast<uint32_t>(pWav->dataSize);
@@ -317,7 +343,7 @@ iabError RenderIABToFiles::WriteRendererOutputToFiles() {
 }
 
 bool RenderIABToFiles::CreateAndInitializeRenderer(
-    std::string iRendererConfigFilePath, bool iEnableMT,
+    const std::string &iRendererConfigFilePath, bool iEnableMT,
     uint32_t iThreadPoolSize) {
 
   // Create the renderer configuration
@@ -329,7 +355,7 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
                            std::ios::in | std::ios::binary);
 
   if (!configFile.good()) {
-    std::cerr << "!Error in opening renderer configuration file." << std::endl;
+    std::cerr << "!Error in opening renderer configuration file." << '\n';
     return false;
   }
 
@@ -347,7 +373,7 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
       (char *)contents.c_str());
 
   if (rendererConfig_ == NULL) {
-    std::cerr << "Problem parsing renderer configuration file." << std::endl;
+    std::cerr << "Problem parsing renderer configuration file." << '\n';
     return false;
   }
 
@@ -359,7 +385,7 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
   if (!iEnableMT) {
     iabRendererinterface_ = IABRendererInterface::Create(*rendererConfig_);
 
-    std::cout << "NOT using multi-thread rendering." << std::endl << std::endl;
+    std::cout << "NOT using multi-thread rendering." << '\n' << '\n';
 
     // Get output channel count from IAB renderer instance
     outputChannelCount_ = iabRendererinterface_->GetOutputChannelCount();
@@ -374,14 +400,13 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
     iabRendererMTinterface_ =
         IABRendererMTInterface::Create(*rendererConfig_, iThreadPoolSize);
 
-    std::cout << "Using multi-thread rendering." << std::endl;
+    std::cout << "Using multi-thread rendering." << '\n';
     std::cout << "For information: the host system has "
               << iabRendererMTinterface_->GetProcessorCoreNumber()
-              << " processors available. " << std::endl
-              << std::endl;
-    std::cout << "Thread pool size of " << iThreadPoolSize << " used."
-              << std::endl
-              << std::endl;
+              << " processors available. " << '\n'
+              << '\n';
+    std::cout << "Thread pool size of " << iThreadPoolSize << " used." << '\n'
+              << '\n';
 
     // Get output channel count from MT IAB renderer instance
     outputChannelCount_ = iabRendererMTinterface_->GetOutputChannelCount();
@@ -412,24 +437,26 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
   // per channel depends on the IAB bitstream frame rate and sample rate and is
   // less than or equal to maxOutputSampleCount_
 
-  outBuffer_ = new float[outputChannelCount_ * maxOutputSampleCount_];
+  outBuffer_ = new float[static_cast<size_t>(outputChannelCount_) *
+                         maxOutputSampleCount_];
   outPointers_ = new float *[outputChannelCount_];
 
   // Set up output buffer pointer array for passing to IAB renderer
   for (uint32_t i = 0; i < outputChannelCount_; i++) {
-    outPointers_[i] = outBuffer_ + i * maxOutputSampleCount_;
+    outPointers_[i] =
+        outBuffer_ + static_cast<size_t>(i) * maxOutputSampleCount_;
   }
 
   // Step 4: Create output wav files
 
   // Get speaker to renderer output index map from the configuration
-  std::map<std::string, int32_t> speakerToOutputIndexMap =
+  std::map<std::string, int32_t> const speakerToOutputIndexMap =
       rendererConfig_->GetSpeakerNameToOutputIndexMap();
 
   if (0 == speakerToOutputIndexMap.size()) {
     std::cerr
         << "Parsing of configuration file did not return a valid speaker list."
-        << std::endl;
+        << '\n';
     return false;
   }
 
@@ -442,7 +469,7 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
   return true;
 }
 
-iabError RenderIABToFiles::OpenInputFile(std::string iInputFileName) {
+iabError RenderIABToFiles::OpenInputFile(const std::string &iInputFileName) {
   inputFile_ = new std::ifstream(iInputFileName.c_str(),
                                  std::ifstream::in | std::ifstream::binary);
 
@@ -512,7 +539,7 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
   inputFileExt_ = iCparams.inputFileExt_;
   outputPath_ = iCparams.outputPath_;
 
-  bool multiFilesInput = iCparams.multiFilesInput_;
+  bool const multiFilesInput = iCparams.multiFilesInput_;
 
   // Create IAB Renderer instance
   if (!CreateAndInitializeRenderer(iCparams.rendererConfigFilePath_,
@@ -529,7 +556,7 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
   if (multiFilesInput) {
     std::cout << "Processing bitstream frame sequence. This could take several "
                  "minutes for complex or long bitstreams ........"
-              << std::endl
+              << '\n'
               << std::flush;
 
     // Create IABParser using new API
@@ -554,7 +581,7 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
         if (inputFrameCount_ == 0) {
           std::cerr << "!Error in opening file : " << ss.str()
                     << ". Input file name error or missing input file)."
-                    << std::endl;
+                    << '\n';
           noError = false;
         }
 
@@ -569,7 +596,7 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
       // For multi-file input of this tool, any single file contains a single
       // frame. Read in currently open file in entirely.
       inputFile_->seekg(0, inputFile_->end);
-      uint32_t fileLength = static_cast<uint32_t>(inputFile_->tellg());
+      uint32_t const fileLength = static_cast<uint32_t>(inputFile_->tellg());
       inputFile_->seekg(0, inputFile_->beg);
 
       // allocate memory for file:
@@ -604,16 +631,16 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
 
         if (errorCode_ == kIABParserInvalidVersionNumberError) {
           std::cerr << "!Error from parser: Illegal Bitstream Version ("
-                    << errorCode_ << ")" << std::endl;
+                    << errorCode_ << ")" << '\n';
         }
 
         break;
       } else if (kIABNoError != errorCode_) {
         if (errorCode_ != kIABParserInvalidVersionNumberError) {
-          std::cerr << "!Warning from parser: " << errorCode_ << std::endl;
+          std::cerr << "!Warning from parser: " << errorCode_ << '\n';
         } else {
           std::cerr << "!Warning from parser: Illegal Bitstream Version ("
-                    << errorCode_ << ")" << std::endl;
+                    << errorCode_ << ")" << '\n';
         }
       }
 
@@ -628,16 +655,16 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
       if (!unAllowedWarningIssued && unallowedFrameSubElementCount > 0) {
         std::cerr << "!Warning: Unknown element ID found during frame "
                      "sub-element parsing."
-                  << std::endl;
+                  << '\n';
         std::cerr << "Refer to Table 4 of ST2098-2 for allowed frame "
                      "sub-element ID types."
-                  << std::endl;
+                  << '\n';
         std::cerr
             << "Note: Unknown frame sub-elements are skipped during parsing."
-            << std::endl;
+            << '\n';
         std::cerr << "This is a one-time warning message. No further warnings "
                      "will be issued during subsequent parsing."
-                  << std::endl;
+                  << '\n';
 
         unAllowedWarningIssued = true;
       }
@@ -716,7 +743,7 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
 
       // Display progress every 50 frames
       if ((inputFrameCount_ % 50) == 0) {
-        std::cout << "Frames processed: " << inputFrameCount_ << std::endl
+        std::cout << "Frames processed: " << inputFrameCount_ << '\n'
                   << std::flush;
       }
     }
@@ -744,7 +771,7 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
   {
     std::cout << "Processing the input file. This could take several minutes "
                  "for complex or long bitstreams ........"
-              << std::endl
+              << '\n'
               << std::flush;
 
     while (1) {
@@ -755,11 +782,11 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
         }
       } else {
         // First frame, open the input file for the Parser to use
-        std::string inputFile = inputFileStem_ + inputFileExt_;
+        std::string const inputFile = inputFileStem_ + inputFileExt_;
         if (kIABNoError != OpenInputFile(inputFile)) {
           std::cerr << "!Error in opening file : " << inputFile
                     << ". Input file name error or missing input file)."
-                    << std::endl;
+                    << '\n';
           noError = false;
           break;
         }
@@ -802,16 +829,16 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
       if (!unAllowedWarningIssued && unallowedFrameSubElementCount > 0) {
         std::cerr << "!Warning: Unknown element ID found during frame "
                      "sub-element parsing."
-                  << std::endl;
+                  << '\n';
         std::cerr << "Refer to Table 4 of ST2098-2 for allowed frame "
                      "sub-element ID types."
-                  << std::endl;
+                  << '\n';
         std::cerr
             << "Note: Unknown frame sub-elements are skipped during parsing."
-            << std::endl;
+            << '\n';
         std::cerr << "This is a one-time warning message. No further warnings "
                      "will be issued during subsequent parsing."
-                  << std::endl;
+                  << '\n';
 
         unAllowedWarningIssued = true;
       }
@@ -827,16 +854,16 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
 
         if (errorCode_ == kIABParserInvalidVersionNumberError) {
           std::cerr << "!Error from parser: Illegal Bitstream Version ("
-                    << errorCode_ << ")" << std::endl;
+                    << errorCode_ << ")" << '\n';
         }
 
         break;
       } else if (kIABNoError != errorCode_) {
         if (errorCode_ != kIABParserInvalidVersionNumberError) {
-          std::cerr << "!Warning from parser: " << errorCode_ << std::endl;
+          std::cerr << "!Warning from parser: " << errorCode_ << '\n';
         } else {
           std::cerr << "!Warning from parser: Illegal Bitstream Version ("
-                    << errorCode_ << ")" << std::endl;
+                    << errorCode_ << ")" << '\n';
         }
       }
 
@@ -911,14 +938,14 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
 
       // Display progress every 50 frames
       if ((inputFrameCount_ % 50) == 0) {
-        std::cout << "Frames processed: " << inputFrameCount_ << std::endl
+        std::cout << "Frames processed: " << inputFrameCount_ << '\n'
                   << std::flush;
 #ifdef MT_RENDERER_ENABLED
         std::cout << "Total parsing time so far: "
-                  << msToSeconds(frameParsingTotal) << std::endl
+                  << msToSeconds(frameParsingTotal) << '\n'
                   << std::flush;
         std::cout << "Total rendering time so far: "
-                  << msToSeconds(frameRenderingTotal) << std::endl
+                  << msToSeconds(frameRenderingTotal) << '\n'
                   << std::flush;
 #endif
       }
@@ -926,19 +953,16 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
   }
 
 #ifdef MT_RENDERER_ENABLED
-  unsigned long totalAppTime = getTimeMS() - appStartTme;
+  unsigned long const totalAppTime = getTimeMS() - appStartTme;
 
   // Show total frames processed
-  std::cout << "Total frames processed: " << inputFrameCount_ << std::endl
-            << std::endl;
-  std::cout << "Total processing time: " << msToSeconds(totalAppTime)
-            << std::endl
-            << std::endl;
-  std::cout << "Total parsing time: " << msToSeconds(frameParsingTotal)
-            << std::endl;
+  std::cout << "Total frames processed: " << inputFrameCount_ << '\n' << '\n';
+  std::cout << "Total processing time: " << msToSeconds(totalAppTime) << '\n'
+            << '\n';
+  std::cout << "Total parsing time: " << msToSeconds(frameParsingTotal) << '\n';
   std::cout << "Total rendering time: " << msToSeconds(frameRenderingTotal)
-            << std::endl
-            << std::endl;
+            << '\n'
+            << '\n';
 #else
   // Show total frames processed
   std::cout << "Total frames processed: " << inputFrameCount_ << std::endl
@@ -962,7 +986,8 @@ bool RenderIABToFiles::IsRendererError(iabError errorCode) {
   case kIABRendererNoLFEInConfigForRemapLFEWarning:
   case kIABRendererEmptyObjectZoneWarning: {
     // Keep track of issued warnings
-    std::map<iabError, int>::iterator it = issuedWarnings_.find(errorCode);
+    std::map<iabError, int>::iterator const it =
+        issuedWarnings_.find(errorCode);
     if (it == issuedWarnings_.end()) {
       issuedWarnings_[errorCode] = 1;
     } else {

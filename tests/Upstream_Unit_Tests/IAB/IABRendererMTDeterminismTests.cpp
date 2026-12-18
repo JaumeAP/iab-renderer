@@ -2,13 +2,16 @@
 // two renderers of the same thread count give bit-identical output for the
 // same input, however the operating system schedules the threads.
 
+#include <catch2/catch_message.hpp>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <memory>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
-#include "common/IABElements.h"
+#include "IABDataTypes.h"
+#include "IABErrors.h"
 #include "IABRendererAPI.h"
 #include "renderutils/IRendererConfiguration.h"
 #include "testcfg.h"
@@ -35,6 +38,8 @@ IABChannelIDType const kBed[kBedChannels] = {kIABChannelID_Left,
                                              kIABChannelID_LeftTopSurround,
                                              kIABChannelID_RightTopSurround};
 
+// The parameter order is part of the existing interface.
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 float Tone(uint32_t iFrame, uint32_t iSource, uint32_t iSample) {
   double const n = double(iFrame) * kFrameSamples + iSample;
   return static_cast<float>(0.03 * std::sin(n * (0.001 + 0.0007 * iSource)));
@@ -91,7 +96,7 @@ std::vector<float> Render(uint32_t iThreads) {
         float const t = 0.01f * static_cast<float>(f * kPansPerFrame + s);
         pan.x = std::fmod(0.07f * index + t, 1.0f);
         pan.y = std::fmod(0.11f * index + 0.5f * t, 1.0f);
-        pan.z = (j % 3) * 0.5f;
+        pan.z = static_cast<float>(j % 3) * 0.5f;
         pan.gain = 0.3f + 0.01f * index;
         pan.decorrelate = j % 4 == 0;
         pan.snap = j % 7 == 1;
@@ -123,10 +128,10 @@ bool BitIdentical(std::vector<float> const &iA, std::vector<float> const &iB) {
 }
 
 TEST_CASE("IABRendererMTDeterminism.SameThreadCountIsBitIdentical") {
-  for (uint32_t threads : {1u, 2u, 3u, 4u, 6u, 8u}) {
+  for (uint32_t const threads : {1u, 2u, 3u, 4u, 6u, 8u}) {
     auto const first = Render(threads);
     double energy = 0;
-    for (float v : first) {
+    for (float const v : first) {
       energy += double(v) * v;
     }
     CHECK((energy) > (0.0));

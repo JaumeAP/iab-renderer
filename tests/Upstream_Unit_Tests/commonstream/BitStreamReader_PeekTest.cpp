@@ -27,20 +27,26 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include <cstdlib>
+#include <ctime>
+#include <cstddef>
+#include <cstdint>
 #include <fstream>
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
-#include "commonstream/bitstream/BitStreamWriterT.h"
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamIOHelpers.h"
+#include "commonstream/stream/StreamDefines.h"
 
 using namespace CommonStream;
 
+namespace {
 class BitStreamReader_PeekTest {
 
 protected:
   void MakePeekStream() {
+    // Test data, not security relevant.
+    // NOLINTNEXTLINE(bugprone-random-generator-seed,cert-msc32-c,cert-msc51-cpp)
     srand((unsigned int)time(NULL));
 
     std::ofstream outputStream("peekstream.bin",
@@ -117,6 +123,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitStreamReader_PeekTest,
                  "BitStreamReader_PeekTest.BitStreamReader_Case1") {

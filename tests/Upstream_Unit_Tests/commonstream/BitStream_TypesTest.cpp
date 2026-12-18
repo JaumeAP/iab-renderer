@@ -35,13 +35,17 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <fstream>
+#include <vector>
+#include <cstdint>
+#include <string>
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamWriterT.h"
 #include "commonstream/bitstream/BitStreamIOHelpers.h"
 
 using namespace CommonStream;
 
+namespace {
 class BitStream_TypesTest {
 public:
   BitStream_TypesTest() { SetUp(); }
@@ -76,7 +80,7 @@ protected:
 
       write(bsw, foo3);
 
-      std::wstring foo5 = L"Hello World!";
+      std::wstring const foo5 = L"Hello World!";
 
       write(bsw, foo5);
 
@@ -133,7 +137,7 @@ protected:
 
       read(bsr, foo5);
 
-      std::wstring foo5_result = L"Hello World!";
+      std::wstring const foo5_result = L"Hello World!";
 
       REQUIRE((foo5.compare(foo5_result) == 0));
 
@@ -151,6 +155,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitStream_TypesTest,
                  "BitStream_TypesTest.BitStream_TypesTest_Case1") {

@@ -3,11 +3,15 @@
 // the same samples as a fresh renderer that renders only that frame.
 
 #include <cmath>
+#include <cstdint>
+#include <cstddef>
 #include <memory>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
 #include "IABRendererAPI.h"
 #include "renderutils/IRendererConfiguration.h"
@@ -37,11 +41,11 @@ void FillSubBlock(IABObjectSubBlock &oSub) {
   gain.setIABGain(0.5f);
   CartesianPosInUnitCube point;
   point.setIABObjectPosition(0.3f, 0.6f, 0.0f);
-  IABObjectSnap snap = IABObjectSnap();
-  IABObjectZoneGain9 zones = IABObjectZoneGain9();
+  IABObjectSnap const snap = IABObjectSnap();
+  IABObjectZoneGain9 const zones = IABObjectZoneGain9();
   IABObjectSpread spread;
   spread.setIABObjectSpread(kIABSpreadMode_HighResolution_1D, 0.0f, 0.0f, 0.0f);
-  IABDecorCoeff decor = IABDecorCoeff();
+  IABDecorCoeff const decor = IABDecorCoeff();
   oSub.SetPanInfoExists(1);
   oSub.SetObjectGain(gain);
   oSub.SetObjectPositionFromUnitCube(point);

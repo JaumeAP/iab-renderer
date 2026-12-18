@@ -27,12 +27,18 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "common/IABElements.h"
 #include "IABUtilities.h"
-#include <vector>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <sstream>
+#include <ios>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
 
@@ -259,13 +265,19 @@ protected:
 
     // Test samples
     int32_t *sourceAudioSamples = new int32_t[frameSampleCount_];
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     int32_t *inputSample = sourceAudioSamples;
 
     // Generate random int32_t samples between [-2147483648, 2147483647]
     // Rand seed init
+    // Test data, not security relevant.
+    // NOLINTNEXTLINE(bugprone-random-generator-seed,cert-msc32-c,cert-msc51-cpp)
     srand(0);
     for (uint32_t i = 0; i < frameSampleCount_; i++) {
       *inputSample++ =
+          // Test data, not security relevant.
+          // NOLINTNEXTLINE(cert-msc30-c,cert-msc50-cpp,misc-predictable-rand)
           int32_t((float(rand()) / float(RAND_MAX) - 0.5f) * 4294967295.0f);
     }
 
@@ -287,7 +299,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end);
 
-    IABStreamPos pos = elementBuffer.tellg();
+    const IABStreamPos pos = elementBuffer.tellg();
 
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
 
@@ -329,7 +341,7 @@ protected:
     REQUIRE((iabParserPCMElement->DeSerialize(elementReader)) == (kIABNoError));
 
     // Verify element size
-    IABStreamPos readerPos = elementReader.streamPosition();
+    const IABStreamPos readerPos = elementReader.streamPosition();
 
     bytesInStream = static_cast<IABElementSizeType>(readerPos);
 
@@ -359,7 +371,7 @@ protected:
 
     // Buffer for unpacked samples
     int32_t *unpackedAudioSamples = new int32_t[frameSampleCount_];
-    int32_t *outputSample = unpackedAudioSamples;
+    const int32_t *outputSample = unpackedAudioSamples;
     inputSample = sourceAudioSamples;
 
     // Unpack PCM samples

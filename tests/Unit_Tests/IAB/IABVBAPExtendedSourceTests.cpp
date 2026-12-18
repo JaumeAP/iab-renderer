@@ -31,13 +31,16 @@
 
 #include <cfloat>
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
+#include "renderer/VBAPRenderer/VBAPRendererErrors.h"
+#include "coreutils/CoreDefines.h"
+#include "coreutils/Vector3.h"
 #include <cmath>
 #include <cstring>
 #include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
 
 using namespace IABVBAP;
 
+namespace {
 class IABVBAPExtendedSourceTest {
 protected:
   virtual void SetUp() {}
@@ -258,7 +261,9 @@ protected:
 
 private:
 };
+} // namespace
 
+namespace {
 class IABVBAPExtendedSourceTest_TestAPIs_Test
     : public IABVBAPExtendedSourceTest {
 public:
@@ -269,6 +274,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVBAPExtendedSourceTest_TestAPIs_Test::TestBody() {
   TestSetterGetterAPIs();
 }

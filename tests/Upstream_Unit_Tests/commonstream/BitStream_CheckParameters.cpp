@@ -34,16 +34,19 @@
 //
 //
 
+#include <cstdint>
 #include <fstream>
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <ios>
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamWriterT.h"
+#include "commonstream/stream/StreamDefines.h"
 
 using namespace CommonStream;
 
 #define BITS_PER_BYTE 8
 
+namespace {
 template <typename StreamType, typename N>
 void TestWriteReturnParameters(BitStreamWriterT<StreamType> *iBSW) {
   N test = 0;
@@ -61,7 +64,9 @@ void TestWriteReturnParameters(BitStreamWriterT<StreamType> *iBSW) {
   rc = iBSW->write(test, numBits + 1);
   REQUIRE((rc) == (CMNSTRM_PARAMS_BAD));
 }
+} // namespace
 
+namespace {
 template <typename StreamType, typename N>
 void TestReadReturnParameters(BitStreamReaderT<StreamType> *iBSR) {
   N test;
@@ -80,7 +85,9 @@ void TestReadReturnParameters(BitStreamReaderT<StreamType> *iBSR) {
   rc = iBSR->read(test, numBits + 1);
   REQUIRE((rc) == (CMNSTRM_PARAMS_BAD));
 }
+} // namespace
 
+namespace {
 template <typename StreamType, typename N>
 void TestPeekReturnParameters(BitStreamReaderT<StreamType> *iBSR) {
   N test;
@@ -98,7 +105,9 @@ void TestPeekReturnParameters(BitStreamReaderT<StreamType> *iBSR) {
   rc = iBSR->peek(test, numBits + 1);
   REQUIRE((rc) == (CMNSTRM_PARAMS_BAD));
 }
+} // namespace
 
+namespace {
 template <typename StreamType, typename N>
 void TestPeekAndRead(BitStreamReaderT<StreamType> *iBSR) {
   N peekVal;
@@ -114,6 +123,7 @@ void TestPeekAndRead(BitStreamReaderT<StreamType> *iBSR) {
     REQUIRE((peekVal) == (readVal));
   }
 }
+} // namespace
 
 TEST_CASE("BitStream_CheckParameters.BitStream_CheckParameters_Case1") {
   std::ofstream outputStream("CheckParameters.bin",

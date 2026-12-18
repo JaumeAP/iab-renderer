@@ -34,6 +34,7 @@
  */
 
 #include "IABConfigTables.h"
+#include "IABDataTypes.h"
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
@@ -122,6 +123,8 @@ IABBedChannelInfoMap IABConfigTables::CreateBedChannelInfoMap() {
 }
 
 // Initialize IABConfigTables::soundfieldToUsecaseMap
+// The table is built once at start up from constant data.
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization,cert-err58-cpp)
 IABBedChannelInfoMap IABConfigTables::bedChannelInfoMap =
     IABConfigTables::CreateBedChannelInfoMap();
 
@@ -147,6 +150,8 @@ IABConfigTables::CreateSoundfieldToIABUseCaseMap() {
 
 // Initialize IABConfigTables::soundfieldToUsecaseMap with
 // IABConfigTables::CreateSoundfieldToUsecaseMap()
+// The table is built once at start up from constant data.
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization,cert-err58-cpp)
 SoundfieldURIToIABUseCaseMap IABConfigTables::soundfieldToIABUseCaseMap =
     IABConfigTables::CreateSoundfieldToIABUseCaseMap();
 

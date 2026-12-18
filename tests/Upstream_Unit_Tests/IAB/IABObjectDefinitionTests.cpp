@@ -27,11 +27,19 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
+#include "common/IABConstants.h"
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "common/IABElements.h"
 #include "IABUtilities.h"
+#include <cstddef>
+#include <cstdint>
+#include <cmath>
+#include <sstream>
+#include <ios>
 #include <vector>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
@@ -190,17 +198,29 @@ protected:
 
     // Valid sub-element type for object definition, these will be deleted by
     // IABObjectDefinition destructor
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *objectDefinitionElement =
         new IABElement(kIABElementID_ObjectDefinition);
     IABElement *objectZoneElement =
         new IABElement(kIABElementID_ObjectZoneDefinition19);
 
     // Invalid sub-element type for bed definition
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *frameElement = new IABElement(kIABElementID_IAFrame);
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *bedDefinitionElement =
         new IABElement(kIABElementID_BedDefinition);
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *remapElement = new IABElement(kIABElementID_BedRemap);
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *dlcAudioElement = new IABElement(kIABElementID_AudioDataDLC);
+    // The pointee is written through this pointer, which clang-tidy does not
+    // see. NOLINTNEXTLINE(misc-const-correctness)
     IABElement *pcmAudioElement = new IABElement(kIABElementID_AudioDataPCM);
 
     // Only object definition and object zone definition allowed as sub-elements
@@ -365,7 +385,7 @@ protected:
     CHECK((audioDescriptionGet.audioDescriptionText_.size()) == (0));
 
     audioDescription.audioDescription_ = kIABAudioDescription_TextInStream;
-    std::string desc("audio description contents");
+    const std::string desc("audio description contents");
     std::string desc2;
     audioDescription.audioDescriptionText_ = desc;
     CHECK((objectDefinitionInterface->SetAudioDescription(audioDescription)) ==
@@ -376,7 +396,7 @@ protected:
     desc2 = audioDescription.audioDescriptionText_;
     CHECK((0) == (desc.compare(desc2)));
 
-    IABAudioDescriptionType combinedCode1 =
+    const IABAudioDescriptionType combinedCode1 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Dialog +
                                              kIABAudioDescription_TextInStream);
     audioDescription.audioDescription_ = combinedCode1;
@@ -388,7 +408,7 @@ protected:
     desc2 = audioDescription.audioDescriptionText_;
     CHECK((0) == (desc.compare(desc2)));
 
-    IABAudioDescriptionType combinedCode2 =
+    const IABAudioDescriptionType combinedCode2 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Music +
                                              kIABAudioDescription_TextInStream);
     audioDescription.audioDescription_ = combinedCode2;
@@ -610,7 +630,7 @@ protected:
     REQUIRE((count) == (2)); // skip remaining tests if number of elements is
                              // not the expected value
 
-    IABObjectDefinition *subElement_object =
+    const IABObjectDefinition *subElement_object =
         dynamic_cast<IABObjectDefinition *>(subElements[0]);
     CHECK((NULL != subElement_object));
     if (subElement_object) {
@@ -625,7 +645,7 @@ protected:
       CHECK((objectAudioDataID) == (5678));
     }
 
-    IABObjectZoneDefinition19 *subElement_zoneDefinition19 =
+    const IABObjectZoneDefinition19 *subElement_zoneDefinition19 =
         dynamic_cast<IABObjectZoneDefinition19 *>(subElements[1]);
     CHECK((NULL != subElement_zoneDefinition19));
     if (subElement_zoneDefinition19) {
@@ -636,7 +656,6 @@ protected:
       // Test object 19-zone gains
       std::vector<IABZone19SubBlock *> zone19SubBlocks;
       std::vector<IABZone19SubBlock *>::iterator iterz19;
-      IABObjectZoneGain19 objectZoneGains19;
       float zoneGain;
 
       subElement_zoneDefinition19->GetZone19SubBlocks(zone19SubBlocks);
@@ -765,7 +784,7 @@ protected:
 
     // Test case: description = kIABAudioDescription_TextInStream with
     // kIABAudioDescription_Dialog
-    IABAudioDescriptionType combinedCode1 =
+    const IABAudioDescriptionType combinedCode1 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Dialog +
                                              kIABAudioDescription_TextInStream);
     audioDescription_.audioDescription_ = combinedCode1;
@@ -775,7 +794,7 @@ protected:
 
     // Test case: description = kIABAudioDescription_TextInStream with
     // kIABAudioDescription_Music
-    IABAudioDescriptionType combinedCode2 =
+    const IABAudioDescriptionType combinedCode2 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Music +
                                              kIABAudioDescription_TextInStream);
     audioDescription_.audioDescription_ = combinedCode2;
@@ -810,7 +829,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end);
 
-    IABStreamPos pos = elementBuffer.tellg();
+    const IABStreamPos pos = elementBuffer.tellg();
 
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
 
@@ -850,7 +869,7 @@ protected:
 
     // Verify element size
 
-    IABStreamPos readerPos = elementReader.streamPosition();
+    const IABStreamPos readerPos = elementReader.streamPosition();
 
     bytesInStream = static_cast<IABElementSizeType>(readerPos);
 

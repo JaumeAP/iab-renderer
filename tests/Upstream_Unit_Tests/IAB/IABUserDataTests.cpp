@@ -27,10 +27,16 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
+#include "IABDataTypes.h"
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "common/IABElements.h"
+#include <cstddef>
+#include <cstdint>
+#include <sstream>
+#include <ios>
 #include <vector>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
@@ -63,8 +69,8 @@ protected:
     REQUIRE((NULL != iabUserDataInterface));
 
     // Set up user ID
-    uint8_t userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,
-                          0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
+    uint8_t const userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,
+                                0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
     uint8_t getUserID[16];
 
     // Test Getter / Setter for user ID
@@ -116,8 +122,8 @@ protected:
     REQUIRE((NULL != iabParserUserData_));
 
     // Set up user ID and data
-    uint8_t userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,
-                          0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
+    uint8_t const userID[16] = {0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D,
+                                0x0F, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
     std::vector<uint8_t> testUserData(rawUserData,
                                       rawUserData + sizeof(rawUserData) /
                                                         sizeof(rawUserData[0]));
@@ -137,7 +143,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end); // Do we need this? Would it not be
                                            // already at this position?
-    IABStreamPos pos = elementBuffer.tellg();
+    IABStreamPos const pos = elementBuffer.tellg();
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
     IABElementSizeType elementSize = 0;
 
@@ -195,7 +201,7 @@ protected:
     }
 
     // Verify element size
-    IABStreamPos readerPos = elementReader.streamPosition();
+    IABStreamPos const readerPos = elementReader.streamPosition();
     bytesInStream = static_cast<IABElementSizeType>(readerPos);
     iabParserUserData_->GetElementSize(elementSize);
 

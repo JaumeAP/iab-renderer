@@ -28,9 +28,11 @@
  *======================================================================*/
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "IABDataTypes.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
-#include <vector>
+#include <cstdint>
+#include <cstddef>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
 

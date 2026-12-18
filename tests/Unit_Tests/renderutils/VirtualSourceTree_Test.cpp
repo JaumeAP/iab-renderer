@@ -66,27 +66,27 @@
 #include <cmath>
 #include <iostream>
 
-#include <cfloat>
 #include <cmath>
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
 #include <cstring>
+#include <vector>
 #include "renderutils/VirtualSources.h"
 #include "coreutils/CoreDefines.h"
 
 using namespace RenderUtils;
 
+namespace {
 class VirtualSourcesTreeTest {
 public:
   VirtualSourcesTreeTest() { rendererVirtualSource_ = NULL; }
 
 protected:
   virtual void SetUp() {
-    int gainCount = 8;
-    int thetaDivs = 128;
-    float phi = CoreUtils::kPI / 4.0f;
+    int const gainCount = 8;
+    int const thetaDivs = 128;
+    float const phi = CoreUtils::kPI / 4.0f;
 
-    int n = (int)floor(static_cast<float>(thetaDivs) * std::sin(phi));
+    int const n = (int)floor(static_cast<float>(thetaDivs) * std::sin(phi));
 
     rendererVirtualSource_ = new LongitudeVirtualSources();
 
@@ -102,7 +102,7 @@ protected:
     std::vector<VirtualSource> vsv(static_cast<size_t>(n));
 
     for (int j = 0; j < n; j++) {
-      float theta = rendererVirtualSource_->fDeltaTheta * ((float)j);
+      float const theta = rendererVirtualSource_->fDeltaTheta * ((float)j);
 
       vsv[static_cast<size_t>(j)].fThetaIndex = j;
       vsv[static_cast<size_t>(j)].fTheta = theta;
@@ -126,11 +126,15 @@ protected:
   // Need to be protected as the base class implementation
   // needs to access these member variables
   //
+  // Plain data holder with public members.
+  // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes)
   LongitudeVirtualSources *rendererVirtualSource_;
 
 private:
 };
+} // namespace
 
+namespace {
 class VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test
     : public VirtualSourcesTreeTest {
 public:
@@ -141,13 +145,15 @@ public:
     TearDown();
   }
 };
+} // namespace
 void VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test::TestBody() {
   std::vector<float> tmp(
       rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
       0.0f);
-  int one = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
-      0, rendererVirtualSource_->fMaxThetaIndex, 0,
-      rendererVirtualSource_->fMaxThetaIndex, tmp);
+  int const one =
+      rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
+          0, rendererVirtualSource_->fMaxThetaIndex, 0,
+          rendererVirtualSource_->fMaxThetaIndex, tmp);
   int two = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
       0, rendererVirtualSource_->fMaxThetaIndex / 2, 0,
       rendererVirtualSource_->fMaxThetaIndex, tmp);
@@ -160,6 +166,7 @@ void VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test::TestBody() {
   CHECK((one) == (two));
 }
 
+namespace {
 class VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test
     : public VirtualSourcesTreeTest {
 public:
@@ -170,18 +177,21 @@ public:
     TearDown();
   }
 };
+} // namespace
 void VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test::TestBody() {
   std::vector<float> tmp(
       rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
       0.0f);
-  int one = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
-      rendererVirtualSource_->fMaxThetaIndex,
-      rendererVirtualSource_->fMaxThetaIndex, 0,
-      rendererVirtualSource_->fMaxThetaIndex, tmp);
+  int const one =
+      rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
+          rendererVirtualSource_->fMaxThetaIndex,
+          rendererVirtualSource_->fMaxThetaIndex, 0,
+          rendererVirtualSource_->fMaxThetaIndex, tmp);
 
   CHECK((one) == (1));
 }
 
+namespace {
 class VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test
     : public VirtualSourcesTreeTest {
 public:
@@ -192,21 +202,28 @@ public:
     TearDown();
   }
 };
+} // namespace
 void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody() {
   std::vector<float> tmp(
       rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
       0.0f);
-  int one = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
-      0, 0, 0, rendererVirtualSource_->fMaxThetaIndex, tmp);
+  int const one =
+      rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
+          0, 0, 0, rendererVirtualSource_->fMaxThetaIndex, tmp);
 
   CHECK((one) == (1));
 }
 
 // The walk over the linked nodes, as a reference for the prefix sums that
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 // averageGainsOverRange uses.
-static int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree,
-                                          int low, int high, int min, int max,
-                                          std::vector<float> &gains) {
+namespace {
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
+int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree, int low,
+                                   int high, int min, int max,
+                                   std::vector<float> &gains) {
   if ((low <= min && high >= max) ||
       (!tree.fLeftVirtualSources && low <= tree.fRoot.fThetaIndex &&
        high >= tree.fRoot.fThetaIndex)) {
@@ -229,15 +246,18 @@ static int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree,
   }
   return found;
 }
+} // namespace
 
 // Every query range over trees of 1 to 70 sources with uneven gains, added onto
 // a buffer that already holds gains: the same count as the walk over the linked
 // nodes, and gains within 1e-6 of the magnitudes summed.
+namespace {
 class VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test {
 public:
   void TestBody();
   void Run() { TestBody(); }
 };
+} // namespace
 void VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test::TestBody() {
   int const gainCount = 13;
   long mismatches = 0;
@@ -292,7 +312,7 @@ void VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test::TestBody() {
   }
 
   std::cout << "worst error relative to the magnitudes summed: " << worst
-            << std::endl;
+            << '\n';
   CHECK((0) == (mismatches));
 }
 

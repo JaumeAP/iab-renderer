@@ -39,6 +39,7 @@
 #include <vector>
 
 #include "IABDataTypes.h"
+#include "IABElementsAPI.h"
 #include "renderutils/IRendererConfiguration.h"
 
 namespace SMPTE {

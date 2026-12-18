@@ -27,16 +27,20 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
-#include <fstream>
+#include <cstdint>
+#include <map>
 #include <math.h>
 
 #include <cfloat>
 #include <cmath>
 #include <cstring>
+#include "IABDataTypes.h"
+#include "IABErrors.h"
 #include "renderer/IABObjectZones/IABObjectZones.h"
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
-#include "common/IABConstants.h"
+#include <string>
+#include <vector>
+#include "renderutils/RenderSpeaker.h"
 #include "renderutils/IRendererConfiguration.h"
 #include "testcfg.h"
 
@@ -71,7 +75,7 @@ protected:
   }
 
   // Set up speaker list and number of output channels from test configuration
-  bool SetupSpeakersFromConfigFile(std::string iConfig) {
+  bool SetupSpeakersFromConfigFile(const std::string &iConfig) {
     if (rendererConfig_) {
       delete rendererConfig_;
       rendererConfig_ = NULL;
@@ -811,6 +815,8 @@ protected:
 
     for (uint32_t speakerIndex = 0; speakerIndex < numOutputChannels_;
          speakerIndex++) {
+      // Test data, the vector is small.
+      // NOLINTNEXTLINE(performance-inefficient-vector-operation)
       objectChannelGains.push_back(testSpeakerGains91WithArray[speakerIndex]);
     }
 
@@ -944,12 +950,15 @@ protected:
     iabObjectZone9_ = new IABObjectZone9(*rendererConfig_);
 
     // Split power equally into each speaker in the configuration
-    float testGain = std::sqrt(1.0f / static_cast<float>(numOutputChannels_));
+    float const testGain =
+        std::sqrt(1.0f / static_cast<float>(numOutputChannels_));
 
     std::vector<float> objectChannelGains;
 
     for (uint32_t speakerIndex = 0; speakerIndex < numOutputChannels_;
          speakerIndex++) {
+      // Test data, the vector is small.
+      // NOLINTNEXTLINE(performance-inefficient-vector-operation)
       objectChannelGains.push_back(testGain);
     }
 

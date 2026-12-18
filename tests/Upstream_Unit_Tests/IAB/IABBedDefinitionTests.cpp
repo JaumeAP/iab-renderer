@@ -27,10 +27,16 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "common/IABElements.h"
+#include <cstddef>
+#include <cstdint>
+#include <sstream>
+#include <ios>
 #include <vector>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
@@ -486,7 +492,7 @@ protected:
     CHECK((audioDescriptionGet.audioDescriptionText_.size()) == (0));
 
     audioDescription.audioDescription_ = kIABAudioDescription_TextInStream;
-    std::string desc("audio description contents");
+    std::string const desc("audio description contents");
     std::string desc2;
     audioDescription.audioDescriptionText_ = desc;
     CHECK((bedDefinitionInterface->SetAudioDescription(audioDescription)) ==
@@ -497,7 +503,7 @@ protected:
     desc2 = audioDescription.audioDescriptionText_;
     CHECK((0) == (desc.compare(desc2)));
 
-    IABAudioDescriptionType combinedCode1 =
+    IABAudioDescriptionType const combinedCode1 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Dialog +
                                              kIABAudioDescription_TextInStream);
     audioDescription.audioDescription_ = combinedCode1;
@@ -509,7 +515,7 @@ protected:
     desc2 = audioDescription.audioDescriptionText_;
     CHECK((0) == (desc.compare(desc2)));
 
-    IABAudioDescriptionType combinedCode2 =
+    IABAudioDescriptionType const combinedCode2 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Music +
                                              kIABAudioDescription_TextInStream);
     audioDescription.audioDescription_ = combinedCode2;
@@ -602,9 +608,9 @@ protected:
     bedSubElements.push_back(bedDefinitionSubElement);
 
     // Set up a bed remap element
-    uint8_t numPanSubBlocks = 8;        // 8 subBlocks for 24FPS
-    uint8_t numSourceChannels = 8;      // 7.1 source
-    uint8_t numDestinationChannels = 6; // 5.1 destination
+    uint8_t const numPanSubBlocks = 8;        // 8 subBlocks for 24FPS
+    uint8_t const numSourceChannels = 8;      // 7.1 source
+    uint8_t const numDestinationChannels = 6; // 5.1 destination
     IABBedRemap *remapSubElement =
         new IABBedRemap(numDestinationChannels, numSourceChannels, frameRate_);
 
@@ -939,7 +945,7 @@ protected:
     iabParserBedDefinition_->GetSubElements(bedSubElements);
     REQUIRE((bedSubElements.size()) == (2));
 
-    IABBedDefinition *bedDefinitionSubElement =
+    IABBedDefinition const *bedDefinitionSubElement =
         dynamic_cast<IABBedDefinition *>(bedSubElements[0]);
     REQUIRE((NULL != bedDefinitionSubElement));
 
@@ -955,7 +961,7 @@ protected:
     // Note that detailed tests are performed in its own unit test
 
     IABUseCaseType remapUseCase;
-    IABBedRemap *remapSubElement =
+    IABBedRemap const *remapSubElement =
         dynamic_cast<IABBedRemap *>(bedSubElements[1]);
 
     REQUIRE((remapSubElement != NULL));
@@ -1245,7 +1251,7 @@ protected:
 
     // Test case: description = kIABAudioDescription_TextInStream with
     // kIABAudioDescription_Dialog
-    IABAudioDescriptionType combinedCode1 =
+    IABAudioDescriptionType const combinedCode1 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Dialog +
                                              kIABAudioDescription_TextInStream);
     audioDescription_.audioDescription_ = combinedCode1;
@@ -1255,7 +1261,7 @@ protected:
 
     // Test case: description = kIABAudioDescription_TextInStream with
     // kIABAudioDescription_Music
-    IABAudioDescriptionType combinedCode2 =
+    IABAudioDescriptionType const combinedCode2 =
         static_cast<IABAudioDescriptionType>(kIABAudioDescription_Music +
                                              kIABAudioDescription_TextInStream);
     audioDescription_.audioDescription_ = combinedCode2;
@@ -1287,7 +1293,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end);
 
-    IABStreamPos pos = elementBuffer.tellg();
+    IABStreamPos const pos = elementBuffer.tellg();
 
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
 
@@ -1326,7 +1332,7 @@ protected:
 
     // Verify element size
 
-    IABStreamPos readerPos = elementReader.streamPosition();
+    IABStreamPos const readerPos = elementReader.streamPosition();
 
     bytesInStream = static_cast<IABElementSizeType>(readerPos);
 

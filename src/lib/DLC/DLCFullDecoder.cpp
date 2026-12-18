@@ -28,20 +28,28 @@
  *======================================================================*/
 
 #include "DLC/DLCFullDecoder.h"
+#include "DLC/DLCAudioData.h"
+#include "DLC/DLCCodec.h"
 #include <algorithm>
+#include <cstdint>
+#include <cstddef>
 #include <stdexcept>
+#include <vector>
 
 namespace dlc {
 // Private structure that allows arrays of integers to be stores as elements of
 // std::vector<>
-struct _TempCoeffs {
+namespace {
+struct TempCoeffs {
   int32_t c_[32];
 };
+} // namespace
 
 // Clamps a 64-bit intermediate to the int32_t range. A valid stream stays well
 // inside that range; the clamp only stops an overflowing stream from reaching
 // signed int32 overflow, which is undefined behaviour.
-static int32_t SaturateToInt32(int64_t iValue) {
+namespace {
+int32_t SaturateToInt32(int64_t iValue) {
   if (iValue > INT32_MAX) {
     return INT32_MAX;
   }
@@ -50,17 +58,19 @@ static int32_t SaturateToInt32(int64_t iValue) {
   }
   return static_cast<int32_t>(iValue);
 }
+} // namespace
 
 // Value of one Rice residual: sign * (quotient << remainder bits + remainder).
 // Computed in 64 bits, because the shift can reach 31 bits.
-static int32_t RiceResidualValue(const RiceResidual &iRes,
-                                 uint5_t iRiceRemBits) {
+namespace {
+int32_t RiceResidualValue(const RiceResidual &iRes, uint5_t iRiceRemBits) {
   int64_t const magnitude =
       static_cast<int64_t>(iRes.getQuotient()) *
           (static_cast<int64_t>(1) << static_cast<uint32_t>(iRiceRemBits)) +
       static_cast<int64_t>(iRes.getRemainder());
   return SaturateToInt32(iRes.getSign() * magnitude);
 }
+} // namespace
 
 // *** See ST 2098-2 for a description of the algorithm.
 //
@@ -75,7 +85,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
     throw std::invalid_argument("No samples provided.");
   }
 
-  SampleRate dlcSampleRate = iDLCData.getSampleRate();
+  SampleRate const dlcSampleRate = iDLCData.getSampleRate();
 
   // Set decoding based on client's desired output sample rate, iSampleRateCode
   switch (iSampleRateCode) {
@@ -125,7 +135,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
   // Every write below must stay inside the caller's buffer: a stream whose
   // sub-blocks or predictor regions need more samples than iSampleCount is
   // rejected, not written past the end.
-  int32_t *const endSample = oSamples + iSampleCount;
+  int32_t const *const endSample = oSamples + iSampleCount;
 
   for (uint8_t i = 0; i < iDLCData.getNumDLCSubBlocks(); i++) {
     const ResidualSubBlock *rsb = iDLCData.getDLCSubBlock48(i);
@@ -172,7 +182,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
 
   // 48 kHz Lattice Prediction Coefficients to Direct Form Coefficients
 
-  std::vector<_TempCoeffs> aCoeffs48(iDLCData.getNumPredRegions48());
+  std::vector<TempCoeffs> aCoeffs48(iDLCData.getNumPredRegions48());
 
   for (uint2_t n = 0; n < iDLCData.getNumPredRegions48(); n++) {
     int32_t aCoeffsTemp[32];
@@ -190,7 +200,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
       aCoeffs48[n].c_[j] = 0;
 
       for (int32_t k = 1; k <= j; k++) {
-        int64_t accum64 =
+        int64_t const accum64 =
             static_cast<int64_t>(kCoeff48_nj) * aCoeffs48[n].c_[j - k];
         aCoeffsTemp[k] = SaturateToInt32(
             static_cast<int64_t>(aCoeffs48[n].c_[k]) + (accum64 >> 20));
@@ -310,7 +320,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
 
     // 96 kHz Lattice Prediction Coefficients to Direct Form Coefficients
 
-    std::vector<_TempCoeffs> aCoeffs96(iDLCData.getNumPredRegions96());
+    std::vector<TempCoeffs> aCoeffs96(iDLCData.getNumPredRegions96());
 
     for (uint2_t n = 0; n < iDLCData.getNumPredRegions96(); n++) {
       int32_t aCoeffsTemp[32];
@@ -328,7 +338,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
         aCoeffs96[n].c_[j] = 0;
 
         for (int32_t k = 1; k <= j; k++) {
-          int64_t accum64 =
+          int64_t const accum64 =
               static_cast<int64_t>(kCoeff96_nj) * aCoeffs96[n].c_[j - k];
           aCoeffsTemp[k] = SaturateToInt32(
               static_cast<int64_t>(aCoeffs96[n].c_[k]) + (accum64 >> 20));
@@ -367,7 +377,7 @@ void FullDecoder::decode(int32_t *oSamples, uint32_t iSampleCount,
           // Each region of a predictor takes the next sub-block
           curBlock++;
 
-          for (uint16_t k = 0; k < rsb->getSize(); k++) {
+          for (uint32_t k = 0; k < rsb->getSize(); k++) {
             if (curResidual96 == residuals96.end()) {
               throw std::runtime_error(
                   "96 kHz DLC sub-blocks exceed the sample count.");

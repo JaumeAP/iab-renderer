@@ -27,10 +27,11 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include <algorithm>
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "DLC/DLCAudioData.h"
-#include <vector>
+#include <stdexcept>
+#include <cstdint>
 
 namespace {
 

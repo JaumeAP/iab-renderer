@@ -101,6 +101,13 @@ if [ ! -f "$work/stamp" ] || [ "$(cat "$work/stamp")" != "$stamp" ]; then
 fi
 printf '%s\n' "$changed" >"$work/changed"
 
+# A build folder made for another checkout (another worktree path) cannot be reused: CMake refuses
+# a cache whose source folder is not the one given.
+if [ -d "$build" ] && [ "$(cat "$work/root" 2>/dev/null)" != "$root" ]; then
+    rm -rf "$build"
+fi
+printf '%s\n' "$root" >"$work/root"
+
 mkdir -p "$build"
 cat >"$build/mull.yml" <<EOF
 quiet: true

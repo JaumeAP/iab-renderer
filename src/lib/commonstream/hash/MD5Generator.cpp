@@ -28,10 +28,11 @@
  *======================================================================*/
 
 #include "commonstream/hash/MD5Generator.h"
+#include "commonstream/hash/HashGenerator.h"
 
+#include <cstdint>
 #include <stdio.h>
 #include <string.h>
-#include <iostream>
 
 namespace CommonStream {
 
@@ -42,6 +43,7 @@ namespace CommonStream {
 #ifndef HIGHFIRST
 #define byteReverse(buf, len) /* Nothing */
 #else
+namespace {
 void byteReverse(unsigned char *buf, unsigned longs);
 
 #ifndef ASM_MD5
@@ -58,6 +60,7 @@ void byteReverse(unsigned char *buf, unsigned longs) {
   } while (--longs);
 }
 #endif
+} // namespace
 #endif
 
 /*
@@ -85,7 +88,8 @@ void MD5Generator::MD5Update(struct MD5Context *ctx, unsigned char const *buf,
   /* Update bitcount */
 
   t = ctx->bits[0];
-  if ((ctx->bits[0] = t + ((uint32_t)len << 3)) < t)
+  ctx->bits[0] = t + ((uint32_t)len << 3);
+  if (ctx->bits[0] < t)
     ctx->bits[1]++; /* Carry from low to high */
   ctx->bits[1] += len >> 29;
 
@@ -169,14 +173,14 @@ void MD5Generator::MD5Final(unsigned char digest[16], struct MD5Context *ctx) {
 /* The four core functions - F1 is optimized somewhat */
 
 /* #define F1(x, y, z) (x & y | ~x & z) */
-#define F1(x, y, z) (z ^ (x & (y ^ z)))
+#define F1(x, y, z) ((z) ^ ((x) & ((y) ^ (z))))
 #define F2(x, y, z) F1(z, x, y)
-#define F3(x, y, z) (x ^ y ^ z)
-#define F4(x, y, z) (y ^ (x | ~z))
+#define F3(x, y, z) ((x) ^ (y) ^ (z))
+#define F4(x, y, z) ((y) ^ ((x) | ~(z)))
 
 /* This is the central step in the MD5 algorithm. */
 #define MD5STEP(f, w, x, y, z, data, s)                                        \
-  (w += f(x, y, z) + data, w = w << s | w >> (32 - s), w += x)
+  ((w) += f(x, y, z) + (data), (w) = (w) << (s) | (w) >> (32 - (s)), (w) += (x))
 
 /*
  * The core of the MD5 algorithm, this alters an existing MD5 hash to
@@ -322,7 +326,7 @@ CommonStream::HashGenerator::EHashState MD5Generator::getState(void) {
 }
 
 bool MD5Generator::useHash(void) {
-  bool useHash =
+  bool const useHash =
       (state_ == eHashState_Started) || (state_ == eHashState_Paused);
 
   return useHash;

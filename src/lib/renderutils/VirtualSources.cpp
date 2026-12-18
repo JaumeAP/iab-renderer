@@ -29,12 +29,15 @@
 
 #include "renderutils/VirtualSources.h"
 #include <assert.h>
+#include <cstddef>
+#include <functional>
 #include <iterator>
 #include <algorithm>
 #include <iostream>
 #include <string>
 #include <iomanip>
 #include <cmath>
+#include <vector>
 
 namespace RenderUtils {
 
@@ -108,6 +111,8 @@ void VirtualSourceTree::build(
   }
 }
 
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 void VirtualSourceTree::build(
     const std::vector<VirtualSource>::const_iterator &fStart,
     const std::vector<VirtualSource>::const_iterator &fEnd,
@@ -115,7 +120,8 @@ void VirtualSourceTree::build(
 
   assert(pSpeakerGains.size() == (*fStart).fSpeakerGains.size());
 
-  std::vector<VirtualSource>::difference_type d = std::distance(fStart, fEnd);
+  std::vector<VirtualSource>::difference_type const d =
+      std::distance(fStart, fEnd);
 
   if (d == 1) {
     fRoot.fTheta = (*fStart).fTheta;
@@ -129,7 +135,7 @@ void VirtualSourceTree::build(
 
   } else {
 
-    std::vector<VirtualSource>::const_iterator mid =
+    std::vector<VirtualSource>::const_iterator const mid =
         fStart +
         (std::vector<VirtualSource>::difference_type)std::ceil((float)d / 2.0f);
 
@@ -162,6 +168,8 @@ void VirtualSourceTree::build(
   }
 }
 
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 int VirtualSourceTree::averageGainsOverRange(
     int pQueryLow, int pQueryHigh, int pMin, int pMax,
     std::vector<float> &pSpeakerGains) const {
@@ -249,11 +257,11 @@ std::ostream &operator<<(std::ostream &pStream,
            pSources.fLongitudes.begin();
        i != pSources.fLongitudes.end(); i++) {
     pStream << "Phi: " << (*i).fPhi << "| Index:" << (*i).fPhiIndex
-            << "| Theta Max:" << (*i).fMaxThetaIndex << std::endl;
+            << "| Theta Max:" << (*i).fMaxThetaIndex << '\n';
 
     pStream << *((*i).fVirtualSources);
 
-    pStream << std::endl;
+    pStream << '\n';
   }
 
   return pStream;
@@ -264,8 +272,10 @@ std::ostream &operator<<(std::ostream &os, const VirtualSourceTree &q) {
   return os;
 }
 
+// The recursion follows the nested structure and is bounded by it.
+// NOLINTNEXTLINE(misc-no-recursion)
 void VirtualSourceTree::print(std::ostream &os, int depth) const {
-  std::string tabs(static_cast<std::size_t>(depth * 4), ' ');
+  std::string const tabs(static_cast<std::size_t>(depth * 4), ' ');
 
   if (!fLeftVirtualSources && !fRightVirtualSources) {
     os << tabs << "[" << std::setw(3) << fRoot.fTheta << "/"
@@ -282,7 +292,7 @@ void VirtualSourceTree::print(std::ostream &os, int depth) const {
     os << std::setw(3) << (*i) << " ";
   }
 
-  os << std::endl;
+  os << '\n';
 
   if (fLeftVirtualSources) {
     fLeftVirtualSources->print(os, depth + 1);

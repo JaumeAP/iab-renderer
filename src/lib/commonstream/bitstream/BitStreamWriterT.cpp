@@ -28,12 +28,16 @@
  *======================================================================*/
 
 #include "commonstream/bitstream/BitStreamWriterT.h"
+#include "commonstream/stream/StreamDefines.h"
+#include "commonstream/bitstream/BitStreamStateT.h"
 
 #include <assert.h>
+#include <fstream>
+#include <climits>
+#include <cstdio>
 #include <iostream>
-#include <locale>
-#include <algorithm>
 #include <limits>
+#include <new>
 
 #if defined(_WIN32) && _MSC_VER >= 1600
 #include <codecvt>
@@ -100,7 +104,7 @@ ReturnCode BitStreamWriterT<RawOStream>::Init(char *iBuffer,
     return error_ = CMNSTRM_IO_FAIL;
   }
 
-  ReturnCode rc = stream_->Init(iBuffer, iBufferLength);
+  ReturnCode const rc = stream_->Init(iBuffer, iBufferLength);
 
   if (rc) {
     return error_ = rc;
@@ -129,14 +133,14 @@ BitStreamWriterT<RawOStream>::Init(const BitStreamWriterT<RawOStream> &bs2) {
     return error_ = CMNSTRM_IO_FAIL;
   }
 
-  ReturnCode rc = stream_->Init(*bs2.stream_);
+  ReturnCode const rc = stream_->Init(*bs2.stream_);
   if (rc) {
     delete stream_;
     stream_ = 0;
     return error_ = CMNSTRM_IO_FAIL;
   }
 
-  BitStreamStateT<RawOStream> st = bs2.getState();
+  BitStreamStateT<RawOStream> const st = bs2.getState();
   setState(st);
 
 #ifdef CMNSTRM_USE_CHECK_SUM
@@ -191,16 +195,17 @@ template <> void BitStreamWriterT<RawOStream>::dump_buffer_ascii(FILE *fp) {
     return;
   }
 
-  char *buf = stream_->buffer();
-  BitCount_t len = (bitCount() + 7) / 8;
+  char const *buf = stream_->buffer();
+  BitCount_t const len = (bitCount() + 7) / 8;
   for (BitCount_t i = 0; i < len; i++) {
     if (i % 16 == 0) {
-      fprintf(fp, "\n");
+      (void)fprintf(fp, "\n");
     }
-    unsigned x = static_cast<unsigned>(buf[i]);
-    fprintf(fp, "%02x ", x & 0xFF);
+    unsigned const x =
+        static_cast<unsigned>(static_cast<unsigned char>(buf[i]));
+    (void)fprintf(fp, "%02x ", x & 0xFF);
   }
-  fprintf(fp, "\n");
-  fflush(fp);
+  (void)fprintf(fp, "\n");
+  (void)fflush(fp);
 }
 } // namespace CommonStream

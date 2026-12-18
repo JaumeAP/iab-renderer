@@ -35,13 +35,17 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <fstream>
+#include <cstdint>
+#include <vector>
+#include <string>
 #include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamWriterT.h"
 #include "commonstream/bitstream/BitStreamIOHelpers.h"
 
 using namespace CommonStream;
 
+namespace {
 class Stream_TypesTest {
 public:
   Stream_TypesTest() { SetUp(); }
@@ -60,7 +64,7 @@ protected:
     if (outputStream.good()) {
       BitStreamWriterT<std::ofstream> bsw(outputStream);
 
-      uint64_t foo1 = 1;
+      uint64_t const foo1 = 1;
       write(bsw, foo1);
 
       std::vector<uint8_t> foo2;
@@ -78,27 +82,27 @@ protected:
       foo3.push_back(0x03);
 
       write(bsw, foo3);
-      uint8_t foo4 = 0x1;
+      uint8_t const foo4 = 0x1;
 
       write(bsw, foo4);
 
-      std::wstring foo5 = L"Hello World!";
+      std::wstring const foo5 = L"Hello World!";
 
       write(bsw, foo5);
 
-      uint16_t foo6 = 0x01;
+      uint16_t const foo6 = 0x01;
 
       write(bsw, foo6);
 
-      uint32_t foo7 = 0x01;
+      uint32_t const foo7 = 0x01;
 
       write(bsw, foo7);
 
-      uint64_t foo8 = 0x01;
+      uint64_t const foo8 = 0x01;
 
       write(bsw, foo8);
 
-      std::string foo9 = "Hello World Again!";
+      std::string const foo9 = "Hello World Again!";
 
       writeStringAppendNull(bsw, foo9);
 
@@ -166,7 +170,7 @@ protected:
 
       read(bsr, foo5);
 
-      std::wstring foo5_result = L"Hello World!";
+      std::wstring const foo5_result = L"Hello World!";
 
       REQUIRE((foo5.compare(foo5_result) == 0));
 
@@ -188,7 +192,7 @@ protected:
 
       REQUIRE((foo8 == 0x01));
 
-      std::string foo9_result = "Hello World Again!";
+      std::string const foo9_result = "Hello World Again!";
 
       std::string foo9;
 
@@ -210,6 +214,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(Stream_TypesTest, "Stream_TypesTest.Stream_TypesTest_Case1") {
   TestWrite();

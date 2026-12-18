@@ -27,23 +27,19 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
-#include <fstream>
-#include <iterator>
-#include <iomanip>
-#include <map>
-#include <iostream>
-#include <cmath>
+#include <cstdint>
 
 #include "renderer/VBAPRenderer/VBAPRenderer.h"
 #include "renderer/VBAPRenderer/VBAPRendererErrors.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderutils/RenderSpeaker.h"
+#include "renderutils/RendererConfigErrors.h"
 #include "testcfg.h"
 #include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
 
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
-#include <cfloat>
-#include <cmath>
 #include <cstring>
+#include <vector>
 
 #if defined(_WIN32) && _MSC_VER >= 1600
 #include <codecvt>
@@ -58,6 +54,7 @@ using namespace RenderUtils;
 // Create a test fixture for IAB Renderer API tests
 
 // Test fixture: SetUp runs before the test, TearDown after it.
+namespace {
 class IABVABPRendererAPITest {
 protected:
   // virtual void SetUp() to init variables
@@ -169,7 +166,7 @@ protected:
         new IABVBAP::vbapRendererExtendedSource(speakerCount_, channelCount_);
 
     // ID
-    uint32_t id = 1;
+    uint32_t const id = 1;
 
     CHECK((kVBAPNoError) == (object->SetId(id)));
 
@@ -203,7 +200,7 @@ protected:
         new IABVBAP::vbapRendererLFEChannel(speakerCount_, channelCount_);
 
     // ID
-    uint32_t id = 2;
+    uint32_t const id = 2;
 
     CHECK((kVBAPNoError) == (lfeChannel->SetId(id)));
 
@@ -374,8 +371,10 @@ private:
   float *audioBuffer_;       // Output samples
   float **audioBufferArray_; // Channel output pointers
 };
+} // namespace
 
 // Test Object rendering API
+namespace {
 class IABVABPRendererAPITest_ObjectAPITest_Test
     : public IABVABPRendererAPITest {
 public:
@@ -387,12 +386,14 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVABPRendererAPITest_ObjectAPITest_Test::TestBody() {
   if (!TestObjectRenderingAPIs())
     return;
 }
 
 // Test LFE rendering API
+namespace {
 class IABVABPRendererAPITest_LFEAPITest_Test : public IABVABPRendererAPITest {
 public:
   void TestBody();
@@ -403,12 +404,14 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVABPRendererAPITest_LFEAPITest_Test::TestBody() {
   if (!TestLFERenderingAPIs())
     return;
 }
 
 // Test the extended source cache
+namespace {
 class IABVABPRendererAPITest_ExtendedSourceCacheTest_Test
     : public IABVABPRendererAPITest {
 public:
@@ -420,6 +423,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVABPRendererAPITest_ExtendedSourceCacheTest_Test::TestBody() {
   if (!TestExtendedSourceCache())
     return;

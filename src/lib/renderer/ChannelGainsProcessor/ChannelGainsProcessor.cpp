@@ -27,16 +27,13 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "coreutils/VectDSPInterface.h"
 #include <assert.h>
-#include <iostream>
-#include <sstream>
-#include <fstream>
+#include <cstdint>
+#include <cstring>
+#include <map>
 #include <cstdlib>
-#include <functional>
-#include <numeric>
-#include <algorithm>
-#include <cmath>
-#include <limits>
+#include <vector>
 
 // Platform
 #ifdef __APPLE__
@@ -174,7 +171,7 @@ gainsProcError ChannelGainsProcessor::ApplyChannelGains(
     // Calculate gain changing ramp period, slope, etc.
     // rampPeriod contains an initialized value per iSampleCount
     //
-    uint32_t initRampPeriod =
+    uint32_t const initRampPeriod =
         (MAX_RAMP_SAMPLES < iSampleCount) ? MAX_RAMP_SAMPLES : iSampleCount;
 
     // realRampPeriod is the final ramp period value that is created when
@@ -328,7 +325,7 @@ void ChannelGainsProcessor::UpdateGainsHistory(void) {
            entityGainHistory_.begin();
        iter != entityGainHistory_.end();) {
     if (!(*iter).second.touched_) {
-      std::map<int32_t, EntityPastChannelGains>::iterator tmpIter = iter;
+      std::map<int32_t, EntityPastChannelGains>::iterator const tmpIter = iter;
       ++iter;
 
       entityGainHistory_.erase(tmpIter);

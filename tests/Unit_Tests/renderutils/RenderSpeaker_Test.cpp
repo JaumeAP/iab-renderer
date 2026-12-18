@@ -33,12 +33,12 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
+#include "coreutils/Vector3.h"
 #include <cfloat>
 #include <cmath>
 #include <cstring>
 #include <math.h>
-#include <stdint.h>
+#include <vector>
 
 #include "renderutils/RenderSpeaker.h"
 #include "coreutils/CoreDefines.h"
@@ -66,7 +66,7 @@ protected:
 
     // Speaker with channel index = -1, output index = 1. Arbitrary speaker
     // azimuth and elevation -30 and 45
-    RenderSpeaker testSpeaker1 =
+    RenderSpeaker const testSpeaker1 =
         RenderSpeaker("TestSpeaker1", -1, 1, -30.0f, 45.0f, "TestSpeaker1_URI");
 
     // Check getChannel API
@@ -97,12 +97,12 @@ protected:
     // Check getPosition API
 
     // Calculate expected x,y,z coordinates (as in RenderSpeaker)
-    float theta = -30.0f * CoreUtils::kPI / 180.0f;
-    float phi = 45.0f * CoreUtils::kPI / 180.0f;
+    float const theta = -30.0f * CoreUtils::kPI / 180.0f;
+    float const phi = 45.0f * CoreUtils::kPI / 180.0f;
 
-    float x = sin(theta) * cos(phi);
-    float y = cos(theta) * cos(phi);
-    float z = sin(phi);
+    float const x = sin(theta) * cos(phi);
+    float const y = cos(theta) * cos(phi);
+    float const z = sin(phi);
 
     pos = testSpeaker1.getPosition();
     CHECK(std::fabs(double(static_cast<float>(x)) -
@@ -123,7 +123,7 @@ protected:
     // ch = 0, coefficient = 1
     // *******************************
 
-    RenderSpeaker testSpeaker1 =
+    RenderSpeaker const testSpeaker1 =
         RenderSpeaker("TestSpeaker1", 10, 5, 0.0f, 0.0f, "TestSpeaker1_URI");
     CHECK((10) == (testSpeaker1.getChannel()));
 
@@ -151,8 +151,8 @@ protected:
     CHECK_FALSE((static_cast<bool>(testSpeaker2.hasDownmix())));
 
     // Set down mix values
-    DownmixValue downMix1 = DownmixValue(1, 0.3f);
-    DownmixValue downMix2 = DownmixValue(2, 0.7f);
+    DownmixValue const downMix1 = DownmixValue(1, 0.3f);
+    DownmixValue const downMix2 = DownmixValue(2, 0.7f);
     testSpeaker2.addDownMixValue(downMix1);
     testSpeaker2.addDownMixValue(downMix2);
     testSpeaker2.normalizeDownMixValues();

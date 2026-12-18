@@ -171,7 +171,7 @@ private:
   // Set configuration parameters
   //
   rendererConfigError addSpeakerDownmix(int32_t source,
-                                        const std::string pTargetName,
+                                        const std::string &pTargetName,
                                         float pCoefficient);
 
   // Internal data structure used for creating a renderer config
@@ -192,16 +192,16 @@ private:
   rendererConfigError setTargetSoundfield(const std::string &pTargetSoundField);
   rendererConfigError addSpeaker(const std::string &pName, int32_t pChan,
                                  float pAzimuth, float pElevation,
-                                 const std::string pURI);
+                                 const std::string &pURI);
   rendererConfigError setLFEbyOutputChannel(int32_t pChan);
-  rendererConfigError setLFEbySpeakerName(std::string pName);
-  rendererConfigError addDownmix(const std::string pSourceName,
+  rendererConfigError setLFEbySpeakerName(const std::string &pName);
+  rendererConfigError addDownmix(const std::string &pSourceName,
                                  const std::vector<DownmixTarget> pDownmix);
-  rendererConfigError addVBAPPatch(const std::string pName1,
-                                   const std::string pName2,
-                                   const std::string pName3);
-  rendererConfigError addVBAPPatch(const std::string pName1,
-                                   const std::string pName2);
+  rendererConfigError addVBAPPatch(const std::string &pName1,
+                                   const std::string &pName2,
+                                   const std::string &pName3);
+  rendererConfigError addVBAPPatch(const std::string &pName1,
+                                   const std::string &pName2);
   rendererConfigError setAuthoringTool(const std::string &pAuthoringTool);
   rendererConfigError
   setAuthoringToolVersion(const std::string &pAuthoringToolVersion);
@@ -235,8 +235,8 @@ private:
   //
   // Functions to check configuration sanity.
   //
-  bool checkSoundfieldURIStringNotEmpty(std::string pSoundField) const;
-  bool checkSpeakerNameStringNotEmpty(std::string pName) const;
+  bool checkSoundfieldURIStringNotEmpty(const std::string &pSoundField) const;
+  bool checkSpeakerNameStringNotEmpty(const std::string &pName) const;
   bool checkValidOutputChannel(int32_t pChan) const;
   bool checkValidAzimuth(float pAzimuth) const;
   bool checkValidElevation(float pElevation) const;

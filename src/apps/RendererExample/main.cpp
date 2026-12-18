@@ -27,15 +27,28 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "IABDataTypes.h"
 #include "RenderIABToFiles.h"
+#include <cstdio>
+#include <string>
+#include <cstddef>
+#include <iostream>
+#include <ostream>
+#include <cstdint>
+#include <cstdlib>
+#include <algorithm>
+#include <cctype>
 
 //========================================================================
+namespace {
 void DisplayProgramID(void) {
   printf("\n\t-----   Xperi ProAudio IABRender Example   %s, %s ------\n\n",
          __DATE__, __TIME__);
-  fflush(stdout);
+  (void)fflush(stdout);
 };
+} // namespace
 
+namespace {
 void ShowUsage() {
   printf("Usage: IAB-renderer-example inputPath -c<ConfigFile> [options]\n\n"
          "====================================================================="
@@ -112,7 +125,9 @@ void ShowUsage() {
 #endif
          "\n\n");
 }
+} // namespace
 
+namespace {
 void ShowExtendedHelpInformation() {
   printf("This application renders a SMPTE Immersive Audio Bitstream (IAB) to "
          "a specified output configuration\n"
@@ -153,7 +168,9 @@ void ShowExtendedHelpInformation() {
          "====================================================================="
          "=======================================\n\n");
 }
+} // namespace
 
+namespace {
 bool ExtractCommandlineParams(int argc, char *argv[],
                               CommandLineParams &cliParams) {
 
@@ -180,7 +197,7 @@ bool ExtractCommandlineParams(int argc, char *argv[],
     } else if (std::string(argv[i]).compare(0, 10, "--MTRender") == 0) {
       cliParams.enableMT_ = true;
     } else if (std::string(argv[i]).compare(0, 2, "-t") == 0) {
-      std::string TPSizeString = argv[i];
+      std::string const TPSizeString = argv[i];
       const char *TPCharArray = TPSizeString.c_str();
 
       // Extract number specified with -l
@@ -188,18 +205,17 @@ bool ExtractCommandlineParams(int argc, char *argv[],
           (TPSizeString.size() > 2)) {
         if (TPSizeString.find_first_not_of("0123456789", 2) !=
             std::string::npos) {
-          std::cerr << "!Error:  Invalid -t option." << std::endl << std::endl;
+          std::cerr << "!Error:  Invalid -t option." << '\n' << '\n';
           return false;
         }
 
         cliParams.threadPoolSize_ =
-            static_cast<uint32_t>(atoi(TPCharArray + 2));
+            static_cast<uint32_t>(strtol(TPCharArray + 2, nullptr, 10));
       }
 
       // Check range
       if (cliParams.threadPoolSize_ > 8 || cliParams.threadPoolSize_ < 1) {
-        std::cerr << "!Error: Thread pool size out of range." << std::endl
-                  << std::endl;
+        std::cerr << "!Error: Thread pool size out of range." << '\n' << '\n';
         return false;
       }
     } else if (std::string(argv[i]).compare(0, 24,
@@ -216,8 +232,7 @@ bool ExtractCommandlineParams(int argc, char *argv[],
   }
 
   if (cliParams.inputFileStem_.size() == 0) {
-    std::cerr << "!Error: Input file name is not specified." << std::endl
-              << std::endl;
+    std::cerr << "!Error: Input file name is not specified." << '\n' << '\n';
     return false;
   }
 
@@ -236,7 +251,7 @@ bool ExtractCommandlineParams(int argc, char *argv[],
   if ((iabOffset != (length - 4)) && (atmosOffset != (length - 6))) {
     std::cerr << "!Error: No input file found. See usage information below for "
                  "correct command line syntax."
-              << std::endl;
+              << '\n';
     return false;
   }
 
@@ -258,7 +273,7 @@ bool ExtractCommandlineParams(int argc, char *argv[],
   if (cliParams.outputPath_.size() != 0) {
     // no string after -o
     if (cliParams.outputPath_.size() < 3) {
-      std::cerr << "!Error: -o parameter is not valid." << std::endl;
+      std::cerr << "!Error: -o parameter is not valid." << '\n';
       return false;
     }
 
@@ -267,8 +282,8 @@ bool ExtractCommandlineParams(int argc, char *argv[],
   } else {
     std::cerr << "Note: No -o specified. Output files will be saved in the "
                  "current working directory. "
-              << std::endl
-              << std::endl;
+              << '\n'
+              << '\n';
 
     cliParams.outputPath_ = ".";
   }
@@ -289,18 +304,21 @@ bool ExtractCommandlineParams(int argc, char *argv[],
     if (charOffset != length - 4) {
       std::cerr << "!Error: Renderer configuration file name does not have a "
                    ".cfg extension."
-                << std::endl
-                << std::endl;
+                << '\n'
+                << '\n';
       return false;
     }
   } else {
-    std::cerr << "Error: No -c specified" << std::endl << std::endl;
+    std::cerr << "Error: No -c specified" << '\n' << '\n';
     return false;
   }
 
   return true;
 }
+} // namespace
 
+// The example application lets an exception terminate it.
+// NOLINTNEXTLINE(bugprone-exception-escape)
 int main(int argc, char *argv[]) {
   int error = 0;
   CommandLineParams cParams;
@@ -336,19 +354,19 @@ int main(int argc, char *argv[]) {
   // Render the IA bitstream and write output to wav files
   error = pRenderIAB->RenderIABitstreamToFiles(cParams);
 
-  iabError errorCode = pRenderIAB->errorCode();
+  iabError const errorCode = pRenderIAB->errorCode();
 
   delete pRenderIAB;
 
   // Check return code for error
   if (0 != error) {
-    std::cerr << std::endl
+    std::cerr << '\n'
               << "The application has aborted early with error. Any output "
                  "files created are invalid and should be discarded.";
     if (errorCode) {
       std::cerr << " (Code " << errorCode << ")";
     }
-    std::cerr << std::endl;
+    std::cerr << '\n';
     return error;
   }
 

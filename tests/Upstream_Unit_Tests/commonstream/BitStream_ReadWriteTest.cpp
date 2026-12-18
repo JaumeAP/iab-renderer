@@ -35,12 +35,14 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <fstream>
+#include <cstdint>
+#include "commonstream/bitstream/BitStreamReaderT.h"
 #include "commonstream/bitstream/BitStreamWriterT.h"
-#include "commonstream/bitstream/BitStreamIOHelpers.h"
 
 using namespace CommonStream;
 
+namespace {
 class BitStream_ReadWriteTest {
 public:
   BitStream_ReadWriteTest() { SetUp(); }
@@ -745,7 +747,7 @@ protected:
       BitStreamWriterT<std::ofstream> *bsw =
           new BitStreamWriterT<std::ofstream>(outputStream);
 
-      int32_t count = 100;
+      int32_t const count = 100;
       uint64_t min = 0x0;
       uint64_t max = 0xFFFFFFFFFFFFFFFF;
       for (int32_t i = 0; i < count; i++) {
@@ -776,10 +778,10 @@ protected:
       uint64_t bitCount = 0;
       uint64_t read64 = 0;
 
-      int32_t count = 100;
+      int32_t const count = 100;
 
-      uint64_t min = 0x0;
-      uint64_t max = 0xFFFFFFFFFFFFFFFF;
+      uint64_t const min = 0x0;
+      uint64_t const max = 0xFFFFFFFFFFFFFFFF;
 
       for (int32_t i = 0; i < count; i++) {
         bsr.read(read64);
@@ -800,6 +802,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitStream_ReadWriteTest,
                  "BitStream_ReadWriteTest.BitStream_ReadWriteTest_Case1") {

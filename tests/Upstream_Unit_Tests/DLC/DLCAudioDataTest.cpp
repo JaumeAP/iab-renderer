@@ -27,10 +27,12 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include <algorithm>
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "DLC/DLCAudioData.h"
-#include <vector>
+#include <stdexcept>
+#include <cstddef>
+#include <cstdint>
 
 namespace {
 
@@ -77,7 +79,7 @@ TEST_CASE("AudioDataTest.PredRegion48") {
 
   /* other 48 kHz tests */
 
-  dlc::uint2_t numPredRegions48 = 3;
+  dlc::uint2_t const numPredRegions48 = 3;
 
   ad.setNumPredRegions48(numPredRegions48);
 
@@ -121,7 +123,7 @@ TEST_CASE("AudioDataTest.PredRegion96") {
 
   /* other 96 kHz tests */
 
-  dlc::uint2_t numPredRegions96 = 3;
+  dlc::uint2_t const numPredRegions96 = 3;
 
   ad.setNumPredRegions96(numPredRegions96);
 
@@ -167,7 +169,7 @@ TEST_CASE("AudioDataTest.SubBlock") {
 
   /* set number of subblocks */
 
-  uint8_t numsb = 4;
+  uint8_t const numsb = 4;
 
   ad.setNumDLCSubBlocks(numsb);
 

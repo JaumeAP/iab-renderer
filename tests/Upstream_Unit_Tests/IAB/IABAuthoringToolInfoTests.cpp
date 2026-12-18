@@ -27,11 +27,16 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
+#include "IABDataTypes.h"
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "common/IABElements.h"
-#include <vector>
+#include <cstddef>
+#include <cstring>
+#include <sstream>
+#include <ios>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
 
@@ -125,7 +130,7 @@ protected:
 
     elementBuffer.seekg(0, std::ios::end); // Do we need this? Would it not be
                                            // already at this position?
-    IABStreamPos pos = elementBuffer.tellg();
+    IABStreamPos const pos = elementBuffer.tellg();
     IABElementSizeType bytesInStream = static_cast<IABElementSizeType>(pos);
     IABElementSizeType elementSize = 0;
 
@@ -174,7 +179,7 @@ protected:
     CHECK((0) == (strcmp(retrievedAuthoringToolURI, testAuthoringToolURI)));
 
     // Verify element size
-    IABStreamPos readerPos = elementReader.streamPosition();
+    IABStreamPos const readerPos = elementReader.streamPosition();
     bytesInStream = static_cast<IABElementSizeType>(readerPos);
     iabParserAuthoringToolInfo_->GetElementSize(elementSize);
 

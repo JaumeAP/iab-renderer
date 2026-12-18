@@ -35,12 +35,14 @@
 //
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <fstream>
+#include <cstdint>
+#include "commonstream/bytestream/ByteStreamReaderT.h"
 #include "commonstream/bytestream/ByteStreamWriterT.h"
-#include "commonstream/bytestream/ByteStreamIOHelpers.h"
 
 using namespace CommonStream;
 
+namespace {
 class ByteStream_ReadWriteTest {
 public:
   ByteStream_ReadWriteTest() { SetUp(); }
@@ -236,6 +238,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(ByteStream_ReadWriteTest,
                  "ByteStream_ReadWriteTest.ByteStream_ReadWriteTest_Case1") {

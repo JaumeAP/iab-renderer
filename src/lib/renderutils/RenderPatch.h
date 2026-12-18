@@ -66,7 +66,7 @@ struct RenderPatch {
    *
    */
   RenderPatch(int32_t speaker1, int32_t speaker2, int32_t speaker3,
-              CoreUtils::Matrix3 basis);
+              const CoreUtils::Matrix3 &basis);
 };
 
 } // namespace RenderUtils

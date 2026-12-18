@@ -28,20 +28,19 @@
  *======================================================================*/
 
 #include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "DLC/DLCAudioData.h"
-#include <vector>
+#include <stdexcept>
 
 namespace {
 
 TEST_CASE("PCMResidualSubBlock.CodeType") {
-  dlc::PCMResidualsSubBlock pcmr(200);
+  dlc::PCMResidualsSubBlock const pcmr(200);
 
   REQUIRE((pcmr.getCodeType()) == (dlc::eCodeType_PCM_CODE_TYPE));
 }
 
 TEST_CASE("PCMResidualSubBlock.ResidualsCount") {
-  dlc::PCMResidualsSubBlock pcmr(200);
+  dlc::PCMResidualsSubBlock const pcmr(200);
 
   REQUIRE((pcmr.getSize()) == (200));
 
