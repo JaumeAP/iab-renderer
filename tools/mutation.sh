@@ -73,7 +73,7 @@ git rev-parse --verify --quiet "$base^{commit}" >/dev/null || {
 }
 
 # The lines to mutate: what differs from the base, in the mutation paths.
-changed=$(git diff --name-only "$base" -- "$paths" | grep '\.cpp$' || true)
+changed=$(git diff --name-only "$base" -- "$paths" | grep -E '\.(cpp|h|hpp)$' || true)
 if [ -z "$changed" ]; then
     say "no source line under $paths differs from $base: nothing to mutate"
     exit 0
@@ -85,7 +85,7 @@ fi
 
 # Mull reads its configuration while the sources compile, so a change of the diff needs the changed
 # files compiled again, together with those that left the diff.
-stamp="$base $(git rev-parse "$base") $(git diff "$base" -- "$paths" | shasum | cut -d' ' -f1)"
+stamp="$base $paths $plugin $llvm $(git rev-parse "$base") $(git diff "$base" -- "$paths" | shasum | cut -d' ' -f1)"
 if [ ! -f "$work/stamp" ] || [ "$(cat "$work/stamp")" != "$stamp" ]; then
     if [ -f "$work/changed" ]; then
         { cat "$work/changed"; printf '%s\n' "$changed"; } | sort -u | while read -r file; do
@@ -201,8 +201,8 @@ for name in $names; do
         echo "mutation: mull-runner failed on $name (log: $work/run-$name.log)" >&2
         exit 1
     fi
-    grep -E ': warning: Killed:' "$work/run-$name.log" | sed -E 's/ \[[^]]*\]$//' | sort -u >>"$work/killed" || true
-    grep -E ': warning: Survived:' "$work/run-$name.log" | sed -E 's/ \[[^]]*\]$//' | sort -u >>"$work/survived" || true
+    grep -E ': warning: Killed:' "$work/run-$name.log" | sort -u >>"$work/killed" || true
+    grep -E ': warning: Survived:' "$work/run-$name.log" | sort -u >>"$work/survived" || true
 done
 
 sort -u "$work/killed" -o "$work/killed"
