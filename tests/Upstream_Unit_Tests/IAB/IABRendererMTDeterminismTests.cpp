@@ -89,6 +89,7 @@ TEST_CASE("IABRendererMTDeterminism.SameThreadCountIsBitIdentical") {
     }
     CHECK((energy) > (0.0));
     for (int run = 0; run < 5; ++run) {
+      INFO("threads " << threads << " run " << run);
       CHECK(BitIdentical(first, Render(threads)));
     }
   }

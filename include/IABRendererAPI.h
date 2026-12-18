@@ -233,6 +233,10 @@ public:
    * >= 2, and with a multi core CPU present, for faster IAB rendering. Setting
    * iThreadPoolSize to "1", though allowed, is generally not recommended.
    *
+   * Each object and bed goes to a fixed worker thread, so the same input and
+   * the same iThreadPoolSize give bit-identical output on every run. Different
+   * values of iThreadPoolSize can differ in the last bit of some samples.
+   *
    * @memberof IABRendererMTInterface
    *
    * @param[in] iConfig pointer to an instance of
