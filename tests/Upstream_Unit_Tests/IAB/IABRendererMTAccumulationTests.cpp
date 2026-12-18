@@ -4,6 +4,7 @@
 // characterisation test for the per-thread accumulation of the outputs.
 
 #include <cmath>
+#include <cstring>
 #include <memory>
 #include <vector>
 
@@ -280,6 +281,23 @@ TEST_CASE("IABRendererMTAccumulation.VBAPCacheResetKeepsTheRender") {
       Render(4, true, true, kIABSampleRate_48000Hz, 2000);
   gFrames = 3;
   ExpectSame(one, many, true);
+}
+
+// Each object and bed goes to a fixed thread, so renders of the same pool size
+// are bit identical, whichever thread the system runs first.
+TEST_CASE("IABRendererMTAccumulation.RepeatedRendersAreBitIdentical") {
+  for (uint32_t threads : {2u, 4u, 8u}) {
+    std::vector<float> const first =
+        Render(threads, true, true, kIABSampleRate_48000Hz, 2000);
+    for (int run = 0; run < 5; ++run) {
+      std::vector<float> const again =
+          Render(threads, true, true, kIABSampleRate_48000Hz, 2000);
+      INFO("threads " << threads << " run " << run);
+      REQUIRE((first.size()) == (again.size()));
+      CHECK((std::memcmp(first.data(), again.data(),
+                         first.size() * sizeof(float))) == (0));
+    }
+  }
 }
 
 TEST_CASE("IABRendererMTAccumulation.At96k") {
