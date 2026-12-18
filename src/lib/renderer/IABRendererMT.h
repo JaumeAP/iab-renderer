@@ -1256,6 +1256,8 @@ class IABRendererMT; // forward declaration
  */
 struct ThreadWorkerFunctionParam {
   IABRendererMT *rendererMT_; // pointer to the multi-threaded renderer
+  uint32_t threadIndex_; // which of the renderer's threads this is: selects
+                         // its own job queue
   IABObjectRenderer
       *threadObjectRenderer_; // pointer to object renderer instance for thread
   IABBedRenderer
@@ -1330,8 +1332,13 @@ public:
                    IABRenderedOutputChannelCountType iOutputChannelCount,
                    IABRenderedOutputSampleCountType iOutputSampleBufferCount);
 
-  // Returns the job queue (shared by all threads)
+  // Returns the shared queue of asset jobs (see renderJobQueue_)
   std::queue<QueueJobParam> *jobQueue() { return &renderJobQueue_; }
+
+  // Returns the object and bed job queue of one thread (see threadJobQueues_)
+  std::queue<QueueJobParam> *threadJobQueue(uint32_t iThread) {
+    return &threadJobQueues_[iThread];
+  }
 
   // Accessors to synchronisation entities for the
   // worker thread
@@ -1519,15 +1526,35 @@ private:
 
   // **************************************************
 
-  // *** MT IABRenderer job queue. 4 types of elements can go into this queue
-  // for each frame, in the following sequence
-  //   1. Audio data elements (assets) - DLC and PCM can be simutaneous if
-  //   necessary (but practically only one type)
-  //      (Asset decoding must be complete before adding objects and beds to
-  //      queue)
-  //   2. Objects and beds
-  //
+  // *** MT IABRenderer shared job queue: the audio data elements (assets) of
+  // each frame. DLC and PCM can be simutaneous if necessary (but practically
+  // only one type). Asset decoding must be complete before adding objects and
+  // beds to threadJobQueues_. Any thread takes the next asset job, so the
+  // cost of uneven decodes is balanced: a decoded asset goes to its own
+  // buffer and does not depend on which thread decoded it. A worker takes from
+  // this queue or from its own, and at most one of them has entries at a time.
   std::queue<QueueJobParam> renderJobQueue_;
+
+  // The object and bed jobs, one queue per thread, guarded by jobQueueMutex.
+  // The jobs of a frame go to the threads in turn, in frame order, so which
+  // thread renders which element does not depend on scheduling. Each thread
+  // adds its elements into its own outputs and the frame thread adds those in
+  // thread order: with a shared queue the grouping of these float sums, and
+  // so the last bit of some samples, changed from run to run.
+  std::vector<std::queue<QueueJobParam>> threadJobQueues_;
+  uint32_t nextJobThread_ = 0; // the thread the next object or bed job goes to
+
+  // Queues jobParameterCarrier_ as an object or bed job of the next thread.
+  // Call with jobQueueMutex locked.
+  void pushThreadJob();
+
+  // Drops the object and bed jobs queued so far. Call with jobQueueMutex
+  // locked, before any worker has been woken for them.
+  void dropThreadJobs();
+
+  // The number of object and bed jobs queued. Call with jobQueueMutex locked,
+  // or while no worker has jobs.
+  std::size_t threadJobCount() const;
 
   // Job param carrier. "elementType_" member serves as the most important "key"
   // that determines which processing job the MTRenderThreadWorker will carry
@@ -1604,7 +1631,7 @@ private:
   // Mutex for accessing cross-frame gains cache.
   IABMutex gainsHistoryMutex;
 
-  // Mutex for accessing job queue.
+  // Mutex for accessing the job queues (the shared one and the threads' own).
   IABMutex jobQueueMutex;
 
   // Condition variable for job queue.

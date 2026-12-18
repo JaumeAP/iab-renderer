@@ -4,6 +4,7 @@
 // characterisation test for the per-thread accumulation of the outputs.
 
 #include <cmath>
+#include <cstring>
 #include <memory>
 #include <vector>
 
@@ -32,6 +33,10 @@ bool gMuteDecorrelated = false;
 // When set, the frames after the first have one object only
 // (FewerObjectsLater).
 bool gFewerLater = false;
+
+// The audio of the frame as PCM elements, which the renderer unpacks in asset
+// jobs of the shared queue, instead of float elements, which need none.
+bool gPcm = false;
 // Frames Render renders (VBAPCacheResetKeepsTheRender sets more).
 uint32_t gFrames = 3;
 
@@ -119,6 +124,20 @@ IABFrameInterface *MakeFrame(uint32_t iFrame, bool iBeds, bool iObjects,
   auto data = [&](uint32_t iChannel) {
     for (uint32_t s = 0; s < iFrameSamples; ++s) {
       samples[s] = Sample(iFrame, iChannel, s, iFrameSamples);
+    }
+    if (gPcm) {
+      // 24-bit samples as the 3 MSBs of an int32
+      std::vector<int32_t> pcm(iFrameSamples);
+      for (uint32_t s = 0; s < iFrameSamples; ++s) {
+        pcm[s] = static_cast<int32_t>(samples[s] * 8388607.0f) * 256;
+      }
+      IABAudioDataPCM *element =
+          new IABAudioDataPCM(kIABFrameRate_24FPS, iRate, kIABBitDepth_24Bit);
+      element->SetAudioDataID(nextId);
+      CHECK((kIABNoError) ==
+            (element->PackMonoSamplesToPCM(pcm.data(), iFrameSamples)));
+      audio.push_back(element);
+      return nextId++;
     }
     IABAudioDataFloat *element = new IABAudioDataFloat(iFrameSamples);
     element->SetAudioDataID(nextId);
@@ -280,6 +299,51 @@ TEST_CASE("IABRendererMTAccumulation.VBAPCacheResetKeepsTheRender") {
       Render(4, true, true, kIABSampleRate_48000Hz, 2000);
   gFrames = 3;
   ExpectSame(one, many, true);
+}
+
+// Each object and bed goes to a fixed thread, so renders of the same pool size
+// are bit identical, whichever thread the system runs first.
+TEST_CASE("IABRendererMTAccumulation.RepeatedRendersAreBitIdentical") {
+  for (uint32_t threads : {2u, 4u, 8u}) {
+    std::vector<float> const first =
+        Render(threads, true, true, kIABSampleRate_48000Hz, 2000);
+    for (int run = 0; run < 5; ++run) {
+      std::vector<float> const again =
+          Render(threads, true, true, kIABSampleRate_48000Hz, 2000);
+      INFO("threads " << threads << " run " << run);
+      REQUIRE((first.size()) == (again.size()));
+      CHECK((std::memcmp(first.data(), again.data(),
+                         first.size() * sizeof(float))) == (0));
+    }
+  }
+}
+
+// The assets of the frame are decoded by jobs of the shared queue, then the
+// objects and beds go to the threads' own queues: one thread and four give the
+// same render, and repeated renders are bit identical.
+TEST_CASE("IABRendererMTAccumulation.PcmAssetsSameAsOneThread") {
+  gPcm = true;
+  std::vector<float> const one =
+      Render(1, true, true, kIABSampleRate_48000Hz, 2000);
+  std::vector<float> const many =
+      Render(4, true, true, kIABSampleRate_48000Hz, 2000);
+  gPcm = false;
+  ExpectSame(one, many, true);
+}
+
+TEST_CASE("IABRendererMTAccumulation.PcmAssetsRepeatedRendersAreBitIdentical") {
+  gPcm = true;
+  std::vector<float> const first =
+      Render(4, true, true, kIABSampleRate_48000Hz, 2000);
+  for (int run = 0; run < 5; ++run) {
+    std::vector<float> const again =
+        Render(4, true, true, kIABSampleRate_48000Hz, 2000);
+    INFO("run " << run);
+    REQUIRE((first.size()) == (again.size()));
+    CHECK((std::memcmp(first.data(), again.data(),
+                       first.size() * sizeof(float))) == (0));
+  }
+  gPcm = false;
 }
 
 TEST_CASE("IABRendererMTAccumulation.At96k") {
