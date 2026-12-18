@@ -190,7 +190,8 @@ bool ExtractCommandlineParams(int argc, char *argv[],
           return false;
         }
 
-        cliParams.threadPoolSize_ = atoi(TPCharArray + 2);
+        cliParams.threadPoolSize_ =
+            static_cast<uint32_t>(atoi(TPCharArray + 2));
       }
 
       // Check range
@@ -240,13 +241,16 @@ bool ExtractCommandlineParams(int argc, char *argv[],
   // Save file extension and name stem (without extension)
   if (iabOffset == (length - 4)) {
     cliParams.inputFileExt_ = ".iab";
-    cliParams.inputFileStem_.erase(cliParams.inputFileStem_.begin() + iabOffset,
-                                   cliParams.inputFileStem_.end());
+    cliParams.inputFileStem_.erase(
+        cliParams.inputFileStem_.begin() +
+            static_cast<std::string::difference_type>(iabOffset),
+        cliParams.inputFileStem_.end());
   } else {
     cliParams.inputFileExt_ = ".atmos";
-    cliParams.inputFileStem_.erase(cliParams.inputFileStem_.begin() +
-                                       atmosOffset,
-                                   cliParams.inputFileStem_.end());
+    cliParams.inputFileStem_.erase(
+        cliParams.inputFileStem_.begin() +
+            static_cast<std::string::difference_type>(atmosOffset),
+        cliParams.inputFileStem_.end());
   }
 
   if (cliParams.outputPath_.size() != 0) {

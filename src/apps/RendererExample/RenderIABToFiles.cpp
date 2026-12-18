@@ -272,9 +272,9 @@ iabError RenderIABToFiles::WriteRendererOutputToFiles() {
 
       // Apply rounding
       if (sample >= 0.0f) {
-        sample += 0.5;
+        sample += 0.5f;
       } else {
-        sample -= 0.5;
+        sample -= 0.5f;
       }
 
       if (sample > kInt32BitMaxValue) {
@@ -290,14 +290,15 @@ iabError RenderIABToFiles::WriteRendererOutputToFiles() {
     pWav->fileSize += iabFrameSampleCount_ * 3; // wav file is 24-bit
     pWav->dataSize += iabFrameSampleCount_ * 3;
 
-    pWav->header.fileSize = (int32_t)pWav->fileSize;
-    pWav->header.dataChunkSize = (int32_t)pWav->dataSize;
+    pWav->header.fileSize = static_cast<uint32_t>(pWav->fileSize);
+    pWav->header.dataChunkSize = static_cast<uint32_t>(pWav->dataSize);
     pWav->updateRIFFHeader();
 
     data[0] = samples;
 
     // Write audio samples to file
-    if (pWav->writeSamplesToFile(1, data, iabFrameSampleCount_) != 0) {
+    if (pWav->writeSamplesToFile(1, data,
+                                 static_cast<int>(iabFrameSampleCount_)) != 0) {
       delete[] samples;
       return kIABMemoryError;
     }
@@ -329,7 +330,7 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
   configFile.seekg(0, std::ios::end);
   contents.resize((uint32_t)configFile.tellg());
   configFile.seekg(0, std::ios::beg);
-  configFile.read(&contents[0], contents.size());
+  configFile.read(&contents[0], static_cast<std::streamsize>(contents.size()));
   configFile.close();
 
   // Step 2: Use the renderer configuration utility class to create a
@@ -907,10 +908,12 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
                   << std::flush;
 #ifdef MT_RENDERER_ENABLED
         std::cout << "Total parsing time so far: "
-                  << (frameParsingTotal / 1000.0) << std::endl
+                  << (static_cast<double>(frameParsingTotal) / 1000.0)
+                  << std::endl
                   << std::flush;
         std::cout << "Total rendering time so far: "
-                  << (frameRenderingTotal / 1000.0) << std::endl
+                  << (static_cast<double>(frameRenderingTotal) / 1000.0)
+                  << std::endl
                   << std::flush;
 #endif
       }
@@ -923,11 +926,13 @@ RenderIABToFiles::RenderIABitstreamToFiles(CommandLineParams &iCparams) {
   // Show total frames processed
   std::cout << "Total frames processed: " << inputFrameCount_ << std::endl
             << std::endl;
-  std::cout << "Total processing time: " << (totalAppTime / 1000.0) << std::endl
+  std::cout << "Total processing time: "
+            << (static_cast<double>(totalAppTime) / 1000.0) << std::endl
             << std::endl;
-  std::cout << "Total parsing time: " << (frameParsingTotal / 1000.0)
-            << std::endl;
-  std::cout << "Total rendering time: " << (frameRenderingTotal / 1000.0)
+  std::cout << "Total parsing time: "
+            << (static_cast<double>(frameParsingTotal) / 1000.0) << std::endl;
+  std::cout << "Total rendering time: "
+            << (static_cast<double>(frameRenderingTotal) / 1000.0)
             << std::endl
             << std::endl;
 #else
