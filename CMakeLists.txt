@@ -1,13 +1,18 @@
 cmake_minimum_required (VERSION 3.9)
 project(IABLib)
-include(cmake/BuildStandard.cmake)
+# The generated build standard (C++17, warnings as errors, hardening) applies to the targets of this repository only
+# when it is the top-level project, not when a consumer adds it with add_subdirectory or FetchContent.
+if(PROJECT_IS_TOP_LEVEL)
+  include(cmake/BuildStandard.cmake)
+endif()
 
 if(NOT DEFINED CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 17)
 endif()
 
-# The checks of tools/check.sh: the warnings it treats as errors, and its sanitizer builds (asan: address and undefined
-# behaviour; tsan: threads).
+# The checks of tools/check.sh: its sanitizer builds (asan: address and undefined behaviour; tsan: threads) and the
+# option IABLIB_STRICT_WARNINGS, which it passes. The build standard above now turns the same warnings into errors on every
+# target of the top-level project, the sample app included, so the option adds nothing there; it stays for check.sh.
 option(IABLIB_STRICT_WARNINGS "Treat the warnings of tools/check.sh as errors" OFF)
 set(IABLIB_SANITIZE "" CACHE STRING "Sanitizer build: empty, asan or tsan")
 # On the libraries and the tests only, as the checks always were: the sample app is not checked.
