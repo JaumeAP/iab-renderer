@@ -44,6 +44,7 @@
 
 using namespace CommonStream;
 
+namespace {
 class Plex_Test {
 public:
   Plex_Test() { SetUp(); }
@@ -562,6 +563,7 @@ private:
     //uint32_t plex8Resultvalue22_ = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF0000000000000000FFFFFFFFFFFFFFFF;
 #endif
 };
+} // namespace
 
 TEST_CASE_METHOD(Plex_Test, "Plex_Test.Plex_Test_Case1") {
   setByteUnaligned();

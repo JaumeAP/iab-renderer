@@ -43,6 +43,7 @@ namespace CommonStream {
 #ifndef HIGHFIRST
 #define byteReverse(buf, len) /* Nothing */
 #else
+namespace {
 void byteReverse(unsigned char *buf, unsigned longs);
 
 #ifndef ASM_MD5
@@ -59,6 +60,7 @@ void byteReverse(unsigned char *buf, unsigned longs) {
   } while (--longs);
 }
 #endif
+} // namespace
 #endif
 
 /*

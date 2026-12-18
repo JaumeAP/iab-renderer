@@ -323,6 +323,7 @@ int WAVFile::writeZeroSamplesToFile(int numChannels, int numSamples) {
 
 /// Traits supplied by a wav file header
 ///
+namespace {
 struct wavFileTraits {
   wavFileTraits() {
     audioBegin_ = 0;
@@ -339,6 +340,7 @@ struct wavFileTraits {
   uint32_t bits_;
   bool isFloat_;
 };
+} // namespace
 
 // ============================================================================
 // WAV File Format Stuff (Not Broadcast Wave) - this was pulled from a very
@@ -347,14 +349,17 @@ struct wavFileTraits {
 // !!! This probably should be replaced with WaveIO implementation in the
 // !!! MDA tools folder
 //
+namespace {
 typedef struct tagIFFHEAD {
   int32_t group;
   int32_t chksize;
   int32_t riff;
 
 } IFFHEAD; // 12 bytes
+} // namespace
 
 #pragma pack(push, 2)
+namespace {
 typedef struct tagWAVHEAD {
   int32_t chunkID;
   int32_t chunkSize;
@@ -367,13 +372,16 @@ typedef struct tagWAVHEAD {
   uint16_t wBitsPerSample;
 
 } WAVHEAD; // 28 bytes
+} // namespace
 #pragma pack(pop)
 
+namespace {
 typedef struct tagSNDHEAD {
   int32_t chunkID;
   int32_t chunkSize;
 
 } SNDHEAD; // 8 bytes
+} // namespace
 /// \endcond
 
 #define wavhelp_groupID 'FFIR'
@@ -383,6 +391,7 @@ typedef struct tagSNDHEAD {
 
 // This is a _very_ simple parser that works best with the standard 44-byte
 // header
+namespace {
 bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
   // file must already be opened and good
   if (!file.is_open() && !file.bad()) {
@@ -505,6 +514,7 @@ bool ParseBasicWAVHeader(std::fstream &file, wavFileTraits &traits) {
 
   return (traits.audioEnd_ - traits.audioBegin_) >= 0 ? true : false;
 }
+} // namespace
 
 int WAVFile::readWavHeader() {
 
@@ -524,6 +534,7 @@ int WAVFile::readWavHeader() {
   return totalSamplesPerChannel;
 }
 
+namespace {
 void mdaPCM24BEToInt32_LE(int *pDest, char *pSrc, unsigned int pCount) {
 
   unsigned int i;
@@ -539,11 +550,13 @@ void mdaPCM24BEToInt32_LE(int *pDest, char *pSrc, unsigned int pCount) {
     pDest++;
   }
 }
+} // namespace
 
 static const double div_2147483648_ = 1.0 / 2147483648.0;
 
-static void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
-                             unsigned int count) {
+namespace {
+void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
+                      unsigned int count) {
   unsigned char *src = (unsigned char *)sourceBuffer;
   float *dest = (float *)destinationBuffer;
   int temp = 0;
@@ -561,6 +574,7 @@ static void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
     dest += 1;
   }
 }
+} // namespace
 
 int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
                                     int numSamples) {

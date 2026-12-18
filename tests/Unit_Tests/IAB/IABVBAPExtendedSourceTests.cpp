@@ -40,6 +40,7 @@
 
 using namespace IABVBAP;
 
+namespace {
 class IABVBAPExtendedSourceTest {
 protected:
   virtual void SetUp() {}
@@ -260,7 +261,9 @@ protected:
 
 private:
 };
+} // namespace
 
+namespace {
 class IABVBAPExtendedSourceTest_TestAPIs_Test
     : public IABVBAPExtendedSourceTest {
 public:
@@ -271,6 +274,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVBAPExtendedSourceTest_TestAPIs_Test::TestBody() {
   TestSetterGetterAPIs();
 }

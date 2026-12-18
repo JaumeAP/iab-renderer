@@ -31,14 +31,20 @@
 // source as an error; IABPacker::UpdateObjectMetaData writes the pan data of
 // every sub-block (8 at 24 fps) and forces pan info on for sub-block 0.
 
+#include <cstdint>
+#include <catch2/catch_message.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
 #include <map>
 #include <memory>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "IABPackerAPI.h"
+#include "IABDataTypes.h"
+#include "IABErrors.h"
+#include "IABElementsAPI.h"
 #include "common/IABElements.h"
-#include "packer/IABPacker.h"
 
 using namespace SMPTE::ImmersiveAudioBitstream;
 

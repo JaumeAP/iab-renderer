@@ -40,12 +40,15 @@
 #include <cctype>
 
 //========================================================================
+namespace {
 void DisplayProgramID(void) {
   printf("\n\t-----   Xperi ProAudio IABRender Example   %s, %s ------\n\n",
          __DATE__, __TIME__);
   fflush(stdout);
 };
+} // namespace
 
+namespace {
 void ShowUsage() {
   printf("Usage: IAB-renderer-example inputPath -c<ConfigFile> [options]\n\n"
          "====================================================================="
@@ -122,7 +125,9 @@ void ShowUsage() {
 #endif
          "\n\n");
 }
+} // namespace
 
+namespace {
 void ShowExtendedHelpInformation() {
   printf("This application renders a SMPTE Immersive Audio Bitstream (IAB) to "
          "a specified output configuration\n"
@@ -163,7 +168,9 @@ void ShowExtendedHelpInformation() {
          "====================================================================="
          "=======================================\n\n");
 }
+} // namespace
 
+namespace {
 bool ExtractCommandlineParams(int argc, char *argv[],
                               CommandLineParams &cliParams) {
 
@@ -308,6 +315,7 @@ bool ExtractCommandlineParams(int argc, char *argv[],
 
   return true;
 }
+} // namespace
 
 int main(int argc, char *argv[]) {
   int error = 0;

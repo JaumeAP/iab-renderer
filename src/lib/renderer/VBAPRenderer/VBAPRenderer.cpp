@@ -590,14 +590,18 @@ bool VBAPRenderer::ReusePreviouslyRendered(
 
 // The following two inline functions are used to circumvent cross-platform
 // differences of std::atan2()
+namespace {
 inline float _renderer_rtz(float value) {
   return (float)(value >= 0 ? -std::floor(-value + 0.5)
                             : std::floor(value + 0.5));
 }
+} // namespace
 
+namespace {
 inline float _renderer_atan2(float value1, float value2) {
   return 0.001f * _renderer_rtz((float)std::atan2(value1, value2) / 0.001f);
 }
+} // namespace
 
 // VBAPRenderer::ConfigureVBAP() implementation
 bool VBAPRenderer::ConfigureVBAP(RenderUtils::IRendererConfiguration *iConfig,

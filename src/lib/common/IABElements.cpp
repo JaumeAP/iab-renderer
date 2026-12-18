@@ -66,9 +66,9 @@ namespace ImmersiveAudioBitstream {
 // declared length past the end of the stream fails the read without a buffer
 // of the declared size being made. On failure oBytes may hold up to one chunk
 // more than was delivered.
-static ReturnCode ReadBoundedBytes(StreamReader &iStreamReader,
-                                   uint64_t iLength, bool iAligned,
-                                   std::vector<uint8_t> &oBytes) {
+namespace {
+ReturnCode ReadBoundedBytes(StreamReader &iStreamReader, uint64_t iLength,
+                            bool iAligned, std::vector<uint8_t> &oBytes) {
   constexpr uint64_t kChunkBytes = 64 * 1024;
   oBytes.clear();
   uint64_t remaining = iLength;
@@ -87,6 +87,7 @@ static ReturnCode ReadBoundedBytes(StreamReader &iStreamReader,
   }
   return CMNSTRM_OK;
 }
+} // namespace
 
 // Nesting depth of the bed and object definitions being parsed on this thread.
 // The limit is not from ST 2098-2 (not in this repository). It stops an
@@ -95,6 +96,7 @@ constexpr uint32_t kMaxDefinitionNestingDepth = 16;
 thread_local uint32_t tDefinitionNestingDepth = 0;
 
 // Counts one level of definition nesting for as long as it is in scope.
+namespace {
 class DefinitionNestingScope {
 public:
   DefinitionNestingScope() { ++tDefinitionNestingDepth; }
@@ -106,18 +108,21 @@ public:
     return tDefinitionNestingDepth > kMaxDefinitionNestingDepth;
   }
 };
+} // namespace
 
 // Deletes the entries of iPrevious that iCurrent no longer holds. Entries that
 // both lists share stay alive, so a list passed back in is not freed.
+namespace {
 template <typename T>
-static void DeleteDroppedEntries(std::vector<T *> const &iPrevious,
-                                 std::vector<T *> const &iCurrent) {
+void DeleteDroppedEntries(std::vector<T *> const &iPrevious,
+                          std::vector<T *> const &iCurrent) {
   for (T *entry : iPrevious) {
     if (std::find(iCurrent.begin(), iCurrent.end(), entry) == iCurrent.end()) {
       delete entry;
     }
   }
 }
+} // namespace
 
 // ****************************************************************************
 // Factory methods for creating instances of IAB elements or
@@ -894,8 +899,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameIllegalBitstreamVersion;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -913,8 +919,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameUnsupportedSampleRate;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -929,8 +936,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameUnsupportedBitDepth;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -945,8 +953,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameUnsupportedFrameRate;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -962,8 +971,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameMaxRenderedExceeded;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -980,8 +990,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateWarningIAFrameMaxRenderedNotMatchObjectNumbers;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -995,8 +1006,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameSubElementCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -1123,8 +1135,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.event_ = ErrorEvent;
       iValidationIssue.errorCode_ = kValidateErrorIAFrameSizeLimitExceeded;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -1147,8 +1160,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.event_ = ErrorEvent;
       iValidationIssue.errorCode_ = kValidateErrorIAFrameUnsupportedBitDepth;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -1178,8 +1192,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolCinIAFrameUnsupportedSampleRate;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -1207,8 +1222,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameIllegalBitstreamVersion;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -1224,8 +1240,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameUnsupportedSampleRate;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -1240,8 +1257,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameUnsupportedBitDepth;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -1257,8 +1275,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameUnsupportedFrameRate;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -1274,8 +1293,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameMaxRenderedExceeded;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -1290,8 +1310,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateWarningIAFrameMaxRenderedNotMatchObjectNumbers;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -1305,8 +1326,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorIAFrameSubElementCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -1331,8 +1353,9 @@ bool IABFrame::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.event_ = ErrorEvent;
       iValidationIssue.errorCode_ = kValidateErrorIAFrameUnsupportedBitDepth;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -2073,8 +2096,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateWarningBedDefinitionUndefinedChannelID;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2094,8 +2118,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorBedDefinitionUnsupportedGainPrefix;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2115,8 +2140,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorBedDefinitionUnsupportedDecorPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -2136,8 +2162,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorBedDefinitionInvalidChannelID;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2161,8 +2188,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorDolCinBedDefinitionInvalidChannelID;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2179,8 +2207,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorDolCinBedDefinitionInvalidGainPrefix;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2193,8 +2222,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorDolCinBedDefinitionChannelDecorInfoExistNotZero;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2226,8 +2256,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateWarningBedDefinitionUndefinedChannelID;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2247,8 +2278,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorBedDefinitionUnsupportedGainPrefix;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2267,8 +2299,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorBedDefinitionUnsupportedDecorPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -2293,8 +2326,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorDolIMFBedDefinitionInvalidChannelID;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2311,8 +2345,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorDolIMFBedDefinitionInvalidGainPrefix;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -2325,8 +2360,9 @@ bool IABChannel::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorDolIMFBedDefinitionChannelDecorInfoExistNotZero;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3007,8 +3043,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateWarningBedDefinitionUndefinedUseCase;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -3024,8 +3061,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorBedDefinitionChannelCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3036,8 +3074,8 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
   std::vector<IABChannel *>::const_iterator iterChannel;
   for (iterChannel = bedChannels_.begin(); iterChannel != bedChannels_.end();
        iterChannel++) {
-    if (isToContinue = (*iterChannel)->Validate(iEvenHandler, iValidationIssue),
-        isToContinue == false) {
+    isToContinue = (*iterChannel)->Validate(iEvenHandler, iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3055,8 +3093,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateWarningBedDefinitionUndefinedAudioDescription;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3072,8 +3111,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorBedDefinitionAudioDescriptionTextExceeded;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -3089,8 +3129,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorBedDefinitionSubElementCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3140,8 +3181,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
         iValidationIssue.errorCode_ =
             kValidateErrorBedRemapSourceChannelCountNotEqualToBed;
 
-        if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-            isToContinue == false) {
+        isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+        if (isToContinue == false) {
           return isToContinue;
         }
 
@@ -3153,8 +3195,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
         iValidationIssue.errorCode_ =
             kValidateErrorBedRemapSourceChannelCountNotEqualToBed;
 
-        if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-            isToContinue == false) {
+        isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+        if (isToContinue == false) {
           return isToContinue;
         }
       }
@@ -3166,8 +3209,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolCinBedRemapNotAnAllowedSubElement;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
 
@@ -3178,8 +3222,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorBedRemapNotAnAllowedSubElement;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
 
@@ -3192,8 +3237,8 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.event_ = WarningEvent;
       iValidationIssue.errorCode_ =
           kValidateWarningBedDefinitionContainUnsupportedSubElement;
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+      if (isToContinue == false) {
         return isToContinue;
       }
 
@@ -3202,8 +3247,8 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.event_ = WarningEvent;
       iValidationIssue.errorCode_ =
           kValidateWarningBedDefinitionContainUnsupportedSubElement;
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+      if (isToContinue == false) {
         return isToContinue;
       }
 
@@ -3220,8 +3265,8 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ =
         kValidateErrorDolCinBedDefinitionSubElementsNotAllowed;
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
 
@@ -3230,8 +3275,8 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ =
         kValidateErrorBedDefinitionSubElementsNotAllowed;
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3255,8 +3300,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorBedDefinitionInvalidUseCase;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3279,8 +3325,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolCinBedDefinitionInvalidUseCase;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -3319,8 +3366,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateWarningBedDefinitionUndefinedUseCase;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -3336,8 +3384,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorBedDefinitionChannelCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3356,8 +3405,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateWarningBedDefinitionUndefinedAudioDescription;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3372,8 +3422,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorBedDefinitionAudioDescriptionTextExceeded;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -3389,8 +3440,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorBedDefinitionSubElementCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -3412,8 +3464,9 @@ bool IABBedDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.event_ = ErrorEvent;
       iValidationIssue.errorCode_ = kValidateErrorBedDefinitionInvalidUseCase;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -3739,8 +3792,9 @@ bool IABBedRemapSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorBedRemapDestinationChannelCountConflict;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -3756,8 +3810,9 @@ bool IABBedRemapSubBlock::Validate(IABEventHandler &iEvenHandler,
         iValidationIssue.errorCode_ =
             kValidateErrorBedRemapSourceChannelCountConflict;
 
-        if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-            isToContinue == false) {
+        isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+        if (isToContinue == false) {
           return isToContinue;
         }
       }
@@ -3777,8 +3832,9 @@ bool IABBedRemapSubBlock::Validate(IABEventHandler &iEvenHandler,
         iValidationIssue.errorCode_ =
             kValidateWarningBedRemapUndefinedChannelID;
 
-        if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-            isToContinue == false) {
+        isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+        if (isToContinue == false) {
           return isToContinue;
         }
       }
@@ -3794,8 +3850,9 @@ bool IABBedRemapSubBlock::Validate(IABEventHandler &iEvenHandler,
         iValidationIssue.errorCode_ =
             kValidateErrorBedRemapInvalidDestChannelID;
 
-        if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-            isToContinue == false) {
+        isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+        if (isToContinue == false) {
           return isToContinue;
         }
       }
@@ -3817,8 +3874,9 @@ bool IABBedRemapSubBlock::Validate(IABEventHandler &iEvenHandler,
           iValidationIssue.errorCode_ =
               kValidateErrorDolCinBedRemapUnsupportedGainPrefix;
 
-          if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-              isToContinue == false) {
+          isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+          if (isToContinue == false) {
             return isToContinue;
           }
         }
@@ -3848,8 +3906,9 @@ bool IABBedRemapSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorBedRemapDestinationChannelCountConflict;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -3864,8 +3923,9 @@ bool IABBedRemapSubBlock::Validate(IABEventHandler &iEvenHandler,
         iValidationIssue.errorCode_ =
             kValidateErrorBedRemapSourceChannelCountConflict;
 
-        if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-            isToContinue == false) {
+        isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+        if (isToContinue == false) {
           return isToContinue;
         }
       }
@@ -3884,8 +3944,9 @@ bool IABBedRemapSubBlock::Validate(IABEventHandler &iEvenHandler,
         iValidationIssue.errorCode_ =
             kValidateWarningBedRemapUndefinedChannelID;
 
-        if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-            isToContinue == false) {
+        isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+        if (isToContinue == false) {
           return isToContinue;
         }
       }
@@ -3907,8 +3968,9 @@ bool IABBedRemapSubBlock::Validate(IABEventHandler &iEvenHandler,
           iValidationIssue.errorCode_ =
               kValidateErrorDolCinBedRemapUnsupportedGainPrefix;
 
-          if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-              isToContinue == false) {
+          isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+          if (isToContinue == false) {
             return isToContinue;
           }
         }
@@ -4257,8 +4319,9 @@ bool IABBedRemap::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = WarningEvent;
     iValidationIssue.errorCode_ = kValidateWarningBedRemapUndefinedUseCase;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -4275,8 +4338,9 @@ bool IABBedRemap::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorBedRemapSubblockCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -4285,9 +4349,9 @@ bool IABBedRemap::Validate(IABEventHandler &iEvenHandler,
   std::vector<IABBedRemapSubBlock *>::const_iterator iterRemapSubblock;
   for (iterRemapSubblock = bedRemapSubBlocks_.begin();
        iterRemapSubblock != bedRemapSubBlocks_.end(); iterRemapSubblock++) {
-    if (isToContinue =
-            (*iterRemapSubblock)->Validate(iEvenHandler, iValidationIssue),
-        isToContinue == false) {
+    isToContinue =
+        (*iterRemapSubblock)->Validate(iEvenHandler, iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -4309,8 +4373,9 @@ bool IABBedRemap::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorBedRemapInvalidUseCase;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -4345,8 +4410,9 @@ bool IABBedRemap::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = WarningEvent;
     iValidationIssue.errorCode_ = kValidateWarningBedRemapUndefinedUseCase;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -4363,8 +4429,9 @@ bool IABBedRemap::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorBedRemapSubblockCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -4372,9 +4439,9 @@ bool IABBedRemap::Validate(IABEventHandler &iEvenHandler,
   // Run Validate() on all pan sub-blocks
   for (iterRemapSubblock = bedRemapSubBlocks_.begin();
        iterRemapSubblock != bedRemapSubBlocks_.end(); iterRemapSubblock++) {
-    if (isToContinue =
-            (*iterRemapSubblock)->Validate(iEvenHandler, iValidationIssue),
-        isToContinue == false) {
+    isToContinue =
+        (*iterRemapSubblock)->Validate(iEvenHandler, iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -4888,8 +4955,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionUnsupportedGainPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -4915,8 +4983,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
           iValidationIssue.errorCode_ =
               kValidateErrorObjectDefinitionUnsupportedZoneGainPrefix;
 
-          if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-              isToContinue == false) {
+          isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+          if (isToContinue == false) {
             return isToContinue;
           }
         }
@@ -4936,8 +5005,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionUnsupportedSpreadMode;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -4955,8 +5025,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionUnsupportedDecorPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -4986,8 +5057,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolCinObjectDefinitionInvalidGainPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5014,8 +5086,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
           iValidationIssue.errorCode_ =
               kValidateErrorDolCinObjectDefinitionInvalidZoneGainPrefix;
 
-          if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-              isToContinue == false) {
+          isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+          if (isToContinue == false) {
             return isToContinue;
           }
 
@@ -5064,8 +5137,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
           iValidationIssue.errorCode_ =
               kValidateErrorDolCinObjectDefinitionZoneGainsNotAPreset;
 
-          if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-              isToContinue == false) {
+          isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+          if (isToContinue == false) {
             return isToContinue;
           }
         }
@@ -5084,8 +5158,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolCinObjectDefinitionInvalidSpreadMode;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5102,8 +5177,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolCinObjectDefinitionInvalidDecorPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5116,8 +5192,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolCinObjectDefinitionSnapTolExistsNotZero;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5149,8 +5226,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionUnsupportedGainPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5176,8 +5254,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
           iValidationIssue.errorCode_ =
               kValidateErrorObjectDefinitionUnsupportedZoneGainPrefix;
 
-          if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-              isToContinue == false) {
+          isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+          if (isToContinue == false) {
             return isToContinue;
           }
         }
@@ -5196,8 +5275,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionUnsupportedSpreadMode;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5214,8 +5294,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionUnsupportedDecorPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5247,8 +5328,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolIMFObjectDefinitionInvalidGainPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5275,8 +5357,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
           iValidationIssue.errorCode_ =
               kValidateErrorDolIMFObjectDefinitionInvalidZoneGainPrefix;
 
-          if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-              isToContinue == false) {
+          isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+          if (isToContinue == false) {
             return isToContinue;
           }
 
@@ -5325,8 +5408,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
           iValidationIssue.errorCode_ =
               kValidateWarningDolIMFObjectDefinitionZoneGainsNotAPreset;
 
-          if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-              isToContinue == false) {
+          isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+          if (isToContinue == false) {
             return isToContinue;
           }
         }
@@ -5345,8 +5429,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolIMFObjectDefinitionInvalidSpreadMode;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5363,8 +5448,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolIMFObjectDefinitionInvalidDecorPrefix;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -5377,8 +5463,9 @@ bool IABObjectSubBlock::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolIMFObjectDefinitionSnapTolExistsNotZero;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -6096,8 +6183,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateWarningObjectDefinitionUndefinedUseCase;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -6113,8 +6201,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorObjectDefinitionPanSubblockCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6123,9 +6212,8 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
   std::vector<IABObjectSubBlock *>::const_iterator iterPanSubblock;
   for (iterPanSubblock = objectPanSubBlocks_.begin();
        iterPanSubblock != objectPanSubBlocks_.end(); iterPanSubblock++) {
-    if (isToContinue =
-            (*iterPanSubblock)->Validate(iEvenHandler, iValidationIssue),
-        isToContinue == false) {
+    isToContinue = (*iterPanSubblock)->Validate(iEvenHandler, iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6143,8 +6231,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateWarningObjectDefinitionUndefinedAudioDescription;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6160,8 +6249,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionAudioDescriptionTextExceeded;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -6177,8 +6267,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorObjectDefinitionSubElementCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6221,8 +6312,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolCinObjectZoneDefinition19NotAnAllowedSubElement;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
 
@@ -6235,8 +6327,8 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.event_ = WarningEvent;
       iValidationIssue.errorCode_ =
           kValidateWarningObjectDefinitionContainUnsupportedSubElement;
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+      if (isToContinue == false) {
         return isToContinue;
       }
 
@@ -6247,8 +6339,8 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.event_ = WarningEvent;
       iValidationIssue.errorCode_ =
           kValidateWarningObjectDefinitionContainUnsupportedSubElement;
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+      if (isToContinue == false) {
         return isToContinue;
       }
 
@@ -6265,8 +6357,8 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ =
         kValidateErrorDolCinObjectDefinitionSubElementsNotAllowed;
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
 
@@ -6281,8 +6373,8 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.event_ = ErrorEvent;
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionInvalidSubElementType;
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -6312,8 +6404,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionInvalidUseCase;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -6336,8 +6429,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorDolCinObjectDefinitionInvalidUseCase;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -6378,8 +6472,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateWarningObjectDefinitionUndefinedUseCase;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -6395,8 +6490,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorObjectDefinitionPanSubblockCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6404,9 +6500,8 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
   // Run Validate() on all pan sub-blocks
   for (iterPanSubblock = objectPanSubBlocks_.begin();
        iterPanSubblock != objectPanSubBlocks_.end(); iterPanSubblock++) {
-    if (isToContinue =
-            (*iterPanSubblock)->Validate(iEvenHandler, iValidationIssue),
-        isToContinue == false) {
+    isToContinue = (*iterPanSubblock)->Validate(iEvenHandler, iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6425,8 +6520,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateWarningObjectDefinitionUndefinedAudioDescription;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6441,8 +6537,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionAudioDescriptionTextExceeded;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -6458,8 +6555,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorObjectDefinitionSubElementCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6480,8 +6578,9 @@ bool IABObjectDefinition::Validate(IABEventHandler &iEvenHandler,
       iValidationIssue.errorCode_ =
           kValidateErrorObjectDefinitionInvalidUseCase;
 
-      if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-          isToContinue == false) {
+      isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+      if (isToContinue == false) {
         return isToContinue;
       }
     }
@@ -6650,8 +6749,9 @@ bool IABZone19SubBlock::Validate(IABEventHandler &iEvenHandler,
         iValidationIssue.errorCode_ =
             kValidateErrorObjectZoneDefinition19UnsupportedZoneGainPrefix;
 
-        if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-            isToContinue == false) {
+        isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+        if (isToContinue == false) {
           return isToContinue;
         }
       }
@@ -6688,8 +6788,9 @@ bool IABZone19SubBlock::Validate(IABEventHandler &iEvenHandler,
         iValidationIssue.errorCode_ =
             kValidateErrorObjectZoneDefinition19UnsupportedZoneGainPrefix;
 
-        if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-            isToContinue == false) {
+        isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+        if (isToContinue == false) {
           return isToContinue;
         }
       }
@@ -6909,8 +7010,9 @@ bool IABObjectZoneDefinition19::Validate(
     iValidationIssue.errorCode_ =
         kValidateErrorObjectZoneDefinition19SubblockCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6919,9 +7021,9 @@ bool IABObjectZoneDefinition19::Validate(
   std::vector<IABZone19SubBlock *>::const_iterator iterZone19Subblock;
   for (iterZone19Subblock = zone19SubBlocks_.begin();
        iterZone19Subblock != zone19SubBlocks_.end(); iterZone19Subblock++) {
-    if (isToContinue =
-            (*iterZone19Subblock)->Validate(iEvenHandler, iValidationIssue),
-        isToContinue == false) {
+    isToContinue =
+        (*iterZone19Subblock)->Validate(iEvenHandler, iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6955,8 +7057,9 @@ bool IABObjectZoneDefinition19::Validate(
     iValidationIssue.errorCode_ =
         kValidateErrorObjectZoneDefinition19SubblockCountConflict;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -6964,9 +7067,9 @@ bool IABObjectZoneDefinition19::Validate(
   // Run Validate() on all zone19 sub-blocks
   for (iterZone19Subblock = zone19SubBlocks_.begin();
        iterZone19Subblock != zone19SubBlocks_.end(); iterZone19Subblock++) {
-    if (isToContinue =
-            (*iterZone19Subblock)->Validate(iEvenHandler, iValidationIssue),
-        isToContinue == false) {
+    isToContinue =
+        (*iterZone19Subblock)->Validate(iEvenHandler, iValidationIssue);
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -7106,8 +7209,9 @@ bool IABAuthoringToolInfo::Validate(IABEventHandler &iEvenHandler,
   iValidationIssue.errorCode_ =
       kValidateErrorDolCinAuthoringToolInfoNotAnAllowedSubElement;
 
-  if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-      isToContinue == false) {
+  isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+  if (isToContinue == false) {
     return isToContinue;
   }
 
@@ -7309,8 +7413,9 @@ bool IABUserData::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorUserDataNotAnAllowedSubElement;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -8337,8 +8442,9 @@ bool IABAudioDataDLC::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorAudioDataDLCAudioDataIDZero;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -8361,8 +8467,9 @@ bool IABAudioDataDLC::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorAudioDataDLCUnsupportedSampleRate;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -8386,8 +8493,9 @@ bool IABAudioDataDLC::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorAudioDataDLCAudioDataIDZero;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -8403,8 +8511,9 @@ bool IABAudioDataDLC::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorAudioDataDLCUnsupportedSampleRate;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -8421,8 +8530,9 @@ bool IABAudioDataDLC::Validate(IABEventHandler &iEvenHandler,
   iValidationIssue.errorCode_ =
       kValidateErrorAudioDataDLCNotAnAllowedSubElement;
 
-  if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-      isToContinue == false) {
+  isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+  if (isToContinue == false) {
     return isToContinue;
   }
 
@@ -8768,8 +8878,9 @@ bool IABAudioDataPCM::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorAudioDataPCMAudioDataIDZero;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -8789,8 +8900,9 @@ bool IABAudioDataPCM::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.errorCode_ =
         kValidateErrorAudioDataPCMNotAnAllowedSubElement;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }
@@ -8816,8 +8928,9 @@ bool IABAudioDataPCM::Validate(IABEventHandler &iEvenHandler,
     iValidationIssue.event_ = ErrorEvent;
     iValidationIssue.errorCode_ = kValidateErrorAudioDataPCMAudioDataIDZero;
 
-    if (isToContinue = iEvenHandler.Handle(iValidationIssue),
-        isToContinue == false) {
+    isToContinue = iEvenHandler.Handle(iValidationIssue);
+
+    if (isToContinue == false) {
       return isToContinue;
     }
   }

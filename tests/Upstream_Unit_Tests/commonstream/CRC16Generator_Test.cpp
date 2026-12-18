@@ -49,6 +49,7 @@ using namespace CommonStream;
 #define TEST_STR "123"
 #define CRC_VAL 0x865e
 
+namespace {
 class CRC16GeneratorTest {
 public:
   CRC16GeneratorTest() { SetUp(); }
@@ -233,6 +234,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(CRC16GeneratorTest,
                  "CRC16GeneratorTest.CRC16GeneratorTest_Case1") {

@@ -40,6 +40,7 @@
 
 using namespace CommonStream;
 
+namespace {
 class BitStreamReader_PeekTest {
 
 protected:
@@ -120,6 +121,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitStreamReader_PeekTest,
                  "BitStreamReader_PeekTest.BitStreamReader_Case1") {

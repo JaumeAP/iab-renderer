@@ -34,11 +34,16 @@
  */
 
 #include <assert.h>
-#include <stack>
+#include <ostream>
+#include <cstdint>
+#include <map>
 #include <vector>
 #include <stdlib.h>
 
 #include "IABDataTypes.h"
+#include "IABPackerAPI.h"
+#include "IABElementsAPI.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
 #include "IABUtilities.h"
 #include "packer/IABPacker.h"
@@ -53,6 +58,8 @@
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {
+// Kept with external linkage on purpose: the version string must stay in the binary.
+// NOLINTNEXTLINE(misc-use-internal-linkage)
 const char *gpEmbeddedPckrVersionString = IAB_PACKERLIB_EMBEDDED_STRFILEVER;
 
 // ****************************************************************************

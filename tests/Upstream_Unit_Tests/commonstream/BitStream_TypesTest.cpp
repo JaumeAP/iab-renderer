@@ -45,6 +45,7 @@
 
 using namespace CommonStream;
 
+namespace {
 class BitStream_TypesTest {
 public:
   BitStream_TypesTest() { SetUp(); }
@@ -154,6 +155,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitStream_TypesTest,
                  "BitStream_TypesTest.BitStream_TypesTest_Case1") {

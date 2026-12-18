@@ -45,6 +45,7 @@
 
 using namespace CommonStream;
 
+namespace {
 class Stream_TypesTest {
 public:
   Stream_TypesTest() { SetUp(); }
@@ -213,6 +214,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(Stream_TypesTest, "Stream_TypesTest.Stream_TypesTest_Case1") {
   TestWrite();

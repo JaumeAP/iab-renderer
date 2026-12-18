@@ -75,6 +75,7 @@
 
 using namespace RenderUtils;
 
+namespace {
 class VirtualSourcesTreeTest {
 public:
   VirtualSourcesTreeTest() { rendererVirtualSource_ = NULL; }
@@ -129,7 +130,9 @@ protected:
 
 private:
 };
+} // namespace
 
+namespace {
 class VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test
     : public VirtualSourcesTreeTest {
 public:
@@ -140,6 +143,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test::TestBody() {
   std::vector<float> tmp(
       rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
@@ -160,6 +164,7 @@ void VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test::TestBody() {
   CHECK((one) == (two));
 }
 
+namespace {
 class VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test
     : public VirtualSourcesTreeTest {
 public:
@@ -170,6 +175,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test::TestBody() {
   std::vector<float> tmp(
       rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
@@ -183,6 +189,7 @@ void VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test::TestBody() {
   CHECK((one) == (1));
 }
 
+namespace {
 class VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test
     : public VirtualSourcesTreeTest {
 public:
@@ -193,6 +200,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody() {
   std::vector<float> tmp(
       rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
@@ -206,9 +214,10 @@ void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody() {
 
 // The walk over the linked nodes, as a reference for the prefix sums that
 // averageGainsOverRange uses.
-static int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree,
-                                          int low, int high, int min, int max,
-                                          std::vector<float> &gains) {
+namespace {
+int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree, int low,
+                                   int high, int min, int max,
+                                   std::vector<float> &gains) {
   if ((low <= min && high >= max) ||
       (!tree.fLeftVirtualSources && low <= tree.fRoot.fThetaIndex &&
        high >= tree.fRoot.fThetaIndex)) {
@@ -231,15 +240,18 @@ static int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree,
   }
   return found;
 }
+} // namespace
 
 // Every query range over trees of 1 to 70 sources with uneven gains, added onto
 // a buffer that already holds gains: the same count as the walk over the linked
 // nodes, and gains within 1e-6 of the magnitudes summed.
+namespace {
 class VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test {
 public:
   void TestBody();
   void Run() { TestBody(); }
 };
+} // namespace
 void VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test::TestBody() {
   int const gainCount = 13;
   long mismatches = 0;

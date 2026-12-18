@@ -27,12 +27,13 @@
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *======================================================================*/
 
-#include <cfloat>
 #include <cmath>
 #include <catch2/catch_test_macros.hpp>
-#include "selfcheck_format.h"
+#include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
+#include "IABErrors.h"
+#include <cstdint>
 #include <cstring>
-#include "IABDataTypes.h"
+#include <vector>
 #include "renderer/IABInterior/IABInterior.h"
 
 #define RAD2DEG(x) (57.295779578f * (x))

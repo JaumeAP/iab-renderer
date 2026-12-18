@@ -42,6 +42,7 @@
 
 using namespace CommonStream;
 
+namespace {
 class BitStream_ReadWriteTest {
 public:
   BitStream_ReadWriteTest() { SetUp(); }
@@ -801,6 +802,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitStream_ReadWriteTest,
                  "BitStream_ReadWriteTest.BitStream_ReadWriteTest_Case1") {

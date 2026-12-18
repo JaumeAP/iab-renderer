@@ -53,6 +53,7 @@ using namespace CommonStream;
 #define TEST_STR "123"
 #define HASH_VAL "202cb962ac59075b964b07152d234b70"
 
+namespace {
 class MD5GeneratorTest {
 public:
   MD5GeneratorTest() { SetUp(); }
@@ -248,6 +249,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(MD5GeneratorTest, "MD5GeneratorTest.MD5GeneratorTest_Case1") {
   TestWrite<BitStreamWriterT<std::ofstream>>();

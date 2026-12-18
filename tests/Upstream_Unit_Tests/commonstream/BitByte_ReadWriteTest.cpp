@@ -48,6 +48,7 @@ using namespace CommonStream;
 
 #define BITS_PER_BYTE 8
 
+namespace {
 class BitByte_ReadWriteTest {
 public:
   BitByte_ReadWriteTest() { SetUp(); }
@@ -369,6 +370,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitByte_ReadWriteTest,
                  "BitByte_ReadWriteTest.BitByte_ReadWriteTest_Case1") {

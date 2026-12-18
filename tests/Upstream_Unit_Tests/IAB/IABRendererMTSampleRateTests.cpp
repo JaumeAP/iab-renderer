@@ -13,14 +13,15 @@
 // sub-block: the last sample of the first sub-block has reached about 0.52 T,
 // where a 96 kHz render with the 48 kHz cap would have reached T.
 
-#include <algorithm>
-#include <cmath>
+#include <catch2/matchers/catch_matchers.hpp>
+#include <cstdint>
 #include <memory>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-#include "common/IABElements.h"
+#include "IABDataTypes.h"
+#include "IABErrors.h"
 #include "IABRendererAPI.h"
 #include "renderutils/IRendererConfiguration.h"
 #include "testcfg.h"

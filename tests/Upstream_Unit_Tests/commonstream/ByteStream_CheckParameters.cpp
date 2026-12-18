@@ -43,6 +43,7 @@
 
 using namespace CommonStream;
 
+namespace {
 template <typename N>
 void TestPeekAndRead(ByteStreamReaderT<std::ifstream> *iBSR) {
   N peekVal;
@@ -56,6 +57,7 @@ void TestPeekAndRead(ByteStreamReaderT<std::ifstream> *iBSR) {
 
   REQUIRE((peekVal) == (readVal));
 }
+} // namespace
 
 TEST_CASE("ByteStream_CheckParameters.ByteStream_CheckParameters_Case1") {
   std::ofstream outputStream("CheckParameters.bin",

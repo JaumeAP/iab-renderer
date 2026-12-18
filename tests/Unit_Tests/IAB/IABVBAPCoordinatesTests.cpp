@@ -56,7 +56,9 @@
 
 // Channel Gain tolerance (Loss due to floating point handling in cross
 // platform)
+namespace {
 float TOL_VBAP_CH_GAIN_DIFFERENCE = 0.01f;
+} // namespace
 
 using namespace IABVBAP;
 using namespace RenderUtils;
@@ -65,6 +67,7 @@ using namespace RenderUtils;
 // Create a test fixture for IAB Renderer API tests
 
 // Test fixture: SetUp runs before the test, TearDown after it.
+namespace {
 class IABVABPRendererPointSourceTest {
 protected:
   // virtual void SetUp() to init variables
@@ -371,8 +374,10 @@ private:
 
   float *audioSamples_; // Input samples
 };
+} // namespace
 
 // Test Object rendering API
+namespace {
 class IABVABPRendererPointSourceTest_PointSourceObjecTest_Test
     : public IABVABPRendererPointSourceTest {
 public:
@@ -384,11 +389,13 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVABPRendererPointSourceTest_PointSourceObjecTest_Test::TestBody() {
   if (!TestObjectPointSourceRendering())
     return;
 }
 
+namespace {
 class IABVABPRendererPointSourceTest_InteriorPointSourceObjectTest_Test
     : public IABVABPRendererPointSourceTest {
 public:
@@ -400,6 +407,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVABPRendererPointSourceTest_InteriorPointSourceObjectTest_Test::
     TestBody() {
   if (!TestObjectPointSourceRenderingForInteriorObject())

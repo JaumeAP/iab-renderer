@@ -56,21 +56,25 @@
 #include <sys/time.h>
 
 // returns time in ms
+namespace {
 unsigned long getTimeMS() {
   struct timeval tv;
   gettimeofday(&tv, NULL);
   return (unsigned long)((tv.tv_sec % (60 * 60 * 24)) * 1000 +
                          (tv.tv_usec / 1000));
 }
+} // namespace
 #else
 unsigned long getTimeMS() { return 0UL; }
 #endif
 
 #ifdef MT_RENDERER_ENABLED
 // Converts a time in ms to seconds for display
-static double msToSeconds(unsigned long ms) {
+namespace {
+double msToSeconds(unsigned long ms) {
   return static_cast<double>(ms) / 1000.0;
 }
+} // namespace
 #endif
 
 #define RENDERER_SAMPLERATE 48000

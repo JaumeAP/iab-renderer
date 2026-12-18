@@ -36,6 +36,7 @@
 
 using namespace CommonStream;
 
+namespace {
 class BitStreamReader_ReadTest {
 
 protected:
@@ -113,6 +114,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitStreamReader_ReadTest,
                  "BitStreamReader_ReadTest.BitStreamReader_Case1") {

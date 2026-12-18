@@ -54,6 +54,7 @@ using namespace RenderUtils;
 // Create a test fixture for IAB Renderer API tests
 
 // Test fixture: SetUp runs before the test, TearDown after it.
+namespace {
 class IABVABPRendererAPITest {
 protected:
   // virtual void SetUp() to init variables
@@ -370,8 +371,10 @@ private:
   float *audioBuffer_;       // Output samples
   float **audioBufferArray_; // Channel output pointers
 };
+} // namespace
 
 // Test Object rendering API
+namespace {
 class IABVABPRendererAPITest_ObjectAPITest_Test
     : public IABVABPRendererAPITest {
 public:
@@ -383,12 +386,14 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVABPRendererAPITest_ObjectAPITest_Test::TestBody() {
   if (!TestObjectRenderingAPIs())
     return;
 }
 
 // Test LFE rendering API
+namespace {
 class IABVABPRendererAPITest_LFEAPITest_Test : public IABVABPRendererAPITest {
 public:
   void TestBody();
@@ -399,12 +404,14 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVABPRendererAPITest_LFEAPITest_Test::TestBody() {
   if (!TestLFERenderingAPIs())
     return;
 }
 
 // Test the extended source cache
+namespace {
 class IABVABPRendererAPITest_ExtendedSourceCacheTest_Test
     : public IABVABPRendererAPITest {
 public:
@@ -416,6 +423,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVABPRendererAPITest_ExtendedSourceCacheTest_Test::TestBody() {
   if (!TestExtendedSourceCache())
     return;

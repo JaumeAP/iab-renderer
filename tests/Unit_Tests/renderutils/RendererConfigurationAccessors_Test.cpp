@@ -18,6 +18,7 @@
 using namespace RenderUtils;
 
 // The configuration of every test, read before it and freed after it.
+namespace {
 struct RendererConfigurationAccessors_Test {
   RendererConfigurationAccessors_Test()
       : config_(IRendererConfigurationFile::FromBuffer(
@@ -30,6 +31,7 @@ struct RendererConfigurationAccessors_Test {
 
   IRendererConfigurationFile *config_;
 };
+} // namespace
 
 TEST_CASE_METHOD(RendererConfigurationAccessors_Test,
                  "RendererConfigurationAccessors_Test: "

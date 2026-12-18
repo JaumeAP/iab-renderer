@@ -33,21 +33,38 @@
  * @file
  */
 
+#include <algorithm>
 #include <assert.h>
-#include <stack>
+#include <cstdint>
+#include <cstring>
+#include <map>
+#include <string>
 #include <vector>
 #include <stdlib.h>
 #include <math.h>
 
 #include "IABDataTypes.h"
+#include "IABRendererAPI.h"
+#include "common/IABConstants.h"
+#include "IABErrors.h"
+#include "IABElementsAPI.h"
 #include "common/IABElements.h"
 #include "IABRenderer.h"
-#include "IABVersion.h"
+#include "renderer/IABConfigTables.h"
+#include "renderer/ChannelGainsProcessor/ChannelGainsProcessor.h"
+#include "renderer/IABDecorrelation/IABDecorrelation.h"
+#include "coreutils/Vector3.h"
+#include "renderer/IABObjectZones/IABObjectZones.h"
 #include "renderer/IABTransform/IABTransform.h"
 #include "IABUtilities.h"
 #include "renderer/IABInterior/IABInterior.h"
 
+#include "renderer/IABTransform/IABTransformDataType.h"
 #include "renderer/VBAPRenderer/VBAPRenderer.h"
+#include "renderutils/IRendererConfiguration.h"
+#include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
+#include "renderutils/RenderSpeaker.h"
+#include "renderer/VBAPRenderer/VBAPRendererErrors.h"
 
 // Platform
 #ifdef __APPLE__
@@ -2266,6 +2283,7 @@ iabError IABRenderer::ResetVBAPObject() {
   return kIABNoError;
 }
 
+namespace {
 struct candidateSpeaker {
   candidateSpeaker(int32_t index, float posX, float posY, float posZ) {
     index_ = index;
@@ -2279,6 +2297,7 @@ struct candidateSpeaker {
   float posY_;
   float posZ_;
 };
+} // namespace
 
 // IABRenderer::FindSnapSpeakerIndex() implementation
 int32_t

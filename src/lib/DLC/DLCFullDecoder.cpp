@@ -39,14 +39,17 @@
 namespace dlc {
 // Private structure that allows arrays of integers to be stores as elements of
 // std::vector<>
+namespace {
 struct _TempCoeffs {
   int32_t c_[32];
 };
+} // namespace
 
 // Clamps a 64-bit intermediate to the int32_t range. A valid stream stays well
 // inside that range; the clamp only stops an overflowing stream from reaching
 // signed int32 overflow, which is undefined behaviour.
-static int32_t SaturateToInt32(int64_t iValue) {
+namespace {
+int32_t SaturateToInt32(int64_t iValue) {
   if (iValue > INT32_MAX) {
     return INT32_MAX;
   }
@@ -55,17 +58,19 @@ static int32_t SaturateToInt32(int64_t iValue) {
   }
   return static_cast<int32_t>(iValue);
 }
+} // namespace
 
 // Value of one Rice residual: sign * (quotient << remainder bits + remainder).
 // Computed in 64 bits, because the shift can reach 31 bits.
-static int32_t RiceResidualValue(const RiceResidual &iRes,
-                                 uint5_t iRiceRemBits) {
+namespace {
+int32_t RiceResidualValue(const RiceResidual &iRes, uint5_t iRiceRemBits) {
   int64_t const magnitude =
       static_cast<int64_t>(iRes.getQuotient()) *
           (static_cast<int64_t>(1) << static_cast<uint32_t>(iRiceRemBits)) +
       static_cast<int64_t>(iRes.getRemainder());
   return SaturateToInt32(iRes.getSign() * magnitude);
 }
+} // namespace
 
 // *** See ST 2098-2 for a description of the algorithm.
 //

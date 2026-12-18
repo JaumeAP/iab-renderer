@@ -34,15 +34,20 @@
  */
 
 #include <assert.h>
-#include <stack>
+#include <istream>
+#include <cstdint>
+#include <sstream>
+#include <map>
 #include <vector>
 #include <stdlib.h>
 
 #include "IABDataTypes.h"
+#include "IABElementsAPI.h"
+#include "IABParserAPI.h"
+#include "IABErrors.h"
 #include "common/IABElements.h"
 #include "IABUtilities.h"
 #include "parser/IABParser.h"
-#include "IABVersion.h"
 
 #define IABParserAPIHighVersion 0
 #define IABParserAPILowVersion 0
@@ -304,6 +309,7 @@ iabError IABParser::GetAudioAssetFromDLC(IABAudioDataIDType iAudioDataID,
   return kIABNoError;
 }
 
+namespace {
 std::map<commonErrorCodes, std::string> createErrorCodeMap() {
   std::map<commonErrorCodes, std::string> errorCodeMap;
 
@@ -421,6 +427,7 @@ std::map<commonErrorCodes, std::string> createErrorCodeMap() {
 
   return errorCodeMap;
 }
+} // namespace
 
 std::map<commonErrorCodes, std::string> IABParser::errorCodeMap_ =
     createErrorCodeMap();

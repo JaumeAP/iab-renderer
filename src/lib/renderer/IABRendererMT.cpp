@@ -33,10 +33,36 @@
  * @file
  */
 
+#include <queue>
+#include "IABErrors.h"
+#include <cstring>
+#include <cstdint>
+#include "IABRendererAPI.h"
+#include "renderutils/IRendererConfiguration.h"
+#include <pthread.h>
+#include "renderer/IABConfigTables.h"
+#include "common/IABConstants.h"
+#include "renderer/IABDecorrelation/IABDecorrelation.h"
+#include "coreutils/Vector3.h"
+#include "renderer/IABTransform/IABTransformDataType.h"
+#include "renderutils/RenderSpeaker.h"
+#include <cstddef>
+#include <sys/_pthread/_pthread_attr_t.h>
+#include <pthread/qos.h>
+#include <sys/qos.h>
+#include "IABElementsAPI.h"
+#include <utility>
+#include <map>
+#include "renderer/ChannelGainsProcessor/ChannelGainsProcessor.h"
+#include "renderer/IABObjectZones/IABObjectZones.h"
+#include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
+#include "renderer/VBAPRenderer/VBAPRendererErrors.h"
+#include <algorithm>
+#include <string>
+#include <vecLib/vDSP.h>
 #if __linux__ || __APPLE__
 
 #include <assert.h>
-#include <stack>
 #include <vector>
 #include <stdlib.h>
 #include <math.h>
@@ -49,7 +75,6 @@
 #include "IABDataTypes.h"
 #include "common/IABElements.h"
 #include "IABRendererMT.h"
-#include "IABVersion.h"
 #include "renderer/IABTransform/IABTransform.h"
 #include "IABUtilities.h"
 #include "renderer/IABInterior/IABInterior.h"
@@ -62,7 +87,6 @@
 #endif
 
 #ifdef USE_MAC_ACCELERATE
-#include <Accelerate/Accelerate.h>
 #include "coreutils/VectDSPMacAccelerate.h"
 #else
 #include "coreutils/VectDSP.h"
@@ -80,6 +104,7 @@ namespace ImmersiveAudioBitstream {
 
 // Worker function for thread pool approach
 //
+namespace {
 void *MTRenderThreadWorker(void *iParam) {
   ThreadWorkerFunctionParam *myThreadParam =
       static_cast<ThreadWorkerFunctionParam *>(iParam);
@@ -223,6 +248,7 @@ void *MTRenderThreadWorker(void *iParam) {
   }
   return NULL;
 }
+} // namespace
 
 } // namespace ImmersiveAudioBitstream
 } // namespace SMPTE
@@ -1628,6 +1654,7 @@ void IABRendererMT::ResetFrameGainsHistory() {
   // *****  End critical section  *****
 }
 
+namespace {
 struct candidateSpeaker {
   candidateSpeaker(int32_t index, float posX, float posY, float posZ) {
     index_ = index;
@@ -1641,6 +1668,7 @@ struct candidateSpeaker {
   float posY_;
   float posZ_;
 };
+} // namespace
 
 /****************************************************************************
  * IABObjectSubBlockRenderer

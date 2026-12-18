@@ -38,6 +38,7 @@
 #include <memory>
 
 #include "IABDataTypes.h"
+#include "IABElementsAPI.h"
 
 namespace SMPTE {
 namespace ImmersiveAudioBitstream {

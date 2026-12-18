@@ -54,6 +54,7 @@ using namespace CommonStream;
 // iNumBytes, const uint8_t *iMask) (2) sync(BitStreamReaderT<StreamType> &bsr,
 // const uint8_t *iVal, uint8_t iNumBytes)
 
+namespace {
 class BitStream_SyncTest {
 public:
   BitStream_SyncTest() { SetUp(); }
@@ -200,6 +201,7 @@ protected:
     }
   }
 };
+} // namespace
 
 TEST_CASE_METHOD(BitStream_SyncTest,
                  "BitStream_SyncTest.BitStream_SyncTest_Case1") {

@@ -40,6 +40,7 @@
 
 using namespace IABVBAP;
 
+namespace {
 class IABVBAPLFETest {
 protected:
   virtual void SetUp() {}
@@ -165,7 +166,9 @@ protected:
 
 private:
 };
+} // namespace
 
+namespace {
 class IABVBAPLFETest_TestAPIs_Test : public IABVBAPLFETest {
 public:
   void TestBody();
@@ -175,6 +178,7 @@ public:
     TearDown();
   }
 };
+} // namespace
 void IABVBAPLFETest_TestAPIs_Test::TestBody() {
   if (!TestSetterGetterAPIs())
     return;

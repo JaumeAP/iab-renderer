@@ -2,13 +2,16 @@
 // two renderers of the same thread count give bit-identical output for the
 // same input, however the operating system schedules the threads.
 
+#include <catch2/catch_message.hpp>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <memory>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
-#include "common/IABElements.h"
+#include "IABDataTypes.h"
+#include "IABErrors.h"
 #include "IABRendererAPI.h"
 #include "renderutils/IRendererConfiguration.h"
 #include "testcfg.h"
