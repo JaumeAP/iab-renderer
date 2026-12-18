@@ -32,7 +32,7 @@
 // (ByteStreamReaderT.cpp, ByteStreamWriterT.cpp). The file-stream
 // specializations are covered by the other ByteStream tests.
 
-#include <_stdio.h>
+#include <cstdio>
 #include <catch2/catch_test_macros.hpp>
 #include "commonstream/stream/StreamDefines.h"
 #include "selfcheck_format.h"
@@ -230,6 +230,8 @@ TEST_CASE("ByteStreamRawBufferTests: WriterDumpBufferAscii") {
 
   char *text = nullptr;
   size_t size = 0;
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   FILE *out = open_memstream(&text, &size);
   if (out == nullptr) {
     FAIL_CHECK(SelfcheckFormat("open_memstream failed"));

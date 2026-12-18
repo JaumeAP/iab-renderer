@@ -37,8 +37,12 @@
 #include "coreutils/VectDSPMacAccelerate.h"
 
 #include <cstddef>
-#include <vecLib/vDSP.h>
+// clang-tidy maps this to a private platform header instead of the public one.
+// NOLINTNEXTLINE(misc-include-cleaner)
+#include <Accelerate/Accelerate.h>
 
+// clang-tidy maps this to a private platform header instead of the public one.
+// NOLINTNEXTLINE(misc-include-cleaner)
 #define DSP_LENGTH_TYPE vDSP_Length
 
 namespace CoreUtils {
@@ -58,12 +62,16 @@ VectDSPMacAccelerate::~VectDSPMacAccelerate() { delete[] buffer_; }
 
 void VectDSPMacAccelerate::add(const float *iVectorA, const float *iVectorB,
                                float *oVector, long iLength) {
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   vDSP_vadd(iVectorA, 1, iVectorB, 1, oVector, 1,
             static_cast<DSP_LENGTH_TYPE>(iLength));
 }
 
 void VectDSPMacAccelerate::mult(const float *iVectorA, const float *iVectorB,
                                 float *oVector, long iLength) {
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   vDSP_vmul(iVectorA, 1, iVectorB, 1, oVector, 1,
             static_cast<DSP_LENGTH_TYPE>(iLength));
 }
@@ -96,13 +104,19 @@ void VectDSPMacAccelerate::ramp(const float iStartValue, const float iEndValue,
   double const start = static_cast<double>(iStartValue);
   double const end = static_cast<double>(iEndValue);
 
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   vDSP_vgenD(&start, &end, buffer_, 1, static_cast<DSP_LENGTH_TYPE>(iLength));
 
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   vDSP_vdpsp(buffer_, 1, oVector, 1, static_cast<DSP_LENGTH_TYPE>(iLength));
 }
 
 void VectDSPMacAccelerate::fill(const float iFillValue, float *oVector,
                                 long iLength) {
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   vDSP_vfill(&iFillValue, oVector, 1, static_cast<DSP_LENGTH_TYPE>(iLength));
 }
 
@@ -128,6 +142,8 @@ void VectDSPMacAccelerateFloat32::ramp(const float iStartValue,
 
   // Increasing slope so that target value is reached at N-1.
   //
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   vDSP_vramp(&iStartValue, &slope, oVector, 1,
              static_cast<DSP_LENGTH_TYPE>(iLength));
 

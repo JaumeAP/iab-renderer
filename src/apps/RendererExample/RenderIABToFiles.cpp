@@ -45,7 +45,6 @@
 #include "renderutils/IRendererConfiguration.h"
 #include <iomanip>
 #include <limits.h>
-#include <sys/_types/_timeval.h>
 #include <map>
 #include <string>
 #include <sstream>
@@ -58,6 +57,8 @@
 // returns time in ms
 namespace {
 unsigned long getTimeMS() {
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   struct timeval tv;
   gettimeofday(&tv, NULL);
   return (unsigned long)((tv.tv_sec % (60L * 60L * 24L)) * 1000L +

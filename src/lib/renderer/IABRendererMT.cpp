@@ -48,9 +48,6 @@
 #include "renderer/IABTransform/IABTransformDataType.h"
 #include "renderutils/RenderSpeaker.h"
 #include <cstddef>
-#include <sys/_pthread/_pthread_attr_t.h>
-#include <pthread/qos.h>
-#include <sys/qos.h>
 #include "IABElementsAPI.h"
 #include <utility>
 #include <map>
@@ -60,7 +57,9 @@
 #include "renderer/VBAPRenderer/VBAPRendererErrors.h"
 #include <algorithm>
 #include <string>
-#include <vecLib/vDSP.h>
+#ifdef __APPLE__
+#include <pthread/qos.h>
+#endif
 #if __linux__ || __APPLE__
 
 #include <assert.h>
@@ -88,6 +87,9 @@
 #endif
 
 #ifdef USE_MAC_ACCELERATE
+// clang-tidy maps this to a private platform header instead of the public one.
+// NOLINTNEXTLINE(misc-include-cleaner)
+#include <Accelerate/Accelerate.h>
 #include "coreutils/VectDSPMacAccelerate.h"
 #else
 #include "coreutils/VectDSP.h"
@@ -904,9 +906,13 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // cores first and preempts them least, so no worker straggles behind the
   // frame barrier. Not a real-time policy, which a render that keeps every core
   // busy could starve the system with.
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   pthread_attr_t workerAttributes;
   pthread_attr_init(&workerAttributes);
 #ifdef __APPLE__
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   pthread_attr_set_qos_class_np(&workerAttributes, QOS_CLASS_USER_INTERACTIVE,
                                 0);
 #endif
@@ -4237,11 +4243,15 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
         perChOutputMutex_[i].lock();
 
         if (rampSamples > 0) {
+          // clang-tidy maps this to a private platform header instead of the
+          // public one. NOLINTNEXTLINE(misc-include-cleaner)
           vDSP_vrampmuladd(iInputSamples, 1, &rampGain, &rampStep,
                            channelOutput, 1, rampSamples);
         }
 
         if (rampSamples < iSampleCount) {
+          // clang-tidy maps this to a private platform header instead of the
+          // public one. NOLINTNEXTLINE(misc-include-cleaner)
           vDSP_vsma(iInputSamples + rampSamples, 1, &targetGain,
                     channelOutput + rampSamples, 1, channelOutput + rampSamples,
                     1, iSampleCount - rampSamples);

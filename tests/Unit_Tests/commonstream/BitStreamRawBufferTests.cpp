@@ -33,7 +33,7 @@
 // are covered by the other BitStream tests. Bits are packed most significant
 // first.
 
-#include <_stdio.h>
+#include <cstdio>
 #include <catch2/catch_test_macros.hpp>
 #include "commonstream/bitstream/BitStreamStateT.h"
 #include "commonstream/stream/StreamDefines.h"
@@ -280,6 +280,8 @@ TEST_CASE("BitStreamRawBufferTests: WriterDumpBufferAscii") {
 
   char *text = nullptr;
   size_t size = 0;
+  // clang-tidy maps this to a private platform header instead of the public
+  // one. NOLINTNEXTLINE(misc-include-cleaner)
   FILE *out = open_memstream(&text, &size);
   if (out == nullptr) {
     FAIL_CHECK(SelfcheckFormat("open_memstream failed"));
