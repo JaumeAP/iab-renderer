@@ -8,6 +8,7 @@ file(MAKE_DIRECTORY ${UNIT_RUN_DIR})
 
 set(IABLIB_UNIT_TESTS
     DLC/DLCSimpleEncoderPredictionTests.cpp
+    IAB/IABElementsValidationTests.cpp
     IAB/IABInteriorTests.cpp
     IAB/IABRendererObjectZoneTests.cpp
     IAB/IABRendererSceneTests.cpp
