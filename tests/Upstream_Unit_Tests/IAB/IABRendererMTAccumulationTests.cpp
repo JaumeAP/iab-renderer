@@ -1,7 +1,9 @@
 // IABRendererMT with several worker threads gives the output of one worker
 // thread: the threads add their objects and beds into the outputs in another
-// order, so the samples agree within float rounding, not bit for bit. A
-// characterisation test for the per-thread accumulation of the outputs.
+// order, so the samples agree within float rounding, not bit for bit. Renders
+// of the same pool size are bit identical, since each object and bed goes to a
+// fixed thread. A characterisation test for the per-thread accumulation of the
+// outputs and for the job assignment.
 
 #include <cmath>
 #include <cstring>
@@ -39,6 +41,27 @@ bool gFewerLater = false;
 bool gPcm = false;
 // Frames Render renders (VBAPCacheResetKeepsTheRender sets more).
 uint32_t gFrames = 3;
+// When set, one object of the frame has no pan sub-blocks, which the renderer
+// refuses (ErrorFrameIsRefused).
+bool gEmptyPans = false;
+// When set, Render renders a refused frame before its frames.
+bool gRefusedFirst = false;
+
+// Sets a flag for a scope: a failed REQUIRE leaves no flag set for the next
+// test case.
+template <typename T> class ScopedSet {
+public:
+  ScopedSet(T &ioFlag, T iValue) : flag_(ioFlag), saved_(ioFlag) {
+    flag_ = iValue;
+  }
+  ~ScopedSet() { flag_ = saved_; }
+  ScopedSet(ScopedSet const &) = delete;
+  ScopedSet &operator=(ScopedSet const &) = delete;
+
+private:
+  T &flag_;
+  T saved_;
+};
 
 // The objects of the test: distinct positions, one with spread, one with snap,
 // one with zone gains, one decorrelated.
@@ -174,7 +197,7 @@ IABFrameInterface *MakeFrame(uint32_t iFrame, bool iBeds, bool iObjects,
       object->SetAudioDataID(data(10 + j));
       object->SetConditionalObject(0);
       std::vector<IABObjectSubBlock *> subs;
-      for (uint32_t s = 0; s < 8; ++s) {
+      for (uint32_t s = 0; s < (gEmptyPans && j == 5 ? 0u : 8u); ++s) {
         IABObjectSubBlock *sub = new IABObjectSubBlock();
         FillSubBlock(specs[j], *sub);
         subs.push_back(sub);
@@ -211,6 +234,17 @@ std::vector<float> Render(uint32_t iThreads, bool iBeds, bool iObjects,
   for (uint32_t c = 0; c < outputs; ++c) {
     pointers[c] = buffers[c].data();
   }
+  if (gRefusedFirst) {
+    IABFrameInterface *refused;
+    {
+      ScopedSet<bool> const empty(gEmptyPans, true);
+      refused = MakeFrame(0, iBeds, iObjects, iRate, iFrameSamples);
+    }
+    CHECK((kIABRendererObjectDefinitionError) ==
+          (renderer->RenderIABFrame(*refused, pointers.data(), outputs,
+                                    iFrameSamples)));
+    IABFrameInterface::Delete(refused);
+  }
   std::vector<float> all;
   for (uint32_t f = 0; f < gFrames; ++f) {
     IABFrameInterface *frame =
@@ -242,6 +276,21 @@ void ExpectSame(std::vector<float> const &iOne, std::vector<float> const &iMany,
   CHECK((iExpectSignal) == (energy > 0));
 }
 
+// iRepeats more renders of the same pool size give exactly the samples of the
+// first.
+void ExpectBitIdentical(uint32_t iThreads, int iRepeats) {
+  std::vector<float> const first =
+      Render(iThreads, true, true, kIABSampleRate_48000Hz, 2000);
+  for (int run = 0; run < iRepeats; ++run) {
+    std::vector<float> const again =
+        Render(iThreads, true, true, kIABSampleRate_48000Hz, 2000);
+    INFO("threads " << iThreads << " run " << run);
+    REQUIRE((first.size()) == (again.size()));
+    CHECK((std::memcmp(first.data(), again.data(),
+                       first.size() * sizeof(float))) == (0));
+  }
+}
+
 TEST_CASE("IABRendererMTAccumulation.SameAsOneThread") {
   ExpectSame(Render(1, true, true, kIABSampleRate_48000Hz, 2000),
              Render(4, true, true, kIABSampleRate_48000Hz, 2000), true);
@@ -263,10 +312,11 @@ TEST_CASE("IABRendererMTAccumulation.EmptyFrame") {
 TEST_CASE("IABRendererMTAccumulation.DecorrelatedObjectIsHeard") {
   std::vector<float> const heard =
       Render(4, false, true, kIABSampleRate_48000Hz, 2000);
-  gMuteDecorrelated = true;
-  std::vector<float> const muted =
-      Render(4, false, true, kIABSampleRate_48000Hz, 2000);
-  gMuteDecorrelated = false;
+  std::vector<float> muted;
+  {
+    ScopedSet<bool> const mute(gMuteDecorrelated, true);
+    muted = Render(4, false, true, kIABSampleRate_48000Hz, 2000);
+  }
   REQUIRE((heard.size()) == (muted.size()));
   double difference = 0;
   for (std::size_t i = 0; i < heard.size(); ++i) {
@@ -278,12 +328,11 @@ TEST_CASE("IABRendererMTAccumulation.DecorrelatedObjectIsHeard") {
 // Frame 0 keeps every thread busy, the later frames give work to one: the idle
 // threads still hold frame 0's outputs, which must not be added again.
 TEST_CASE("IABRendererMTAccumulation.FewerObjectsLater") {
-  gFewerLater = true;
+  ScopedSet<bool> const fewer(gFewerLater, true);
   std::vector<float> const one =
       Render(1, false, true, kIABSampleRate_48000Hz, 2000);
   std::vector<float> const many =
       Render(4, false, true, kIABSampleRate_48000Hz, 2000);
-  gFewerLater = false;
   ExpectSame(one, many, true);
 }
 
@@ -292,12 +341,11 @@ TEST_CASE("IABRendererMTAccumulation.FewerObjectsLater") {
 // thread clears it twice during the render; four threads stay below it. The
 // render through the resets is the render without them.
 TEST_CASE("IABRendererMTAccumulation.VBAPCacheResetKeepsTheRender") {
-  gFrames = 16;
+  ScopedSet<uint32_t> const frames(gFrames, 16);
   std::vector<float> const one =
       Render(1, true, true, kIABSampleRate_48000Hz, 2000);
   std::vector<float> const many =
       Render(4, true, true, kIABSampleRate_48000Hz, 2000);
-  gFrames = 3;
   ExpectSame(one, many, true);
 }
 
@@ -305,16 +353,7 @@ TEST_CASE("IABRendererMTAccumulation.VBAPCacheResetKeepsTheRender") {
 // are bit identical, whichever thread the system runs first.
 TEST_CASE("IABRendererMTAccumulation.RepeatedRendersAreBitIdentical") {
   for (uint32_t threads : {2u, 4u, 8u}) {
-    std::vector<float> const first =
-        Render(threads, true, true, kIABSampleRate_48000Hz, 2000);
-    for (int run = 0; run < 5; ++run) {
-      std::vector<float> const again =
-          Render(threads, true, true, kIABSampleRate_48000Hz, 2000);
-      INFO("threads " << threads << " run " << run);
-      REQUIRE((first.size()) == (again.size()));
-      CHECK((std::memcmp(first.data(), again.data(),
-                         first.size() * sizeof(float))) == (0));
-    }
+    ExpectBitIdentical(threads, 5);
   }
 }
 
@@ -322,28 +361,35 @@ TEST_CASE("IABRendererMTAccumulation.RepeatedRendersAreBitIdentical") {
 // objects and beds go to the threads' own queues: one thread and four give the
 // same render, and repeated renders are bit identical.
 TEST_CASE("IABRendererMTAccumulation.PcmAssetsSameAsOneThread") {
-  gPcm = true;
+  ScopedSet<bool> const pcm(gPcm, true);
   std::vector<float> const one =
       Render(1, true, true, kIABSampleRate_48000Hz, 2000);
   std::vector<float> const many =
       Render(4, true, true, kIABSampleRate_48000Hz, 2000);
-  gPcm = false;
   ExpectSame(one, many, true);
 }
 
 TEST_CASE("IABRendererMTAccumulation.PcmAssetsRepeatedRendersAreBitIdentical") {
-  gPcm = true;
-  std::vector<float> const first =
-      Render(4, true, true, kIABSampleRate_48000Hz, 2000);
-  for (int run = 0; run < 5; ++run) {
-    std::vector<float> const again =
-        Render(4, true, true, kIABSampleRate_48000Hz, 2000);
-    INFO("run " << run);
-    REQUIRE((first.size()) == (again.size()));
-    CHECK((std::memcmp(first.data(), again.data(),
-                       first.size() * sizeof(float))) == (0));
+  ScopedSet<bool> const pcm(gPcm, true);
+  ExpectBitIdentical(4, 5);
+}
+
+// A frame with an object that has no pan sub-blocks is refused after some jobs
+// were queued: the jobs are dropped, so the frames after it render as on a
+// renderer that never saw it, bit for bit. (Jobs left behind would run on the
+// refused frame's freed elements.)
+TEST_CASE("IABRendererMTAccumulation.ErrorFrameIsRefused") {
+  for (uint32_t threads : {2u, 4u}) {
+    std::vector<float> const clean =
+        Render(threads, true, true, kIABSampleRate_48000Hz, 2000);
+    ScopedSet<bool> const refused(gRefusedFirst, true);
+    std::vector<float> const after =
+        Render(threads, true, true, kIABSampleRate_48000Hz, 2000);
+    INFO("threads " << threads);
+    REQUIRE((clean.size()) == (after.size()));
+    CHECK((std::memcmp(clean.data(), after.data(),
+                       clean.size() * sizeof(float))) == (0));
   }
-  gPcm = false;
 }
 
 TEST_CASE("IABRendererMTAccumulation.At96k") {

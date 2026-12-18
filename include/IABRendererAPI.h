@@ -237,7 +237,9 @@ public:
    * the same iThreadPoolSize give bit-identical output on every run, on the
    * same machine and build and when every worker thread could be created.
    * Different values of iThreadPoolSize can differ in the last bit of some
-   * samples.
+   * samples. The guarantee needs every object of a frame to have its own
+   * metadata ID: objects that share one also share their gain history, which
+   * the threads then update in no fixed order.
    *
    * @memberof IABRendererMTInterface
    *
