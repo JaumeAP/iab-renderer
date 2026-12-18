@@ -7,17 +7,22 @@ set(UNIT_RUN_DIR ${CMAKE_CURRENT_BINARY_DIR}/run)
 file(MAKE_DIRECTORY ${UNIT_RUN_DIR})
 
 set(IABLIB_UNIT_TESTS
+    DLC/DLCSimpleEncoderPredictionTests.cpp
     IAB/IABInteriorTests.cpp
     IAB/IABRendererObjectZoneTests.cpp
+    IAB/IABRendererSceneTests.cpp
     IAB/IABTransformTests.cpp
     IAB/IABVBAPCoordinatesTests.cpp
     IAB/IABVBAPExtendedSourceTests.cpp
+    IAB/IABVBAPGainValueTests.cpp
     IAB/IABVBAPLFETests.cpp
     IAB/IABVBAPObjectTests.cpp
     IAB/IABVBAPRendererAPITest.cpp
     commonstream/BitStreamRawBufferTests.cpp
     commonstream/ByteStreamRawBufferTests.cpp
+    commonstream/CRC16StateTests.cpp
     commonstream/RawStreamTests.cpp
+    coreutils/VectDSPRampTests.cpp
     renderutils/RenderSpeaker_Test.cpp
     renderutils/RendererConfigurationAccessors_Test.cpp
     renderutils/RendererConfiguration_Test.cpp
