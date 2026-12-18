@@ -367,7 +367,7 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
     iabRendererMTinterface_ =
         IABRendererMTInterface::Create(*rendererConfig_, iThreadPoolSize);
 
-    std::cout << "Using multi-thread rendering per user input." << std::endl;
+    std::cout << "Using multi-thread rendering." << std::endl;
     std::cout << "For information: the host system has "
               << iabRendererMTinterface_->GetProcessorCoreNumber()
               << " processors available. " << std::endl
