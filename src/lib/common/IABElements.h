@@ -1721,8 +1721,7 @@ private:
   uint8_t *pcmBytes_; // 16-bit or 24-bit PCM samples in bytes, little endian
 
   // Pointer to internal buffer that stores unpacked PCM samples
-  // Initialized to nullptr, allocated upon UnpackPCMToMonoSamplesInternal()
-  // call
+  // Initialized to nullptr, allocated by UnpackPCMToMonoSamplesInternal()
   int32_t *unpackedPCM_;
 };
 

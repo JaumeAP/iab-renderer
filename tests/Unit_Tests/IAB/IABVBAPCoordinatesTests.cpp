@@ -178,13 +178,9 @@ protected:
     IABVBAP::vbapPosition vbapPosition(oX, oY, oZ);
 
     // Create a VBAP extended source
-    IABVBAP::vbapError vbapReturnCode = extendedSource->SetGain(gain);
-    if (vbapReturnCode != IABVBAP::kVBAPNoError) {
-      return vbapReturnCode;
-    }
-    vbapReturnCode = extendedSource->SetPosition(vbapPosition);
+    CHECK((extendedSource->SetGain(gain)) == (IABVBAP::kVBAPNoError));
 
-    return vbapReturnCode;
+    return extendedSource->SetPosition(vbapPosition);
   }
 
   // Test will loop through given VBAP Reference data coordinates, creates a
