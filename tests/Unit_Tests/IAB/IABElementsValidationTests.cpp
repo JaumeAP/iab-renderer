@@ -401,8 +401,8 @@ TEST_CASE(
   IABFrame frame;
   // The frame owns the sub-elements. SetSubElements() only accepts the float
   // audio element among those the frame answers with a warning only.
-  std::vector<IABElement *> subElements{new IABAudioDataFloat(1),
-                                        new IABAudioDataFloat(1)};
+  const std::vector<IABElement *> subElements{new IABAudioDataFloat(1),
+                                              new IABAudioDataFloat(1)};
   REQUIRE(frame.SetSubElements(subElements) == kIABNoError);
   CheckScenario([&](IABEventHandler &h,
                     ValidationIssue &i) { return frame.Validate(h, i); },
