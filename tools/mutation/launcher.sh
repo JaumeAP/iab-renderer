@@ -6,9 +6,11 @@
 # 18 headers. Every other source goes to the compiler CMake chose.
 
 libcxx=${LIBCXX_DIR:-$HOME/.local/opt/libcxx-18.1.8}/include/c++/v1
+# The source compiled without Mull (tools/mutation.sh passes the name, which it also warns about).
+plain=${MUTATION_UNMUTATED:-VectDSPMacAccelerate.cpp}
 
-case "$*" in
-*VectDSPMacAccelerate*)
+case " $* " in
+*"/$plain "*)
     shift # the compiler CMake chose
     count=$#
     while [ "$count" -gt 0 ]; do
@@ -17,6 +19,14 @@ case "$*" in
         count=$((count - 1))
         case "$arg" in
         -fpass-plugin=* | -nostdinc++) continue ;;
+        -include)
+            # the clang 19 compatibility header: Apple clang has the real builtins
+            if [ "$count" -gt 0 ] && [ "${1##*/}" = "mull-compat.h" ]; then
+                shift
+                count=$((count - 1))
+                continue
+            fi
+            ;;
         -isystem)
             if [ "$count" -gt 0 ] && [ "$1" = "$libcxx" ]; then
                 shift

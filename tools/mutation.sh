@@ -63,6 +63,9 @@ command -v ninja >/dev/null 2>&1 || missing ninja
 
 mkdir -p "$work"
 export LIBCXX_DIR="$libcxx"
+# Compiled without the Mull plugin by tools/mutation/launcher.sh, so it gets no mutants.
+unmutated=VectDSPMacAccelerate.cpp
+export MUTATION_UNMUTATED="$unmutated"
 
 git rev-parse --verify --quiet "$base^{commit}" >/dev/null || {
     echo "mutation: MUTATION_BASE=$base is not a commit of this repository" >&2
@@ -76,6 +79,9 @@ if [ -z "$changed" ]; then
     exit 0
 fi
 say "changed sources against $base: $(printf '%s\n' "$changed" | wc -l | tr -d ' ')"
+if printf '%s\n' "$changed" | grep -q "/$unmutated\$"; then
+    echo "mutation: warning: $unmutated changed and is not mutated (Apple clang compiles it)" >&2
+fi
 
 # Mull reads its configuration while the sources compile, so a change of the diff needs the changed
 # files compiled again, together with those that left the diff.
@@ -83,7 +89,7 @@ stamp="$base $(git rev-parse "$base") $(git diff "$base" -- "$paths" | shasum | 
 if [ ! -f "$work/stamp" ] || [ "$(cat "$work/stamp")" != "$stamp" ]; then
     if [ -f "$work/changed" ]; then
         { cat "$work/changed"; printf '%s\n' "$changed"; } | sort -u | while read -r file; do
-            [ -f "$file" ] && touch "$file"
+            if [ -f "$file" ]; then touch "$file"; fi
         done
     fi
     printf '%s\n' "$stamp" >"$work/stamp"
@@ -115,7 +121,8 @@ fi
 cmake -DCMAKE_BUILD_TYPE=Debug \
     -DCMAKE_CXX_COMPILER_LAUNCHER="$root/tools/mutation/launcher.sh" \
     "-DCMAKE_CXX_FLAGS=-fpass-plugin=$plugin -g -grecord-command-line -O0 -fno-inline -nostdinc++ -isystem $libcxx/include/c++/v1 -include $root/tools/mutation/mull-compat.h" \
-    "$build" >>"$work/configure.log" 2>&1
+    "$build" >>"$work/configure.log" 2>&1 ||
+    { tail -20 "$work/configure.log" >&2; exit 1; }
 
 names=$(ctest --test-dir "$build" -N | awk '/Test +#/ {print $3}' | grep -E -e "$tests" || true)
 total=$(printf '%s\n' "$names" | wc -l | tr -d ' ')
@@ -124,8 +131,15 @@ if [ -z "$names" ]; then
     exit 1
 fi
 say "building $total test programs"
-# shellcheck disable=SC2086
-DYLD_FALLBACK_LIBRARY_PATH="$llvm/lib" ninja -C "$build" $names 2>&1 | awk '
+rm -f "$work/ninja.rc"
+{
+    # shellcheck disable=SC2086
+    if DYLD_FALLBACK_LIBRARY_PATH="$llvm/lib" ninja -C "$build" $names 2>&1; then
+        echo 0 >"$work/ninja.rc"
+    else
+        echo $? >"$work/ninja.rc"
+    fi
+} | awk '
     BEGIN { last = 0 }
     /^\[[0-9]+\/[0-9]+\]/ {
         split($1, part, /[\[\]\/]/)
@@ -136,7 +150,7 @@ DYLD_FALLBACK_LIBRARY_PATH="$llvm/lib" ninja -C "$build" $names 2>&1 | awk '
     }
     /error:|FAILED/ { print }
 ' >"$work/build.log" || true
-if grep -q 'error:\|FAILED' "$work/build.log"; then
+if [ "$(cat "$work/ninja.rc" 2>/dev/null)" != 0 ] || grep -q 'error:\|FAILED' "$work/build.log"; then
     tail -20 "$work/build.log" >&2
     exit 1
 fi
@@ -150,12 +164,21 @@ count=0
 for name in $names; do
     count=$((count + 1))
     program=$(find "$build/tests" -type f -name "$name" | head -n 1)
+    if [ -z "$program" ]; then
+        echo "mutation: no test program named $name under $build/tests" >&2
+        exit 1
+    fi
+    rm -f "$work/runner.rc"
     say "test program $count/$total: $name"
     (
         cd "$build"
-        DYLD_FALLBACK_LIBRARY_PATH="$llvm/lib" mull-runner --workers "$jobs" --timeout 120000 \
+        if DYLD_FALLBACK_LIBRARY_PATH="$llvm/lib" mull-runner --workers "$jobs" --timeout 120000 \
             --cache-path "$scratch/mull-cache.db" --allow-surviving \
-            --reporters IDE --ide-reporter-show-killed "$program" 2>&1
+            --reporters IDE --ide-reporter-show-killed "$program" 2>&1; then
+            echo 0 >"$work/runner.rc"
+        else
+            echo $? >"$work/runner.rc"
+        fi
     ) | awk -v name="$name" '
         # Progress bars: "[####----] 34/470. 1m27.4s". Print one line every 10 seconds of the
         # elapsed time they carry, with the rate and the time left.
@@ -174,6 +197,10 @@ for name in $names; do
         }
         { print }
     ' >"$work/run-$name.log"
+    if [ "$(cat "$work/runner.rc" 2>/dev/null)" != 0 ]; then
+        echo "mutation: mull-runner failed on $name (log: $work/run-$name.log)" >&2
+        exit 1
+    fi
     grep -E ': warning: Killed:' "$work/run-$name.log" | sed -E 's/ \[[^]]*\]$//' | sort -u >>"$work/killed" || true
     grep -E ': warning: Survived:' "$work/run-$name.log" | sed -E 's/ \[[^]]*\]$//' | sort -u >>"$work/survived" || true
 done
