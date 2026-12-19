@@ -78,7 +78,11 @@ struct CommandLineParams {
     showUsage_ = false;
     showExtendedInfo_ = false;
 
+#ifdef MT_RENDERER_ENABLED
+    enableMT_ = true; // multi-threaded by default; --noMTRender turns it off
+#else
     enableMT_ = false;
+#endif
     threadPoolSize_ = 4; // default to 4 threads
 
     ignoreBitStreamVersion_ = false;

@@ -35,8 +35,8 @@
 
 #ifndef __IABRENDERERMT_H__
 #define __IABRENDERERMT_H__
-
-#if __linux__ || __APPLE__
+#include "IABDataTypes.h"
+#ifdef MT_RENDERER_ENABLED
 
 #include <cassert>
 #include <queue>
@@ -1464,6 +1464,6 @@ private:
 } // namespace ImmersiveAudioBitstream
 } // namespace SMPTE
 
-#endif // #if __linux__ || __APPLE__
+#endif // MT_RENDERER_ENABLED
 
 #endif // __IABRENDERERMT_H__

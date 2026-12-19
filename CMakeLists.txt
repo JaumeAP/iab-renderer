@@ -88,7 +88,8 @@ install(TARGETS IABLibCore ${PROJECT_NAME} EXPORT IABLibTargets LIBRARY DESTINAT
 install(DIRECTORY include/ DESTINATION include/IABLib FILES_MATCHING PATTERN "*.h")
 install(DIRECTORY src/lib/ DESTINATION include/IABLib/lib FILES_MATCHING PATTERN "*.h")
 install(EXPORT IABLibTargets NAMESPACE IABLib:: DESTINATION lib/cmake/IABLib)
-install(FILES cmake/IABLibConfig.cmake DESTINATION lib/cmake/IABLib)
+configure_file(cmake/IABLibConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/IABLibConfig.cmake @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/IABLibConfig.cmake DESTINATION lib/cmake/IABLib)
 # The loudspeaker configurations of the renderer, read at run time: IABLib_CONFIGURATIONS_DIR in the package.
 install(DIRECTORY configurations/ DESTINATION share/IABLib/configurations)
 
@@ -97,7 +98,7 @@ install(DIRECTORY configurations/ DESTINATION share/IABLib/configurations)
 file(GLOB_RECURSE APP_SRC_FILES CONFIGURE_DEPENDS src/apps/RendererExample/*.cpp)
 
 add_executable(RenderExample ${APP_SRC_FILES})
-target_link_libraries(RenderExample ${PROJECT_NAME} pthread)
+target_link_libraries(RenderExample ${PROJECT_NAME})
 
 # documentation
 

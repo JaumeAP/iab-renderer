@@ -113,10 +113,10 @@ void ShowUsage() {
          "at your own risk.\n"
          "\n"
 #ifdef MT_RENDERER_ENABLED
-         " --MTRender     Use multi-threaded renderer. Default: "
-         "single-threaded renderer.\n"
-         " -t#            Thread pool size. Effective only when --MTRender is "
-         "specified.\n"
+         " --noMTRender   Use the single-threaded renderer. Default: "
+         "multi-threaded renderer.\n"
+         " -t#            Thread pool size. Effective only with the "
+         "multi-threaded renderer.\n"
          "                Range of thread pool size: [1, 8], Default to 4.\n"
          "\n"
 #else
@@ -192,8 +192,18 @@ bool ExtractCommandlineParams(int argc, char *argv[],
     } else if (std::string(argv[i]).compare(0, 11, "--ExtraHelp") == 0) {
       cliParams.showExtendedInfo_ = true;
       cliParams.showUsage_ = false;
+    } else if (std::string(argv[i]).compare(0, 12, "--noMTRender") == 0) {
+      cliParams.enableMT_ = false;
     } else if (std::string(argv[i]).compare(0, 10, "--MTRender") == 0) {
+      // The multi-threaded renderer is the default; the flag is accepted for
+      // scripts written before that.
+#ifdef MT_RENDERER_ENABLED
       cliParams.enableMT_ = true;
+#else
+      std::cerr << "!Warning: --MTRender ignored, this build has no "
+                   "multi-threaded renderer."
+                << '\n';
+#endif
     } else if (std::string(argv[i]).compare(0, 2, "-t") == 0) {
       std::string const TPSizeString = argv[i];
       const char *TPCharArray = TPSizeString.c_str();
