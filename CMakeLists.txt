@@ -49,7 +49,8 @@ list(FILTER LIB_CORE_SRC_FILES EXCLUDE REGEX "/src/lib/(renderer|renderutils)/|/
 set(LIB_RENDERER_SRC_FILES ${LIB_SRC_FILES})
 list(REMOVE_ITEM LIB_RENDERER_SRC_FILES ${LIB_CORE_SRC_FILES})
 if(NOT IAB_RENDERER_MT)
-  list(REMOVE_ITEM LIB_RENDERER_SRC_FILES ${PROJECT_SOURCE_DIR}/src/lib/renderer/IABRendererMT.cpp)
+  list(REMOVE_ITEM LIB_RENDERER_SRC_FILES ${PROJECT_SOURCE_DIR}/src/lib/renderer/IABRendererMT.cpp
+       ${PROJECT_SOURCE_DIR}/src/lib/renderer/ChannelGainsProcessor/ChannelGainsProcessorMT.cpp)
 endif()
 
 add_library(IABLibCore ${LIB_CORE_SRC_FILES})

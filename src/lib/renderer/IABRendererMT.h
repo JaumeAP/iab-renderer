@@ -39,10 +39,14 @@
 #ifdef MT_RENDERER_ENABLED
 
 #include <cassert>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <queue>
 #include <pthread.h>
 
 #include "common/IABElements.h"
+#include "coreutils/VectDSPInterface.h"
 #include "IABRendererAPI.h"
 #include "renderer/VBAPRenderer/VBAPRenderer.h"
 #include "renderer/IABInterior/IABInterior.h"
@@ -50,203 +54,8 @@
 #include "IABConfigTables.h"
 #include "renderer/IABObjectZones/IABObjectZones.h"
 #include "renderer/IABDecorrelation/IABDecorrelation.h"
-
-namespace SMPTE {
-namespace ImmersiveAudioBitstream {
-
-// Asserts that a pthread call succeeded. The (void) keeps the return value
-// from being reported as unused when assert is compiled out (NDEBUG).
-inline void checkPthread(int retval) {
-  assert(retval == 0);
-  (void)retval;
-}
-
-/**
- *  Representations of the Mutex and Condition variable classes
- * for use ny multi threaded IAB renderer entities.
- *
- */
-class IABMutex {
-
-public:
-  // Wrapper for pthread_cond_t
-  class IABCondition {
-  public:
-    IABCondition() { checkPthread(pthread_cond_init(&condVar_, NULL)); }
-    ~IABCondition() { checkPthread(pthread_cond_destroy(&condVar_)); }
-    void signal() { checkPthread(pthread_cond_signal(&condVar_)); }
-    void broadcast() { checkPthread(pthread_cond_broadcast(&condVar_)); }
-    void wait(IABMutex &mutex) {
-      checkPthread(pthread_cond_wait(&condVar_, &mutex.mutex_));
-    }
-
-  private:
-    pthread_cond_t condVar_;
-  };
-
-  IABMutex() { checkPthread(pthread_mutex_init(&mutex_, NULL)); }
-  ~IABMutex() { checkPthread(pthread_mutex_destroy(&mutex_)); }
-  void lock() { checkPthread(pthread_mutex_lock(&mutex_)); }
-  void unlock() { checkPthread(pthread_mutex_unlock(&mutex_)); }
-
-private:
-  pthread_mutex_t mutex_;
-};
-} // namespace ImmersiveAudioBitstream
-} // namespace SMPTE
-
-// **************************************************************************
-// MT version of gain processor, without internal gain history save/restore
-//
-// The MT gain processor is a pure gains applicator.
-// Caller is responsible for implement gains history save/restore functionality.
-//
-// Currently, IABRendererMT::RenderIABFrame() and its members are the intended
-// clients of this class.
-//
-
-namespace IABGAINSPROC {
-/**
- *
- * MT Channel gains processor class, for applying channel gains.
- *
- * ChannelGainsProcessorMT class performs the same functions as
- * ChannelGainsProcessor. The MT instance performs channel gain applications
- * without saving/restoring ID-mapped channel gains for cross- frame smoothing
- * processing.
- *
- * Caller is responsible for facilitating saving/restoring ID-mapped channel
- * gains, outside of this class.
- *
- * This change is to sever computation intensive channel gains application to
- * PCM samples, from the need to access frame-wise shared data of gains history,
- * hence minimizing potential critical section lock/unlock.
- *
- */
-class ChannelGainsProcessorMT {
-public:
-  /// Constructor
-  ChannelGainsProcessorMT(
-      std::vector<SMPTE::ImmersiveAudioBitstream::IABMutex> &perChOutputMutex);
-
-  /// Destructor
-  ~ChannelGainsProcessorMT();
-
-  /**
-   * This function is doing nothing. It's intended to overwrite
-   * ChannelGainsProcessor::UpdateGainsHistory() behavior.
-   *
-   */
-  void UpdateGainsHistory() {}
-
-  /**
-   * This function is doing nothing. It's intended to overwrite
-   * ChannelGainsProcessor::ResetGainsHistory() behavior.
-   *
-   */
-  void ResetGainsHistory(void) {}
-
-  /**
-   * ApplyChannelGains() is a gain processing function. It does not own any PCM
-   * sample memory internally. Instead, it simply applies gains in
-   * (iTargetChannelGains) to (*iInputSamples), and store output samples to
-   * (**oOutputsamples).
-   *
-   * Caller must ensure all buffers are properly allocated and set up before
-   * calling the API for required gain processing. Caller has the ownership to
-   * all buffers prior to, and after calling ApplyChannelGains().
-   *
-   * - (iObjectID) is the ID of the object for which ApplyChannelGains() is
-   * used. For smoothing processing, client must supply previous saved channel
-   * gains in ioStartEndGains as the start gains to ramp up (or down) to what is
-   * in (iTargetChannelGains).
-   *
-   * - (ioStartEndGains) carries the start channel gains for iObjectID.
-   * ApplyChannelGains() uses it as initial gain values for smoothing processing
-   * (ramp up or ramp down) towards what is carried in (iTargetChannelGains).
-   *
-   * - (iInputSamples) points to the start of input/source asset PCM samples,
-   * for 1 object or channel. The number of samples is (iSampleCount).
-   *
-   * - (iSampleCount) number of samples in each of the input or output buffers.
-   *
-   * - (oOutputsamples) contains an array of (iOutputChannelCount) pointers.
-   * Each points to the start of channel output buffer. There are
-   * (iOutputChannelCount) output channels. For each of output channels,
-   * (iSampleCount) output samples are generated.
-   *
-   * - (iChannelCount) number of output channels.
-   *
-   * - (iInitializeOutputBuffers), when true, buffers pointed from
-   * (oOutputsamples) are initialized to 0.0f before gain processing. If false,
-   * no initialization is carried out. Gain-processed output samples are
-   * accumulated/aggregated/added into existent values in (oOutputsamples)
-   * buffers. Basically, this flag controls over-write or accumulate mode to
-   * output buffers.
-   *
-   * - (iTargetChannelGains) contains a set of (iOutputChannelCount) channel
-   * gains from VBAP renderer processing the object extent parameters of the
-   * current frame or subblocks. If smoothing is disabled, the target gains are
-   * applied directly and uniformly to (*iInputSamples) to generate
-   *   (iOutputChannelCount) channels of PCM output, each containing
-   * (iSampleCount) output samples. If, however, smoothing is enabled, a
-   * smoothing ramp-up/down is applied to generate gains from ioStartEndGains to
-   * iTargetChannelGains, before generated gains are applied.
-   *
-   * - (iEnableSmoothing), when true, ApplyChannelGains() applies gains using a
-   * smoothing algorithm, from current/start gains in ioStartEndGains input, to
-   * target/end gains in (iTargetChannelGains). Gains at the end of
-   * (iSampleCount) is saved back in ioStartEndGains as output. Client can save
-   *   this output to frame gains history for iObjectID, for smoothing
-   * processing in next time segment. When (iEnableSmoothing is false, smoothing
-   * is disabled. Channel gains in (iTargetChannelGains) are applied uniformly.
-   * A copy of (iTargetChannelGains) is saved in ioStartEndGains as output.
-   *   Client can save this output to frame gains history for iObjectID, for
-   * smoothing processing in next time segment.
-   *
-   * @param[in] iObjectID - object ID for which channel gains processing is
-   * carried out
-   * @param[in] iInputSamples - pointer to input PCM samples
-   * @param[in] iSampleCount - number of PCM samples, either input or each of
-   * output channel buffers
-   * @param[out] oOutputSamples - pointer to an array of pointers, each
-   * corresponding to a channel output buffer
-   * @param[in] iOutputChannelCount - number of output channels
-   * @param[in] iInitializeOutputBuffers - when true, init to "0" on all channel
-   * output buffers
-   * @param[in] iTargetChannelGains - channels gains to be applied, or target
-   * channel gains when smoothing is enabled
-   * @param[in] iEnableSmoothing - when true, smoothing is enabled. When false,
-   * disabled and iTargetChannelGains is applied uniformly.
-   * @return \link gainsProcError \endlink if no errors. Otherwise error
-   * condition.
-   */
-  gainsProcError ApplyChannelGains(
-      int32_t iObjectID, IABGAINSPROC::EntityPastChannelGains &ioStartEndGains,
-      const float *iInputSamples, uint32_t iSampleCount, float **oOutputSamples,
-      uint32_t iChannelCount, bool iInitializeOutputBuffers,
-      const std::vector<float> &iTargetChannelGains, bool iEnableSmoothing);
-
-private:
-  // *** Private member functions
-  // ***
-
-  // VectDSP acceleration engine
-  CoreUtils::VectDSPInterface *vectDSP_;
-
-  // smoothedGains points to start of working gain buffer. The buffer stores
-  // sample-by-sample gains after smoothing processing.
-  float *smoothedGains_;
-
-  // gainAppliedSamples points to start of working buffer for storing gain
-  // processed sample.
-  float *gainAppliedSamples_;
-
-  // vector of mutexes for synchronisation of channel output buffer access
-  std::vector<SMPTE::ImmersiveAudioBitstream::IABMutex> &perChOutputMutex_;
-};
-
-} // namespace IABGAINSPROC
+#include "renderer/ChannelGainsProcessor/ChannelGainsProcessorMT.h"
+#include "renderer/IABMutex.h"
 
 // **************************************************************************
 // MT IABRenderer classes
@@ -388,6 +197,9 @@ struct FrameParam {
   // Frame, per IAB specification
   uint8_t numPanSubBlocks_;
 
+  // 1 when the output is 48 kHz, 2 when a 96 kHz frame is rendered at 96 kHz
+  uint32_t sampleRateFactor_;
+
   // Internal work pointer for referencing IAB frame to be rendered. Object set
   // and owned by caller to RenderIABFrame().
   const IABFrame *iabFrameToRender_;
@@ -406,10 +218,13 @@ struct FrameParam {
 class IABObjectSubBlockRenderer {
 public:
   // Default Constructor
-  IABObjectSubBlockRenderer(std::vector<IABMutex> &perChOutputMutex);
+  IABObjectSubBlockRenderer();
 
   // Destructor
   ~IABObjectSubBlockRenderer();
+
+  // Passes the sample rate factor to the gain processor
+  void SetSampleRateFactor(uint32_t iSampleRateFactor);
 
   // Set up IABObjectSubBlockRenderer based on "iObjectSubBlockRendererParam".
   // Client must call SetUp() following creation of an IABObjectSubBlockRenderer
@@ -495,10 +310,6 @@ private:
 
   // Object zone9 control
   IABObjectZone9 *iabObjectZone9_;
-
-  // Reference to the vector of mutexes required for multi threaded channel
-  // output
-  std::vector<IABMutex> &perChOutputMutex_;
 };
 
 /**
@@ -509,8 +320,7 @@ private:
 class IABObjectRenderer {
 public:
   // Default Constructor
-  IABObjectRenderer(IABMutex &gainsHistoryMutex,
-                    std::vector<IABMutex> &perChOutputMutex);
+  IABObjectRenderer(IABMutex &gainsHistoryMutex);
 
   // Destructor
   ~IABObjectRenderer();
@@ -633,7 +443,7 @@ private:
  */
 struct ObjectRendererMTWorkerParam {
   const IABObjectDefinition *iIABObject_; // object to be rendered
-  IABSampleType **oOutputChannels_;       // output buffers
+  bool toDecorr_; // render into the thread's decorrelation outputs
   IABRenderedOutputChannelCountType iOutputChannelCount_; // number of channels
   IABRenderedOutputSampleCountType
       iOutputSampleBufferCount_; // frame sample count
@@ -733,10 +543,13 @@ struct BedRendererParam {
 class IABBedChannelRenderer {
 public:
   // Default Constructor
-  IABBedChannelRenderer(std::vector<IABMutex> &perChOutputMutex);
+  IABBedChannelRenderer();
 
   // Destructor
   ~IABBedChannelRenderer();
+
+  // Passes the sample rate factor to the gain processor
+  void SetSampleRateFactor(uint32_t iSampleRateFactor);
 
   // Set up IABBedChannelRenderer based on "iBedChannelRendererParam".
   // Client must call SetUp() following creation of an IABBedChannelRenderer
@@ -825,9 +638,6 @@ private:
   // Pointer to a vbapRendererObject instance. For non-cRE channel, a vbap
   // object must be constructed to eumulate a bed channel
   IABVBAP::vbapRendererObject *vbapObject_;
-
-  // Per channel output mutex for thread synch
-  std::vector<IABMutex> &perChOutputMutex_;
 };
 
 /**
@@ -842,7 +652,7 @@ private:
 class IABBedRemapRenderer {
 public:
   // Default Constructor
-  IABBedRemapRenderer(std::vector<IABMutex> &perChOutputMutex);
+  IABBedRemapRenderer();
 
   // Destructor
   ~IABBedRemapRenderer();
@@ -959,9 +769,6 @@ private:
   // passed in from frame renderer.
   std::map<IABAudioDataIDType, IABSampleType *>
       *frameAudioDataIDToAssetPointerMap_;
-
-  // Reference to multi threaded channel write protection
-  std::vector<IABMutex> &perChOutputMutex_;
 };
 
 /**
@@ -972,7 +779,7 @@ private:
 class IABBedRenderer {
 public:
   // Default Constructor
-  IABBedRenderer(std::vector<IABMutex> &perChOutputMutex);
+  IABBedRenderer();
 
   // Destructor
   ~IABBedRenderer();
@@ -1033,7 +840,6 @@ private:
  */
 struct BedRendererMTWorkerParam {
   const IABBedDefinition *iIABBed_;                       // bed to be rendered
-  IABSampleType **oOutputChannels_;                       // output buffers
   IABRenderedOutputChannelCountType iOutputChannelCount_; // number of channels
   IABRenderedOutputSampleCountType
       iOutputSampleBufferCount_; // frame sample count
@@ -1129,9 +935,68 @@ struct QueueJobParam {
       objectRenderParam_;                   // parameters for object rendering
   BedRendererMTWorkerParam bedRenderParam_; // parameters for bed rendering
   AssetDecoderMTWorkerParam assetDecodeParam_; // parameters for asset decoding
+  uint64_t frame_; // frame number of an object or bed job
 };
 
 class IABRendererMT; // forward declaration
+
+/**
+ * The outputs of one worker thread: a normal set and a set for the objects
+ * routed to decorrelation. The thread renders into them, and the frame thread
+ * adds them into the frame's in thread order. The thread clears them itself on
+ * its first job of a later frame, once the frame thread has added them.
+ */
+struct ThreadOutputs {
+  IABSampleType **output_; // normal output channels
+  IABSampleType **decorr_; // decorrelation output channels
+  std::size_t samples_;    // samples of one set of outputs
+  bool wroteOutput_,
+      wroteDecorr_;      // set by the thread, read by the frame thread
+  uint64_t workedFrame_; // last frame the thread rendered; frames count from 1
+
+  // Called by the thread before its first object or bed job of "frame": clears
+  // what it rendered in an earlier frame.
+  void BeginFrame(uint64_t frame) {
+    if (workedFrame_ == frame) {
+      return;
+    }
+    if (wroteOutput_) {
+      memset(output_[0], 0, sizeof(IABSampleType) * samples_);
+    }
+    if (wroteDecorr_) {
+      memset(decorr_[0], 0, sizeof(IABSampleType) * samples_);
+    }
+    wroteOutput_ = false;
+    wroteDecorr_ = false;
+    workedFrame_ = frame;
+  }
+
+  // Called by the thread when it is about to render into the normal or the
+  // decorrelation set.
+  void MarkWritten(bool toDecorr) {
+    (toDecorr ? wroteDecorr_ : wroteOutput_) = true;
+  }
+
+  // Called by the frame thread after "frame" is rendered: adds what the thread
+  // wrote into the frame's outputs.
+  void AddInto(uint64_t frame, CoreUtils::VectDSPInterface &iVectDSP,
+               IABSampleType **oOutputChannels, IABSampleType **oDecorrChannels,
+               uint32_t iChannelCount, long iSampleCount) const {
+    if (workedFrame_ != frame) {
+      return; // no job of this frame: the outputs are from an earlier frame
+    }
+    for (uint32_t c = 0; c < iChannelCount; c++) {
+      if (wroteOutput_) {
+        iVectDSP.add(oOutputChannels[c], output_[c], oOutputChannels[c],
+                     iSampleCount);
+      }
+      if (wroteDecorr_) {
+        iVectDSP.add(oDecorrChannels[c], decorr_[c], oDecorrChannels[c],
+                     iSampleCount);
+      }
+    }
+  }
+};
 
 /**
  * Struct for passing parameters to thread worker function (mainly
@@ -1141,12 +1006,17 @@ class IABRendererMT; // forward declaration
  */
 struct ThreadWorkerFunctionParam {
   IABRendererMT *rendererMT_; // pointer to the multi-threaded renderer
+  uint32_t threadIndex_;      // selects the thread's own job queue
   IABObjectRenderer
       *threadObjectRenderer_; // pointer to object renderer instance for thread
   IABBedRenderer
       *threadBedRenderer_; // pointer to bed renderer instance for thread
   IABAudioAssetDecoder
       *threadAssetDecoder_; // pointer to asset decoder instance for thread
+  // The thread's own outputs (normal, and for the objects routed to
+  // decorrelation): the frame thread adds them into the frame's in thread
+  // order.
+  ThreadOutputs threadOutputs_;
 };
 
 /**
@@ -1158,7 +1028,7 @@ class IABRendererMT : public IABRendererMTInterface {
 public:
   // Constructor
   IABRendererMT(RenderUtils::IRendererConfiguration &iConfig,
-                uint32_t iThreadPoolSize);
+                uint32_t iThreadPoolSize, bool iRender96kTo48k = true);
 
   // Destructor
   ~IABRendererMT();
@@ -1186,8 +1056,13 @@ public:
                  IABRenderedOutputChannelCountType iOutputChannelCount,
                  IABRenderedOutputSampleCountType iOutputSampleBufferCount);
 
-  // Returns the job queue (shared by all threads)
+  // Returns the shared queue of asset jobs (see renderJobQueue_)
   std::queue<QueueJobParam> *jobQueue() { return &renderJobQueue_; }
+
+  // Returns the object and bed job queue of one thread (see threadJobQueues_)
+  std::queue<QueueJobParam> *threadJobQueue(uint32_t iThread) {
+    return &threadJobQueues_[iThread];
+  }
 
   // Accessors to synchronisation entities for the
   // worker thread
@@ -1363,15 +1238,25 @@ private:
 
   // **************************************************
 
-  // *** MT IABRenderer job queue. 4 types of elements can go into this queue
-  // for each frame, in the following sequence
-  //   1. Audio data elements (assets) - DLC and PCM can be simultaneous if
-  //   necessary (but practically only one type)
-  //      (Asset decoding must be complete before adding objects and beds to
-  //      queue)
-  //   2. Objects and beds
-  //
+  // *** MT IABRenderer shared job queue: the audio data elements (assets) of
+  // each frame. DLC and PCM can be simultaneous if necessary (but practically
+  // only one type). Asset decoding must be complete before adding objects and
+  // beds to threadJobQueues_. Any thread takes the next asset job.
   std::queue<QueueJobParam> renderJobQueue_;
+
+  // The object and bed jobs, one queue per thread, guarded by jobQueueMutex.
+  // The jobs of a frame go to the threads in turn, in frame order, so which
+  // thread renders which element does not depend on scheduling: each thread
+  // adds into its own outputs and the frame thread adds those in thread order,
+  // so renders of the same pool size are bit identical.
+  std::vector<std::queue<QueueJobParam>> threadJobQueues_;
+
+  // Queues jobParameterCarrier_ as the next object or bed job, in turn. Call
+  // with jobQueueMutex locked.
+  void pushThreadJob();
+
+  // The number of object and bed jobs queued. Call with jobQueueMutex locked.
+  std::size_t threadJobCount() const;
 
   // Job param carrier. "elementType_" member serves as the most important "key"
   // that determines which processing job the MTRenderThreadWorker will carry
@@ -1428,11 +1313,14 @@ private:
 
   // Thread synchronisation entities
 
-  static const uint32_t kMaxOutputChannels = 100;
+  // Per thread, a normal and a decorrelation set of outputs (threadOutput_ and
+  // threadDecorrOutput_ point into them): numRendererOutputChannels_ channels
+  // of kIABMaxFrameSampleCount each.
+  std::vector<IABSampleType> threadOutputBuffer_;
+  std::vector<IABSampleType *> threadOutputPointers_;
 
-  // Mutex for writing to a channel's output buffer from all object and bed
-  // rendering. Initialized in Setup()
-  std::vector<IABMutex> perChOutputMutex;
+  // Frames rendered so far; the object and bed jobs of a frame carry it.
+  uint64_t frameIndex_;
 
   // Mutex for accessing cross-frame gains cache.
   IABMutex gainsHistoryMutex;

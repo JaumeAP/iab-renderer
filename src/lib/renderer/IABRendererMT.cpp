@@ -103,10 +103,14 @@ namespace ImmersiveAudioBitstream {
 //
 namespace {
 void *MTRenderThreadWorker(void *iParam) {
-  ThreadWorkerFunctionParam const *myThreadParam =
-      static_cast<ThreadWorkerFunctionParam const *>(iParam);
+  ThreadWorkerFunctionParam *myThreadParam =
+      static_cast<ThreadWorkerFunctionParam *>(iParam);
   IABRendererMT *rendererMT = myThreadParam->rendererMT_;
   std::queue<QueueJobParam> *jobQueue = rendererMT->jobQueue();
+  // This thread's object and bed jobs; the shared queue holds the asset jobs.
+  // A frame's two batches never overlap, so at most one of them has entries.
+  std::queue<QueueJobParam> *myJobQueue =
+      rendererMT->threadJobQueue(myThreadParam->threadIndex_);
 
   // Engines persist throughout lifetime
   IABAudioAssetDecoder *myAssetDecoder = myThreadParam->threadAssetDecoder_;
@@ -123,7 +127,8 @@ void *MTRenderThreadWorker(void *iParam) {
 
     // In worker threads, if job queue is empty, wait on condition
     // Use while instead of if to overcome supurious signal
-    while (jobQueue->empty() && !rendererMT->doTerminate()) {
+    while (jobQueue->empty() && myJobQueue->empty() &&
+           !rendererMT->doTerminate()) {
       // Wait ...
       rendererMT->waitForJobQueueEntries();
       if (rendererMT->doTerminate()) {
@@ -137,14 +142,23 @@ void *MTRenderThreadWorker(void *iParam) {
     }
 
     // Otherwise (ie. not empty), continue and get a job
-    job = jobQueue->front(); // Claim / get a job
-    jobQueue->pop();         // Claimed, pop it from queue.
+    std::queue<QueueJobParam> *sourceQueue =
+        myJobQueue->empty() ? jobQueue : myJobQueue;
+    job = sourceQueue->front(); // Claim / get a job
+    sourceQueue->pop();         // Claimed, pop it from queue.
 
     // unlock
     rendererMT->unlockJobQueueMutex();
     // *****  End critical section  *****
 
     iabError iabReturnCode = kIABNoError;
+
+    // The first object or bed job of a frame on this thread: clear what it
+    // rendered in an earlier frame, which the frame thread has added already.
+    if (job.elementType_ == kIABElementID_ObjectDefinition ||
+        job.elementType_ == kIABElementID_BedDefinition) {
+      myThreadParam->threadOutputs_.BeginFrame(job.frame_);
+    }
 
     // Now let's do the claimed job
     //
@@ -171,10 +185,14 @@ void *MTRenderThreadWorker(void *iParam) {
 
       // Capture error, but current unhandled.
       // (Ming note: how to handle errors from thread worker is left as future
-      // improvement.)
+      // improvement.) Into this thread's own outputs; the frame thread adds
+      // them into the frame's.
+      const bool toDecorr = job.objectRenderParam_.toDecorr_;
+      myThreadParam->threadOutputs_.MarkWritten(toDecorr);
       iabReturnCode = myObjectRenderer->RenderIABObject(
           *(job.objectRenderParam_.iIABObject_),
-          job.objectRenderParam_.oOutputChannels_,
+          toDecorr ? myThreadParam->threadOutputs_.decorr_
+                   : myThreadParam->threadOutputs_.output_,
           job.objectRenderParam_.iOutputChannelCount_,
           job.objectRenderParam_.iOutputSampleBufferCount_);
     } else if (job.elementType_ == kIABElementID_BedDefinition) {
@@ -183,8 +201,10 @@ void *MTRenderThreadWorker(void *iParam) {
       // Capture error, but current unhandled.
       // (Ming note: how to handle errors from thread worker is left as future
       // improvement.)
+      myThreadParam->threadOutputs_.MarkWritten(false);
       iabReturnCode = myBedRenderer->RenderIABBed(
-          *(job.bedRenderParam_.iIABBed_), job.bedRenderParam_.oOutputChannels_,
+          *(job.bedRenderParam_.iIABBed_),
+          myThreadParam->threadOutputs_.output_,
           job.bedRenderParam_.iOutputChannelCount_,
           job.bedRenderParam_.iOutputSampleBufferCount_);
     } else
@@ -298,7 +318,7 @@ bool IsSupported(IABFrameRateType iFrameRate, IABSampleRateType iSampleRate) {
   // ** Per requirement, IAB render v1.1 allows the following sample rate and
   // frame rate combinations only: 48kHz: 24fps, 48fps, 60fps, 120fps, 23.97fps.
   // (23.97fps is for IABAudioDataPCM only, not IABAudioDataDLC) 96KHz: 24fps,
-  // 48fps
+  // 48fps (and, in this fork, 25fps and 30fps)
   //
 
   // Add support for 2 more frame rates, 25fps & 30fps, at 48kHz sample rate
@@ -333,13 +353,13 @@ bool IsSupported(IABFrameRateType iFrameRate, IABSampleRateType iSampleRate) {
       // Enabled frame rates, for 96kHz sample rate
     case kIABFrameRate_24FPS: // Core SDK 1.0, tested with core-CTP 1.0
     case kIABFrameRate_48FPS: // Core SDK 1.0, tested with core-CTP 1.0
+    case kIABFrameRate_25FPS: // this fork: 8 sub-blocks of 480, not in a CTP
+    case kIABFrameRate_30FPS: // this fork: 8 sub-blocks of 400, not in a CTP
 
       isEnabledInCoreRenderer = true;
       break;
 
       // Blocked/disabled frame rates, for 96kHz sample rate
-    case kIABFrameRate_25FPS:
-    case kIABFrameRate_30FPS:
     case kIABFrameRate_50FPS:
     case kIABFrameRate_60FPS:
     case kIABFrameRate_96FPS:
@@ -371,6 +391,13 @@ IABRendererMTInterface::Create(RenderUtils::IRendererConfiguration &iConfig,
   return iabRenderer;
 }
 
+// Create IABRendererMT instance, choosing how 96 kHz frames are rendered
+IABRendererMTInterface *
+IABRendererMTInterface::Create(RenderUtils::IRendererConfiguration &iConfig,
+                               uint32_t iThreadPoolSize, bool iRender96kTo48k) {
+  return new IABRendererMT(iConfig, iThreadPoolSize, iRender96kTo48k);
+}
+
 // Deletes an IABRendererMT instance
 void IABRendererMTInterface::Delete(IABRendererMTInterface *iInstance) {
   delete iInstance;
@@ -378,10 +405,12 @@ void IABRendererMTInterface::Delete(IABRendererMTInterface *iInstance) {
 
 // Constructor
 IABRendererMT::IABRendererMT(RenderUtils::IRendererConfiguration &iConfig,
-                             uint32_t iThreadPoolSize) {
+                             uint32_t iThreadPoolSize, bool iRender96kTo48k) {
   targetUseCase_ = kIABUseCase_NoUseCase;
   numRendererOutputChannels_ = 0;
-  render96kTo48k_ = true; // Default to true for SDK v1.x
+  render96kTo48k_ = iRender96kTo48k; // true (SDK v1.x default): 96 kHz frames
+                                     // render to 48 kHz
+  frameIndex_ = 0;
 
   enableSmoothing_ = true; // Sample smoothing is enabled by default
   enableDecorrelation_ =
@@ -401,10 +430,6 @@ IABRendererMT::IABRendererMT(RenderUtils::IRendererConfiguration &iConfig,
   doTerminate_ = false;
   errorCode_ = kIABNoError;
   warningCode_ = kIABNoError;
-
-  // Create the required number of
-  // output channel mutexes
-  perChOutputMutex.resize(kMaxOutputChannels);
 
   if (iThreadPoolSize == 0) {
     threadPoolSize_ =
@@ -688,6 +713,7 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   // *** MT set up
 
   threads_.resize(threadPoolSize_);
+  threadJobQueues_.resize(threadPoolSize_);
 
   // Create threadPoolSize_ instances
   for (uint32_t i = 0; i < threadPoolSize_; i++) {
@@ -696,12 +722,11 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
     assetWorkerParams_.push_back(new AssetDecoderMTWorkerParam);
 
     // object renderer pool
-    iabObjectRenderers_.push_back(
-        new IABObjectRenderer(gainsHistoryMutex, perChOutputMutex));
+    iabObjectRenderers_.push_back(new IABObjectRenderer(gainsHistoryMutex));
     objectWorkerParams_.push_back(new ObjectRendererMTWorkerParam);
 
     // bed renderer pool
-    iabBedRenderers_.push_back(new IABBedRenderer(perChOutputMutex));
+    iabBedRenderers_.push_back(new IABBedRenderer());
     bedWorkerParams_.push_back(new BedRendererMTWorkerParam);
 
     // thread function parameters pool
@@ -772,12 +797,35 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
   //
   assetDecoderParam.render96kTo48k_ = render96kTo48k_;
 
+  // The outputs of each thread, silent: a normal and a decorrelation set.
+  const std::size_t threadChannels = numRendererOutputChannels_;
+  threadOutputBuffer_.assign(std::size_t(threadPoolSize_) * 2 * threadChannels *
+                                 kIABMaxFrameSampleCount,
+                             0.0f);
+  threadOutputPointers_.resize(std::size_t(threadPoolSize_) * 2 *
+                               threadChannels);
+  for (std::size_t k = 0; k < threadOutputPointers_.size(); k++) {
+    threadOutputPointers_[k] =
+        threadOutputBuffer_.data() + k * kIABMaxFrameSampleCount;
+  }
+
   // *** Initialize pool of instances, and worker params with Config related
   // parameters (This is only partial initialization. Other parameters depend on
   // parsed frames, which will be used, once only during rendering first frame,
   // to complete initialization.)
   //
   for (uint32_t i = 0; i < threadPoolSize_; i++) {
+    ThreadWorkerFunctionParam &thread = *threadFunctionParameters_[i];
+    thread.threadOutputs_.output_ =
+        &threadOutputPointers_[static_cast<size_t>(2 * i) * threadChannels];
+    thread.threadOutputs_.decorr_ =
+        &threadOutputPointers_[static_cast<size_t>(2 * i + 1) * threadChannels];
+    thread.threadOutputs_.wroteOutput_ = false;
+    thread.threadOutputs_.wroteDecorr_ = false;
+    thread.threadOutputs_.workedFrame_ = 0; // frames count from 1
+    thread.threadOutputs_.samples_ = threadChannels * kIABMaxFrameSampleCount;
+    thread.threadIndex_ = i;
+
     iabAssetDecoders_[i]->SetUp(assetDecoderParam);
     iabObjectRenderers_[i]->SetUp(objectRendererParam);
     objectWorkerParams_[i]->iOutputChannelCount_ = numRendererOutputChannels_;
@@ -801,6 +849,7 @@ void IABRendererMT::SetUp(RenderUtils::IRendererConfiguration &iConfig) {
       numRendererOutputChannels_;
   jobParameterCarrier_.bedRenderParam_.iOutputChannelCount_ =
       numRendererOutputChannels_;
+  jobParameterCarrier_.frame_ = 0;
 
   // Create threadpool (containing threadPoolSize_ of threads)
   uint32_t started = 0;
@@ -980,6 +1029,8 @@ iabError IABRendererMT::RenderIABFrame(
   frameParam.iabFrameToRender_ = iabFrameToRender_;
   frameParam.frameRate_ = frameRate_;
   frameParam.frameSampleCount_ = frameSampleCount_;
+  frameParam.sampleRateFactor_ =
+      (sampleRate_ == kIABSampleRate_96000Hz && !render96kTo48k_) ? 2 : 1;
   frameParam.numPanSubBlocks_ = numPanSubBlocks_;
   frameParam.frameAudioDataIDToAssetPointerMap_ =
       &frameAudioDataIDToAssetPointerMap_;
@@ -997,7 +1048,6 @@ iabError IABRendererMT::RenderIABFrame(
   for (uint32_t i = 0; i < threadPoolSize_; i++) {
     objectWorkerParams_[i]->iOutputSampleBufferCount_ = frameSampleCount_;
     bedWorkerParams_[i]->iOutputSampleBufferCount_ = frameSampleCount_;
-    bedWorkerParams_[i]->oOutputChannels_ = oOutputChannels;
   }
 
   // *** End of params initialization
@@ -1031,7 +1081,7 @@ iabError IABRendererMT::RenderIABFrame(
   //    2. Second batch: objects and beds. Make sure rendering is complete
   //    before decorrelation
   //
-  if (!renderJobQueue_.empty()) {
+  if (!renderJobQueue_.empty() || threadJobCount() != 0) {
     // Queue no empty to start with, error.
     return kIABRendererGeneralError;
   }
@@ -1160,6 +1210,11 @@ iabError IABRendererMT::RenderIABFrame(
 
   // Resume to prepare next batch of queue.
 
+  // The object and bed jobs of this frame carry its number (see
+  // ThreadWorkerFunctionParam::workedFrame_).
+  frameIndex_++;
+  jobParameterCarrier_.frame_ = frameIndex_;
+
   // lock mutex for adding objects and beds to job queue
   jobQueueMutex.lock();
 
@@ -1202,7 +1257,9 @@ iabError IABRendererMT::RenderIABFrame(
       //
       if (objectPanSubBlocks.empty()) {
         // Drop the object and bed jobs queued so far: no worker has taken them
-        std::queue<QueueJobParam>().swap(renderJobQueue_);
+        for (std::size_t q = 0; q < threadJobQueues_.size(); q++) {
+          std::queue<QueueJobParam>().swap(threadJobQueues_[q]);
+        }
         jobQueueMutex.unlock();
         return kIABRendererObjectDefinitionError;
       }
@@ -1224,8 +1281,7 @@ iabError IABRendererMT::RenderIABFrame(
         // Route rendered output to Decorr output. Decorr to be processed after
         // rendering of all frame sub-elements.
         //
-        jobParameterCarrier_.objectRenderParam_.oOutputChannels_ =
-            decorrOutputChannelPointers_;
+        jobParameterCarrier_.objectRenderParam_.toDecorr_ = true;
 
         // Set flag hasDecorrObjects to true, to indicate presence of decorr
         // object(s).
@@ -1234,12 +1290,11 @@ iabError IABRendererMT::RenderIABFrame(
         // For all other cases, Decorr == OFF.
         // Route rendered output as normal.
         //
-        jobParameterCarrier_.objectRenderParam_.oOutputChannels_ =
-            oOutputChannels;
+        jobParameterCarrier_.objectRenderParam_.toDecorr_ = false;
       }
 
       // Push to job queue
-      renderJobQueue_.push(jobParameterCarrier_);
+      pushThreadJob();
     } else if (kIABElementID_BedDefinition == elementID) {
       // Indicate bed element (important)
       jobParameterCarrier_.elementType_ = kIABElementID_BedDefinition;
@@ -1248,17 +1303,16 @@ iabError IABRendererMT::RenderIABFrame(
       jobParameterCarrier_.bedRenderParam_.iIABBed_ =
           (dynamic_cast<IABBedDefinition *>(
               frameSubElements[i])); // bed to be rendered
-      jobParameterCarrier_.bedRenderParam_.oOutputChannels_ = oOutputChannels;
 
       // Push to job queue
-      renderJobQueue_.push(jobParameterCarrier_);
+      pushThreadJob();
     } else
       ; // Not adding anything else
   }
 
   // New batch of queue ready - the rendering queue.
   // Get queue size
-  currentQueueSize = renderJobQueue_.size();
+  currentQueueSize = threadJobCount();
 
   // lock mutex jobCountMutex for access jobCount
   jobCountMutex.lock();
@@ -1288,6 +1342,15 @@ iabError IABRendererMT::RenderIABFrame(
 
   // unlock jobCountMutex
   jobCountMutex.unlock();
+
+  // Every thread that worked on this frame rendered into its own outputs: add
+  // them into the frame's, in thread order (also after an error). Each thread
+  // clears its outputs itself, on its first job of a later frame.
+  for (uint32_t t = 0; t < threadPoolSize_; t++) {
+    threadFunctionParameters_[t]->threadOutputs_.AddInto(
+        frameIndex_, *vectDSP_, oOutputChannels, decorrOutputChannelPointers_,
+        iOutputChannelCount, frameSampleCount_);
+  }
 
   if (kIABNoError != ec) {
     return ec;
@@ -1345,6 +1408,21 @@ iabError IABRendererMT::RenderIABFrame(
   }
 
   return kIABNoError;
+}
+
+void IABRendererMT::pushThreadJob() {
+  // The jobs of a frame are all queued before any worker takes one, so the
+  // number queued so far gives the thread this job goes to.
+  threadJobQueues_[threadJobCount() % threadPoolSize_].push(
+      jobParameterCarrier_);
+}
+
+std::size_t IABRendererMT::threadJobCount() const {
+  std::size_t count = 0;
+  for (std::size_t i = 0; i < threadJobQueues_.size(); i++) {
+    count += threadJobQueues_[i].size();
+  }
+  return count;
 }
 
 void IABRendererMT::decrementJobCount(iabError errorCode) {
@@ -1454,9 +1532,7 @@ struct candidateSpeaker {
  *****************************************************************************/
 
 // Default constructor
-IABObjectSubBlockRenderer::IABObjectSubBlockRenderer(
-    std::vector<IABMutex> &perChOutputMutex)
-    : perChOutputMutex_(perChOutputMutex) {
+IABObjectSubBlockRenderer::IABObjectSubBlockRenderer() {
   speakerCount_ = 0;
   numRendererOutputChannels_ = 0;
   enableSmoothing_ = true; // Sample smoothing is enabled by default
@@ -1478,6 +1554,14 @@ IABObjectSubBlockRenderer::~IABObjectSubBlockRenderer() {
 
   if (iabObjectZone9_) {
     delete iabObjectZone9_;
+  }
+}
+
+// IABObjectSubBlockRenderer::SetSampleRateFactor() implementation
+void IABObjectSubBlockRenderer::SetSampleRateFactor(
+    uint32_t iSampleRateFactor) {
+  if (channelGainsProcessor_) {
+    channelGainsProcessor_->SetSampleRateFactor(iSampleRateFactor);
   }
 }
 
@@ -1504,8 +1588,7 @@ iabError IABObjectSubBlockRenderer::SetUp(
   // This is for applying channel gains to asset sample to generate channel
   // output. (For multi-threading, consider implementing these directly in
   // object subblock renderer instead of separate class...)
-  channelGainsProcessor_ =
-      new IABGAINSPROC::ChannelGainsProcessorMT(perChOutputMutex_);
+  channelGainsProcessor_ = new IABGAINSPROC::ChannelGainsProcessorMT();
 
   // Smoothing ON/OFF flag (render config based)
   enableSmoothing_ = iObjectSubBlockRendererParam.enableSmoothing_;
@@ -1935,10 +2018,8 @@ int32_t IABObjectSubBlockRenderer::FindSnapSpeakerIndex(
  *****************************************************************************/
 
 // Default constructor
-IABObjectRenderer::IABObjectRenderer(IABMutex &gainsHistoryMutex,
-                                     std::vector<IABMutex> &perChOutputMutex)
-    : subBlockRenderer_(perChOutputMutex),
-      gainsHistoryMutex_(gainsHistoryMutex) {
+IABObjectRenderer::IABObjectRenderer(IABMutex &gainsHistoryMutex)
+    : gainsHistoryMutex_(gainsHistoryMutex) {
   targetUseCase_ = kIABUseCase_NoUseCase;
   numRendererOutputChannels_ = 0;
   vbapObject_ = NULL;
@@ -2007,6 +2088,7 @@ iabError IABObjectRenderer::SetFrameParameter(FrameParam &iFrameParam) {
 
   // frameSampleCount_
   frameSampleCount_ = iFrameParam.frameSampleCount_;
+  subBlockRenderer_.SetSampleRateFactor(iFrameParam.sampleRateFactor_);
 
   // Number of object panning subblocks
   numPanSubBlocks_ = iFrameParam.numPanSubBlocks_;
@@ -2289,9 +2371,7 @@ iabError IABObjectRenderer::GetStartGainsInFrameGainsHistory(
  *****************************************************************************/
 
 // Default constructor
-IABBedChannelRenderer::IABBedChannelRenderer(
-    std::vector<IABMutex> &perChOutputMutex)
-    : perChOutputMutex_(perChOutputMutex) {
+IABBedChannelRenderer::IABBedChannelRenderer() {
   containerBedMetaID_ = 0;
   speakerCount_ = 0;
   numRendererOutputChannels_ = 0;
@@ -2313,6 +2393,13 @@ IABBedChannelRenderer::~IABBedChannelRenderer() {
 
   if (vbapObject_) {
     delete vbapObject_;
+  }
+}
+
+// IABBedChannelRenderer::SetSampleRateFactor() implementation
+void IABBedChannelRenderer::SetSampleRateFactor(uint32_t iSampleRateFactor) {
+  if (channelGainsProcessor_) {
+    channelGainsProcessor_->SetSampleRateFactor(iSampleRateFactor);
   }
 }
 
@@ -2358,8 +2445,7 @@ iabError IABBedChannelRenderer::SetUp(
   // This is for applying channel gains to asset sample to generate channel
   // output. (For multi-threading, consider implementing these directly in bed
   // channel renderer instead of separate class...)
-  channelGainsProcessor_ =
-      new IABGAINSPROC::ChannelGainsProcessorMT(perChOutputMutex_);
+  channelGainsProcessor_ = new IABGAINSPROC::ChannelGainsProcessorMT();
 
   return kIABNoError;
 }
@@ -2436,11 +2522,6 @@ iabError IABBedChannelRenderer::RenderIABChannel(
     IABSampleType *ptrChannelBuffer =
         oOutputChannels[iterChannelIndexMap->second];
 
-    // *****  MT critical section  *****
-    const int chNum = iterChannelIndexMap->second;
-    // lock mutex for output buffer
-    perChOutputMutex_[static_cast<size_t>(chNum)].lock();
-
     if (gain == 1.0f) {
       for (uint32_t i = 0; i < iOutputSampleBufferCount; i++) {
         // Add asset to the target channel buffer
@@ -2452,11 +2533,6 @@ iabError IABBedChannelRenderer::RenderIABChannel(
         *ptrChannelBuffer++ += (*ptrInputSamples++) * gain;
       }
     }
-
-    // unlock
-    perChOutputMutex_[static_cast<size_t>(chNum)].unlock();
-
-    // *****  End critical section  *****
 
     return kIABNoError;
   } else if (iterVirtualSpeakerIndexMap !=
@@ -2506,23 +2582,11 @@ iabError IABBedChannelRenderer::RenderIABChannel(
               aggregatedDownmixMap[i].ch_)]; // pointer to downmix output
                                              // channel
 
-      const int chNum =
-          speakerIndexToOutputIndexMap_->at(aggregatedDownmixMap[i].ch_);
-      // *****  MT critical section  *****
-
-      // lock mutex for output buffer
-      perChOutputMutex_[static_cast<size_t>(chNum)].lock();
-
       for (uint32_t sampleIndex = 0; sampleIndex < iOutputSampleBufferCount;
            sampleIndex++) {
         // Apply gain and add asset to the target channel buffer
         *ptrOutputChannelBuffer++ += (*ptrInputSamples++) * downmixChannelGain;
       }
-
-      // unlock
-      perChOutputMutex_[static_cast<size_t>(chNum)].unlock();
-
-      // *****  End critical section  *****
     }
 
     return kIABNoError;
@@ -2605,9 +2669,7 @@ iabError IABBedChannelRenderer::RenderIABChannel(
  *****************************************************************************/
 
 // Default constructor
-IABBedRemapRenderer::IABBedRemapRenderer(
-    std::vector<IABMutex> &perChOutputMutex)
-    : perChOutputMutex_(perChOutputMutex) {
+IABBedRemapRenderer::IABBedRemapRenderer() {
   speakerCount_ = 0;
   numRendererOutputChannels_ = 0;
 
@@ -2680,8 +2742,7 @@ IABBedRemapRenderer::SetUp(BedRemapRendererParam &iBedRemapRendererParam) {
   // This is for applying channel gains to asset sample to generate channel
   // output. (For multi-threading, consider implementing these directly in bed
   // channel renderer instead of separate class...)
-  channelGainsProcessor_ =
-      new IABGAINSPROC::ChannelGainsProcessorMT(perChOutputMutex_);
+  channelGainsProcessor_ = new IABGAINSPROC::ChannelGainsProcessorMT();
 
   return kIABNoError;
 }
@@ -2705,6 +2766,7 @@ iabError IABBedRemapRenderer::SetFrameParameter(FrameParam &iFrameParam) {
 
   // frameSampleCount_
   frameSampleCount_ = iFrameParam.frameSampleCount_;
+  channelGainsProcessor_->SetSampleRateFactor(iFrameParam.sampleRateFactor_);
 
   // Number of object panning subblocks
   numPanSubBlocks_ = iFrameParam.numPanSubBlocks_;
@@ -2970,7 +3032,6 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
             oOutputChannels[iterChannelIndexMap->second] +
             subBlockSampleStartOffset_[n];
 
-        const int chNum = iterChannelIndexMap->second;
         // Extra check on numSource in remapCoeffArray[i]
         numSource = remapCoeffArray[i]->getRemapSourceNumber();
         if (numSource != sourceChannelCount) {
@@ -3014,19 +3075,9 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
             continue;
           }
 
-          // *****  MT critical section  *****
-
-          // lock mutex for output buffer
-          perChOutputMutex_[static_cast<size_t>(chNum)].lock();
-
           for (uint32_t k = 0; k < subBlockSampleCount; k++) {
             destChannelBuffer[k] += srcChannelBuffer[k] * combinedScale;
           }
-
-          // unlock
-          perChOutputMutex_[static_cast<size_t>(chNum)].unlock();
-
-          // *****  End critical section  *****
         }
       } else if (iterVirtualSpeakerIndexMap !=
                  totalURIedSpeakerToTotalSpeakerListMap_->end()) {
@@ -3076,8 +3127,6 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
                   downmixMap[m].ch_)] +
               subBlockSampleStartOffset_[n];
 
-          const int chNum =
-              speakerIndexToOutputIndexMap_->at(downmixMap[m].ch_);
           // Loop through source channel for the mth physical speaker of the
           // virtual destination speaker
           for (uint32_t j = 0; j < sourceChannelCount; j++) {
@@ -3115,21 +3164,11 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
               continue;
             }
 
-            // *****  MT critical section  *****
-
-            // lock mutex for output buffer
-            perChOutputMutex_[static_cast<size_t>(chNum)].lock();
-
             // Accumulate remapped PCM to the mth downmix physical speaker
             // output
             for (uint32_t k = 0; k < subBlockSampleCount; k++) {
               destChannelBuffer[k] += srcChannelBuffer[k] * combinedScale;
             }
-
-            // unlock
-            perChOutputMutex_[static_cast<size_t>(chNum)].unlock();
-
-            // *****  End critical section  *****
 
           } // END of source channel j loop "for (uint32_t j = 0; j <
             // sourceChannelCount; j++)"
@@ -3313,8 +3352,7 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
  *****************************************************************************/
 
 // Default constructor
-IABBedRenderer::IABBedRenderer(std::vector<IABMutex> &perChOutputMutex)
-    : channelRenderer_(perChOutputMutex), remapRenderer_(perChOutputMutex) {}
+IABBedRenderer::IABBedRenderer() {}
 
 // Destructor
 IABBedRenderer::~IABBedRenderer() {}
@@ -3352,6 +3390,7 @@ iabError IABBedRenderer::SetFrameParameter(FrameParam &iFrameParam) {
 
   // frameSampleCount_
   frameSampleCount_ = iFrameParam.frameSampleCount_;
+  channelRenderer_.SetSampleRateFactor(iFrameParam.sampleRateFactor_);
 
   // The recursion follows the nested structure and is bounded by it.
   // NOLINTNEXTLINE(misc-no-recursion)
@@ -3640,265 +3679,5 @@ IABAudioAssetDecoder::DecodeIABAsset(IABAudioDataPCM *iIABAudioPCM,
 
 } // namespace ImmersiveAudioBitstream
 } // namespace SMPTE
-
-// **************************************************************************
-// ChannelGainsProcessorMT class implementation
-//
-
-namespace IABGAINSPROC {
-// Constructor
-ChannelGainsProcessorMT::ChannelGainsProcessorMT(
-    std::vector<SMPTE::ImmersiveAudioBitstream::IABMutex> &perChOutputMutex)
-    : perChOutputMutex_(perChOutputMutex) {
-  // Create VectDSP_ acceleration engine object/instance
-
-#ifdef USE_MAC_ACCELERATE
-  vectDSP_ = new CoreUtils::VectDSPMacAccelerate(MAX_RAMP_SAMPLES);
-#else
-  vectDSP_ = new CoreUtils::VectDSP();
-#endif
-
-  // Allocation to maximum size in sample (ie. MAX_RAMP_SAMPLES), as designed by
-  // algorithm to cover all scenarios of realRampPeriod
-  //
-  smoothedGains_ = new float[MAX_RAMP_SAMPLES];
-
-  // Allocate buffer for gainAppliedSamples_ for storing gain processed sample.
-  // To maximum frame size,
-  // SMPTE::ImmersiveAudioBitstream::kIABMaxFrameSampleCount, to accommodate all
-  // cases
-  gainAppliedSamples_ =
-      new float[SMPTE::ImmersiveAudioBitstream::kIABMaxFrameSampleCount];
-}
-
-// Destructor
-ChannelGainsProcessorMT::~ChannelGainsProcessorMT() {
-  delete vectDSP_;
-  delete[] smoothedGains_;
-  delete[] gainAppliedSamples_;
-}
-
-// ChannelGainsProcessorMT::ApplyChannelGainst() implementation
-gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
-    int32_t /*iObjectID*/
-    ,
-    IABGAINSPROC::EntityPastChannelGains &ioStartEndGains,
-    const float *iInputSamples, uint32_t iSampleCount, float **oOutputSamples,
-    uint32_t iChannelCount, bool iInitializeOutputBuffers,
-    const std::vector<float> &iTargetChannelGains, bool iEnableSmoothing) {
-  // Check for null pointers, and size of iTargetChannelGains must agree with
-  // iChannelCount
-  if (!iInputSamples || !oOutputSamples || (iSampleCount == 0) ||
-      (iChannelCount == 0) || (iTargetChannelGains.size() != iChannelCount)) {
-    return kGainsProcBadArgumentsError;
-  }
-
-  // If smoothing is enabled do extra checking
-  if (iEnableSmoothing) {
-    // size of iCurrentChannelGains must also agree with iChannelCount
-    if (ioStartEndGains.channelGains_.size() != iChannelCount) {
-      return kGainsProcBadArgumentsError;
-    }
-
-    // Compare iCurrentChannelGains with iTargetChannelGains
-    // to decide if smoothing is really needed
-    //
-    // We first assume that smoothing may not be needed...
-    iEnableSmoothing = false;
-
-    // PACT-1940: If we don't have channel gains for this
-    // entity then don't perform smoothing
-    if (ioStartEndGains.gainsValid_) {
-      // loop through channel gains - compare start with target values...
-      for (uint32_t i = 0; i < iChannelCount; i++) {
-        // If difference found, revert back to smoothing
-        if (iTargetChannelGains[i] != ioStartEndGains.channelGains_[i]) {
-          iEnableSmoothing = true;
-          break;
-        }
-      }
-    }
-  } else {
-    // ioStartEndGains is not expected to be accessed below when
-    // iEnableSmoothing == false, but we perform a defensive resizing, just in
-    // case it's a placeholder/dummy variable on stack of calling function.
-    ioStartEndGains.channelGains_.resize(iChannelCount);
-
-    // Continue execution onward...
-  }
-
-  // Check output buffer pointer for each of output channels.
-  // Initializing output buffer if requested
-  for (uint32_t i = 0; i < iChannelCount; i++) {
-    if (!oOutputSamples[i]) {
-      return kGainsProcBadArgumentsError;
-    }
-
-    // Reset output buffer samples to "0" only if (iInitializeOutputBuffers ==
-    // true)
-    if (iInitializeOutputBuffers) {
-      memset(oOutputSamples[i], 0, sizeof(float) * iSampleCount);
-    }
-  }
-
-  // Apply channel gains
-  //
-  if (iEnableSmoothing) // Smoothing enabled
-  {
-    // Calculate gain changing ramp period, slope, etc.
-    // rampPeriod contains an initialized value per iSampleCount
-    //
-    const uint32_t initRampPeriod =
-        (MAX_RAMP_SAMPLES < iSampleCount) ? MAX_RAMP_SAMPLES : iSampleCount;
-
-    // realRampPeriod is the final ramp period value that is created when
-    // capping slope. ie gain change rate. By design, slope (rate of gain change
-    // per sample period must be capped to reduce transients - the goal of any
-    // smoothing algorithm MAX_SLOPE is an empirical design thredshold for 48kHz
-    // audio
-    //
-    uint32_t realRampPeriod = 0;
-
-    float currentGain = 0.0f;
-    float targetGain = 0.0f;
-    float gainDiff = 0.0f;
-    float slope = 1.0f;
-
-    // Calculate ramp rate for each of output channels, based on corresponding
-    // gain changes
-    for (uint32_t i = 0; i < iChannelCount; i++) {
-      currentGain = ioStartEndGains.channelGains_[i]; // current gain value
-      targetGain = iTargetChannelGains[i]; // target gain to be reached in
-                                           // rampPeriod samples
-      gainDiff = targetGain - currentGain; // gain difference covered in
-                                           // smoothing ramp init
-
-      // Make sure there is no divide by 0
-      if (initRampPeriod != 0) {
-        slope =
-            gainDiff /
-            static_cast<float>(
-                initRampPeriod); // slope of ramp, ie. gain changes for every
-                                 // next sample. (This algorithm implements a
-                                 // linear change for linear scale factor.)
-      } else {
-        return kGainsProcDivisionByZeroError;
-      }
-
-      // Check slope against max limit. If it exceeds, cap it at max.
-      // Revise ramp period based on set slope value and save it in
-      // realRampPeriod
-      //
-      if (slope > MAX_SLOPE) {
-        // gain ramp up
-        slope = MAX_SLOPE;
-        realRampPeriod = RAMP_SAMPLE_MAX_SLOPE;
-      } else if (slope < -MAX_SLOPE) {
-        // gain ramp down
-        slope = -MAX_SLOPE;
-        realRampPeriod = RAMP_SAMPLE_MAX_SLOPE;
-      } else if (slope == 0.0) {
-        // No ramp needed
-        realRampPeriod = 0; // Don't use division if slope is 0. Value "0" means
-                            // no ramp is needed.
-      } else {
-        // initRampPeriod already inside limit - simply use it.
-        realRampPeriod = initRampPeriod;
-      }
-
-      // At this point, the resulting maximum value of realRampPeriod is
-      // MAX_RAMP_SAMPLES, currently 4800 samples. the minimum value is either
-      // 1) 1/MAX_SLOPE (which currently corresponds to 480 samples), or
-      // 2) = iSampleCount, when (iSampleCount < 1/MAX_SLOPE), or
-      // 3) = 0, when (slope == 0.0)
-      //
-
-      // create smoothing ramp from slope
-      //
-      currentGain += slope; // incrementing first gain one step beyond
-                            // previously stored gain.
-
-      vectDSP_->ramp(
-          currentGain, targetGain, smoothedGains_,
-          realRampPeriod); // realRampPeriod is between 0 and 4800 samples.
-
-      // adding constant portion after ramp if iSampleCount is longer than
-      // realRampPeriod (rarely happens)
-      if (realRampPeriod < iSampleCount) {
-        vectDSP_->fill(targetGain, smoothedGains_ + realRampPeriod,
-                       iSampleCount - realRampPeriod);
-      }
-
-      currentGain = smoothedGains_[iSampleCount - 1];
-
-      // Multiply input with smoothedGains ramp, store result in
-      // gainAppliedSamples
-      vectDSP_->mult(iInputSamples, smoothedGains_, gainAppliedSamples_,
-                     iSampleCount);
-
-      // Find address of output samples for channel #[i]
-      float *channelOutput = oOutputSamples[i];
-
-      // *****  MT critical section  *****
-
-      // lock mutex for output buffer
-      perChOutputMutex_[i].lock();
-
-      // Add (accumulate) gainAppliedSamples to output samples for channel.
-      vectDSP_->add(channelOutput, gainAppliedSamples_, channelOutput,
-                    iSampleCount);
-
-      // unlock
-      perChOutputMutex_[i].unlock();
-
-      // *****  End critical section  *****
-
-      // Storing gain value that has been reached on channel by end of
-      // iSampleCount
-      ioStartEndGains.channelGains_[i] = currentGain;
-      ioStartEndGains.touched_ = true;
-      ioStartEndGains.gainsValid_ = true;
-    }
-  } else {
-    // Smoothing disabled. Apply gains in iTargetChannelGains uniformly
-
-    // Apply gains for each output channels
-    for (uint32_t i = 0; i < iChannelCount; i++) {
-      // Fill smoothedGains array with identical gain value (no smoothing
-      // applied here.)
-      vectDSP_->fill(iTargetChannelGains[i], smoothedGains_, iSampleCount);
-
-      // Multiply input with smoothedGains, store result in gainAppliedSamples
-      vectDSP_->mult(iInputSamples, smoothedGains_, gainAppliedSamples_,
-                     iSampleCount);
-
-      // Find address of output samples for channel #[i]
-      float *channelOutput = oOutputSamples[i];
-
-      // *****  MT critical section  *****
-
-      // lock mutex for output buffer
-      perChOutputMutex_[i].lock();
-
-      // Add (accumulate) gainAppliedSamples to output samples for channel.
-      vectDSP_->add(channelOutput, gainAppliedSamples_, channelOutput,
-                    iSampleCount);
-
-      // unlock
-      perChOutputMutex_[i].unlock();
-
-      // *****  End critical section  *****
-
-      // Storing gain value that has been reached on channel by end of
-      // iSampleCount
-      ioStartEndGains.channelGains_[i] = iTargetChannelGains[i];
-      ioStartEndGains.touched_ = true;
-      ioStartEndGains.gainsValid_ = true;
-    }
-  }
-
-  return kGainsProcNoError;
-}
-} // namespace IABGAINSPROC
 
 #endif // MT_RENDERER_ENABLED

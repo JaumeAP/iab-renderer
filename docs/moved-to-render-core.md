@@ -19,11 +19,7 @@ The multi-threaded renderer stays, behind the CMake option `IAB_RENDERER_MT`
    structures.
 3. `IABObjectGainsSink` and `SetObjectGainsSink()`: the channel gains of each
    rendered object sub-block.
-4. Native 96 kHz rendering: `IABRendererMTInterface::Create()` with
-   `iRender96kTo48k`, and the sample rate factor of the gain smoothing
-   (`SetSampleRateFactor()`), so a gain ramp lasts 10 ms at 96 kHz.
-5. 25 fps and 30 fps at 96 kHz.
-6. 2D VBAP speaker pairs for sources on the horizon, `addVBAPPatch()` with two
+4. 2D VBAP speaker pairs for sources on the horizon, `addVBAPPatch()` with two
    speakers, and seven layouts: `IAB_c2.0.direct`, `IAB_c5.0`, `IAB_c5.1.2`,
    `IAB_c5.1.4.dolby`, `IAB_c7.0.2`, `IAB_c7.0` and `IAB_c7.1.2`
    (`.vbap.cfg`).
@@ -35,23 +31,16 @@ The multi-threaded renderer stays, behind the CMake option `IAB_RENDERER_MT`
 3. `VBAPRenderer`: a hash index of the previously rendered sources, a flat
    downmix table and reused extent buffers.
 4. `IABRendererMT`:
-   1. per-thread outputs, added by the frame thread, so that renders of the
-      same pool size are bit identical;
-   2. each thread clears its own VBAP cache;
-   3. one `IABTransform` per sub-block renderer;
-   4. zero gains skipped in `ChannelGainsProcessorMT`;
-   5. a short spin before a mutex sleeps;
-   6. the gain ramp and sum in one Accelerate pass (`vDSP_vrampmuladd`,
-      `vDSP_vsma`);
-   7. worker threads at the user-interactive QoS class on macOS.
+   1. each thread clears its own VBAP cache;
+   2. one `IABTransform` per sub-block renderer;
+   3. a short spin before a mutex sleeps;
+   4. worker threads at the user-interactive QoS class on macOS.
 
 ## Tests kept, compiled but not run
 
-These test the features above. They do not compile without them, so their whole
-content sits inside `#ifdef IAB_RENDER_CORE_FEATURES`: they are compiled as an
-object library (`upstream_kept_tests`, so the analyzers see them) and not run
-until the features return:
+This tests the float frame above. It does not compile without it, so its whole
+content sits inside `#ifdef IAB_RENDER_CORE_FEATURES`: it is compiled as an
+object library (`upstream_kept_tests`, so the analyzers see it) and not run
+until the feature returns:
 
 1. `tests/Upstream_Unit_Tests/IAB/IABRendererMTFloatFrameTests.cpp`
-2. `tests/Upstream_Unit_Tests/IAB/IABRendererMTSampleRateTests.cpp`
-3. `tests/Upstream_Unit_Tests/IAB/IABRendererMTDeterminismTests.cpp`

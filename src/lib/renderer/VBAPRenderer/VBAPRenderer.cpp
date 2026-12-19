@@ -35,11 +35,11 @@
 #include <cmath>
 #include <cstdint>
 #include <vector>
+#include <unordered_map>
 
 // Header files from "RenderUtils" library
 #include "renderer/VBAPRenderer/VBAPRendererDataStructures.h"
 #include "renderutils/IRendererConfiguration.h"
-#include "renderutils/RendererConfigErrors.h"
 #include "coreutils/Vector3.h"
 #include "renderer/VBAPRenderer/VBAPRendererErrors.h"
 #include "renderutils/RenderSpeaker.h"
@@ -97,6 +97,9 @@ VBAPRenderer::InitWithConfig(RenderUtils::IRendererConfiguration *iConfig) {
     // set member pointer to configured speakers per rendererConfiguration_
     rendererConfiguration_->GetSpeakers(renderSpeakers_);
     rendererConfiguration_->GetLFEIndex(speakerLFEIndex_);
+    // A new speaker list: the downmix table is rebuilt on the next render, also
+    // when the speaker count is the same
+    downmixSpeakerCount_ = 0;
   }
 
   return kVBAPNoError;
@@ -245,25 +248,31 @@ vbapError VBAPRenderer::RenderLFEChannel(vbapRendererLFEChannel *iLFEChannel) {
 // VBAPRenderer::CleanupPreviouslyRendered() implementation
 void VBAPRenderer::CleanupPreviouslyRendered() {
 
+  // One pass that keeps the touched entries in their order. Erasing the
+  // untouched ones one at a time moved the rest of the vector for each of
+  // them, which dominated the rendering time of the single-threaded renderer.
+  previouslyRenderedExtendedSources_.erase(
+      std::remove_if(previouslyRenderedExtendedSources_.begin(),
+                     previouslyRenderedExtendedSources_.end(),
+                     [](vbapRendererExtendedSource const &iSource) {
+                       return !iSource.touched_;
+                     }),
+      previouslyRenderedExtendedSources_.end());
+
   for (std::vector<vbapRendererExtendedSource>::iterator iter =
            previouslyRenderedExtendedSources_.begin();
-       iter != previouslyRenderedExtendedSources_.end();) {
-    if (!(*iter).touched_) {
-
-      std::vector<vbapRendererExtendedSource>::iterator const tmpIter = iter;
-      iter = previouslyRenderedExtendedSources_.erase(tmpIter);
-    } else {
-
-      (*iter).touched_ = false;
-      ++iter;
-    }
+       iter != previouslyRenderedExtendedSources_.end(); ++iter) {
+    (*iter).touched_ = false;
   }
+
+  RebuildPreviouslyRenderedIndex();
 }
 
 // VBAPRenderer::ResetPreviouslyRendered() implementation
 void VBAPRenderer::ResetPreviouslyRendered() {
   // reset rendered extent source histories
   previouslyRenderedExtendedSources_.clear();
+  previouslyRenderedIndex_.clear();
 }
 
 // VBAPRenderer::GetVBAPCacheSize() implementation
@@ -280,8 +289,6 @@ vbapError VBAPRenderer::SpeakerDownmix(const std::vector<float> &iSpeakerGains,
                                        std::vector<float> &oChannelGains) {
   uint32_t const speakerCount = static_cast<uint32_t>(iSpeakerGains.size());
   uint32_t const channelCount = static_cast<uint32_t>(oChannelGains.size());
-  int32_t outputIndex = 0;
-
   if ((speakerCount == 0) || (channelCount == 0)) {
     return kVBAPBadArgumentsError;
   }
@@ -290,43 +297,60 @@ vbapError VBAPRenderer::SpeakerDownmix(const std::vector<float> &iSpeakerGains,
   //
   std::fill(oChannelGains.begin(), oChannelGains.end(), 0.0f);
 
-  // Downmix processing from speakerGains to channelGains
-  for (uint32_t speaker = 0; speaker < speakerCount; speaker++) {
-    for (std::vector<RenderUtils::DownmixValue>::const_iterator iter =
-             renderSpeakers_->at(speaker).downmix_.begin();
-         iter != renderSpeakers_->at(speaker).downmix_.end(); iter++) {
-      // Config file speaker and channel index notes:
+  // Config file speaker and channel index notes:
 
-      // The following is an example config file with non-sequential channel
-      // index and index gap, see the "chan" column Note that there are only 7
-      // output channels but the highest index is 8
-      //
-      // # Speaker definitions:
-      // # s   name   chan   theta   phi   exception-uri
-      // s   L        1   -30.00    0.00
-      // urn:smpte:ul:060E2B34.0401010D.03020101.00000000 s   C        0 0.00
-      // 0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000 s   R
-      // 6    30.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000
-      // s   LS       4  -110.00    0.00
-      // urn:smpte:ul:060E2B34.0401010D.03020105.00000000 s   RS       7 110.00
-      // 0.00   urn:smpte:ul:060E2B34.0401010D.03020106.00000000 s   LFE      3
-      // 0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000 s TSC1
-      // 8     0.00   90.00
+  // The following is an example config file with non-sequential channel index
+  // and index gap, see the "chan" column Note that there are only 7 output
+  // channels but the highest index is 8
+  //
+  // # Speaker definitions:
+  // # s   name   chan   theta   phi   exception-uri
+  // s   L        1   -30.00    0.00
+  // urn:smpte:ul:060E2B34.0401010D.03020101.00000000 s   C        0     0.00
+  // 0.00   urn:smpte:ul:060E2B34.0401010D.03020103.00000000 s   R 6    30.00
+  // 0.00   urn:smpte:ul:060E2B34.0401010D.03020102.00000000 s   LS       4
+  // -110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020105.00000000 s   RS
+  // 7   110.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020106.00000000 s LFE
+  // 3     0.00    0.00   urn:smpte:ul:060E2B34.0401010D.03020104.00000000 s
+  // TSC1     8     0.00   90.00
 
-      // To mix speaker gains to correct output channel, use
-      // RendererConfigurationFile::GetRendererOutputIndexbyChannel to get
-      // renderer output index associated with the speaker's channel index
-      // "chan" indicates channel position in the rendered output buffer block
-      if (RenderUtils::kNoRendererConfigurationError !=
-          rendererConfiguration_->GetRendererOutputIndexbyChannel(
-              (*iter).ch_, outputIndex)) {
-        // Error mapping config file speaker channel number
-        return kVBAPParameterOutOfBoundsError;
+  // To mix speaker gains to correct output channel, use
+  // RendererConfigurationFile::GetRendererOutputIndexbyChannel to get renderer
+  // output index associated with the speaker's channel index "chan" indicates
+  // channel position in the rendered output buffer block
+
+  // Every downmix entry, looked up once, as one flat list speaker by speaker:
+  // the configuration's map lookups, its at() calls and a nested table on every
+  // entry of every sub-block were a large part of the render. The same products
+  // added in the same order.
+  if (downmixSpeakerCount_ != speakerCount) {
+    std::vector<DownmixEntry> entries;
+    for (uint32_t speaker = 0; speaker < speakerCount; speaker++) {
+      std::vector<RenderUtils::DownmixValue> const &downmix =
+          renderSpeakers_->at(speaker).downmix_;
+      for (std::size_t k = 0; k < downmix.size(); k++) {
+        DownmixEntry entry;
+        entry.speaker_ = speaker;
+        entry.outputIndex_ = -1; // -1 (no such channel) is refused below, as
+                                 // the lookup refused it
+        entry.coefficient_ = downmix[k].coefficient_;
+        rendererConfiguration_->GetRendererOutputIndexbyChannel(
+            downmix[k].ch_, entry.outputIndex_);
+        entries.push_back(entry);
       }
-
-      oChannelGains[static_cast<std::size_t>(outputIndex)] +=
-          (*iter).coefficient_ * iSpeakerGains.at(speaker);
     }
+    downmixEntries_.swap(entries);
+    downmixSpeakerCount_ = speakerCount;
+  }
+
+  for (std::size_t k = 0; k < downmixEntries_.size(); k++) {
+    DownmixEntry const &entry = downmixEntries_[k];
+    if (entry.outputIndex_ < 0) {
+      // Error mapping config file speaker channel number
+      return kVBAPParameterOutOfBoundsError;
+    }
+    oChannelGains[static_cast<std::size_t>(entry.outputIndex_)] +=
+        entry.coefficient_ * iSpeakerGains[entry.speaker_];
   }
 
   return kVBAPNoError;
@@ -489,30 +513,37 @@ void VBAPRenderer::AddToPreviouslyRendered(
   iSource->touched_ = true; // Set flag for source entry as being used (touched)
   previouslyRenderedExtendedSources_.push_back(
       (*iSource)); // Copy pushed/added to vector
+  CacheKey key;
+  if (MakeCacheKey(*iSource, key)) {
+    previouslyRenderedIndex_.emplace(
+        key, previouslyRenderedExtendedSources_.size() - 1);
+  }
 }
 
 // VBAPRenderer::ReusePreviouslyRendered() implementation
 bool VBAPRenderer::ReusePreviouslyRendered(
     vbapRendererExtendedSource *iSource) {
-  bool alreadyrendered = false;
-
-  for (std::vector<vbapRendererExtendedSource>::iterator iter =
-           previouslyRenderedExtendedSources_.begin();
-       iter != previouslyRenderedExtendedSources_.end(); iter++) {
-    if (iter->HasSameRenderingParams(iSource)) {
-      iSource->renderedSpeakerGains_ =
-          iter->renderedSpeakerGains_; // Copy rendered speaker gains from cache
-      iSource->renderedChannelGains_ =
-          iter->renderedChannelGains_; // Copy rendered channel gains from cache
-      iter->touched_ =
-          true; // Mark source entry in previouslyRenderedExtendedSources_ as
-                // being used (touched)
-      alreadyrendered = true;
-      break;
-    }
+  // The entry HasSameRenderingParams finds, looked up by its parameters instead
+  // of a linear search of the cache.
+  CacheKey key;
+  if (!MakeCacheKey(*iSource, key)) {
+    return false;
   }
-
-  return alreadyrendered;
+  std::unordered_map<CacheKey, std::size_t, CacheKeyHash>::const_iterator const
+      found = previouslyRenderedIndex_.find(key);
+  if (found == previouslyRenderedIndex_.end()) {
+    return false;
+  }
+  vbapRendererExtendedSource &entry =
+      previouslyRenderedExtendedSources_[found->second];
+  iSource->renderedSpeakerGains_ =
+      entry.renderedSpeakerGains_; // Copy rendered speaker gains from cache
+  iSource->renderedChannelGains_ =
+      entry.renderedChannelGains_; // Copy rendered channel gains from cache
+  entry.touched_ =
+      true; // Mark source entry in previouslyRenderedExtendedSources_ as being
+            // used (touched)
+  return true;
 }
 
 // =================================================================================
@@ -642,9 +673,10 @@ vbapError VBAPRenderer::RenderExtent(const CoreUtils::Vector3 &iSource,
   float const phi = std::acos(center3.getZ());
   float const theta = _renderer_atan2(center3.getX(), center3.getY());
 
-  std::vector<float> tmpSpeakerGains(
-      oSpeakerGains.size(), 0.0f); // working buffer to save results from
-                                   // RenderHemisphere() or RenderPatch() below
+  extentGains_.assign(oSpeakerGains.size(), 0.0f);
+  std::vector<float> &tmpSpeakerGains =
+      extentGains_; // working buffer to save results from RenderHemisphere() or
+                    // RenderPatch() below
   int32_t foundVirtualSources = 0;
   vbapError err;
 
@@ -715,6 +747,12 @@ vbapError VBAPRenderer::RenderHemisphere(
   std::vector<RenderUtils::LongitudeVirtualSources>::const_iterator iter =
       iVirtualSources.fLongitudes.begin();
 
+  // One working buffer for every longitude, cleared before each (it was
+  // allocated for each). Kept between calls so that each render allocates
+  // nothing.
+  hemisphereGains_.assign(oSpeakerGains.size(), 0.0f);
+  std::vector<float> &tmpSpeakerGains = hemisphereGains_;
+
   while (iter != iVirtualSources.fLongitudes.end()) {
     float sigma;
 
@@ -738,7 +776,7 @@ vbapError VBAPRenderer::RenderHemisphere(
         thetamax_i = (*iter).fMaxThetaIndex;
       }
 
-      std::vector<float> tmpSpeakerGains(oSpeakerGains.size(), 0.0f);
+      std::fill(tmpSpeakerGains.begin(), tmpSpeakerGains.end(), 0.0f);
 
       if (thetamax_i > (*iter).fMaxThetaIndex) {
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
