@@ -15,7 +15,7 @@ import incremental as inc
 
 SUFFIXES = (".h", ".cpp", ".mm")
 # The verdict depends on the formatter's rules, so the version is pinned. Update it with the formatter.
-CLANG_FORMAT_VERSION = "23.1.5"
+CLANG_FORMAT_VERSION = "22.1.0"
 
 
 def main(_argv: list[str]) -> None:
