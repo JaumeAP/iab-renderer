@@ -78,11 +78,7 @@ struct CommandLineParams {
     showUsage_ = false;
     showExtendedInfo_ = false;
 
-#ifdef MT_RENDERER_ENABLED
-    enableMT_ = true; // multi-threaded renderer wherever it is supported
-#else
     enableMT_ = false;
-#endif
     threadPoolSize_ = 4; // default to 4 threads
 
     ignoreBitStreamVersion_ = false;
@@ -205,7 +201,7 @@ private:
   // Rendering related
   IABRendererInterface *iabRendererinterface_; // Pointer to IAB renderer
 
-#if __linux__ || __APPLE__
+#ifdef MT_RENDERER_ENABLED
   IABRendererMTInterface
       *iabRendererMTinterface_; // Pointer to multi-threaded IAB renderer
 #endif

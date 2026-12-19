@@ -3,6 +3,9 @@
 // spread, snap, zone gains and decorrelation, and a bed, over several frames
 // (the gain smoothing across frames), at 24 and 25 fps.
 
+// Kept for the features of the render-core branch of this fork (see
+// docs/moved-to-render-core.md): nothing here builds without them.
+#ifdef IAB_RENDER_CORE_FEATURES
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -268,3 +271,4 @@ TEST_CASE("IABRendererMTFloatFrame.WrongPanCount") {
 }
 
 } // namespace
+#endif // IAB_RENDER_CORE_FEATURES

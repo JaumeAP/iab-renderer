@@ -45,14 +45,28 @@ float Sample(uint32_t iSample) {
   return static_cast<float>(0.5 * std::sin(0.05 * iSample));
 }
 
+// A 48 kHz, 24 fps, 24-bit PCM element of the given samples (24-bit samples
+// as the 3 MSBs of an int32).
+IABAudioDataPCM *MakePCM(IABAudioDataIDType iAudioDataID,
+                         std::vector<float> const &iSamples) {
+  std::vector<int32_t> pcm(iSamples.size());
+  for (std::size_t s = 0; s < iSamples.size(); ++s) {
+    pcm[s] = static_cast<int32_t>(iSamples[s] * 8388607.0f) * 256;
+  }
+  IABAudioDataPCM *element = new IABAudioDataPCM(
+      kIABFrameRate_24FPS, kIABSampleRate_48000Hz, kIABBitDepth_24Bit);
+  element->SetAudioDataID(iAudioDataID);
+  CHECK((kIABNoError) == (element->PackMonoSamplesToPCM(
+                             pcm.data(), static_cast<uint32_t>(pcm.size()))));
+  return element;
+}
+
 IABFrameInterface *BuildFrame(Scene const &iScene) {
   std::vector<float> audio(kFrameSamples);
   for (uint32_t s = 0; s < kFrameSamples; ++s) {
     audio[s] = Sample(s);
   }
-  IABAudioDataFloat *data = new IABAudioDataFloat(kFrameSamples);
-  data->SetAudioDataID(1);
-  data->SetSamples(audio.data(), kFrameSamples);
+  IABAudioDataPCM *data = MakePCM(1, audio);
 
   IABObjectDefinition *object = new IABObjectDefinition(kIABFrameRate_24FPS);
   object->SetMetadataID(2);
@@ -113,12 +127,8 @@ BuildRemapFrame(IABChannelIDType iDestination = kIABChannelID_Center,
     left[s] = LeftSample(s);
     right[s] = RightSample(s);
   }
-  IABAudioDataFloat *leftData = new IABAudioDataFloat(kFrameSamples);
-  leftData->SetAudioDataID(10);
-  leftData->SetSamples(left.data(), kFrameSamples);
-  IABAudioDataFloat *rightData = new IABAudioDataFloat(kFrameSamples);
-  rightData->SetAudioDataID(11);
-  rightData->SetSamples(right.data(), kFrameSamples);
+  IABAudioDataPCM *leftData = MakePCM(10, left);
+  IABAudioDataPCM *rightData = MakePCM(11, right);
 
   IABBedDefinition *bed = new IABBedDefinition(kIABFrameRate_24FPS);
   bed->SetMetadataID(1);
@@ -219,33 +229,6 @@ std::vector<float *> PointersTo(Buffers &ioBuffers) {
   return pointers;
 }
 
-// The float-frame multi-thread render of one object with the given pan.
-Buffers RenderFloatObject(IABFloatPan const &iPan) {
-  auto config = LoadConfig();
-  std::unique_ptr<IABRendererMTInterface, void (*)(IABRendererMTInterface *)>
-      renderer(IABRendererMTInterface::Create(*config, 1, false),
-               &IABRendererMTInterface::Delete);
-  uint32_t const outputs = renderer->GetOutputChannelCount();
-  Buffers buffers = MakeBuffers(outputs);
-  std::vector<float *> pointers = PointersTo(buffers);
-  std::vector<float> samples(kFrameSamples);
-  for (uint32_t s = 0; s < kFrameSamples; ++s) {
-    samples[s] = Sample(s);
-  }
-  IABFloatFrame frame;
-  IABFloatObject object;
-  object.metadataId = 1;
-  object.samples = samples.data();
-  object.pans.assign(kSubBlocks, iPan);
-  frame.objects.push_back(object);
-  CHECK((kIABNoError) ==
-        (renderer->RenderFloatFrame(
-            frame, pointers.data(),
-            static_cast<IABRenderedOutputChannelCountType>(outputs),
-            kFrameSamples)));
-  return buffers;
-}
-
 // The remapped centre channel: the left and right sources, each scaled by its
 // bed channel gain and its remap coefficient. A silent right source adds
 // nothing.
@@ -277,12 +260,13 @@ Buffers RenderBuffersSingleThread(IABFrameInterface *iFrame,
   return buffers;
 }
 
+#ifdef MT_RENDERER_ENABLED
 Buffers RenderBuffersMultiThread(IABFrameInterface *iFrame,
                                  std::string const &iConfig = c916cfg,
                                  uint32_t iThreads = 1) {
   auto config = LoadConfig(iConfig);
   std::unique_ptr<IABRendererMTInterface, void (*)(IABRendererMTInterface *)>
-      renderer(IABRendererMTInterface::Create(*config, iThreads, false),
+      renderer(IABRendererMTInterface::Create(*config, iThreads),
                &IABRendererMTInterface::Delete);
   uint32_t const outputs = renderer->GetOutputChannelCount();
   Buffers buffers = MakeBuffers(outputs);
@@ -297,12 +281,13 @@ Buffers RenderBuffersMultiThread(IABFrameInterface *iFrame,
   return buffers;
 }
 
-ChannelEnergy RenderSingleThread(Scene const &iScene) {
-  return Energy(RenderBuffersSingleThread(BuildFrame(iScene)));
-}
-
 ChannelEnergy RenderMultiThread(Scene const &iScene) {
   return Energy(RenderBuffersMultiThread(BuildFrame(iScene)));
+}
+#endif // MT_RENDERER_ENABLED
+
+ChannelEnergy RenderSingleThread(Scene const &iScene) {
+  return Energy(RenderBuffersSingleThread(BuildFrame(iScene)));
 }
 
 } // namespace
@@ -316,10 +301,12 @@ TEST_CASE(
     INFO(SelfcheckFormat("single-thread renderer"));
     CHECK((ActiveChannels(RenderSingleThread(scene))) == (1u));
   } while (false);
+#ifdef MT_RENDERER_ENABLED
   do {
     INFO(SelfcheckFormat("multi-thread renderer"));
     CHECK((ActiveChannels(RenderMultiThread(scene))) == (1u));
   } while (false);
+#endif
 }
 
 TEST_CASE(
@@ -331,12 +318,15 @@ TEST_CASE(
     INFO(SelfcheckFormat("single-thread renderer"));
     CHECK((ActiveChannels(RenderSingleThread(scene))) > (1u));
   } while (false);
+#ifdef MT_RENDERER_ENABLED
   do {
     INFO(SelfcheckFormat("multi-thread renderer"));
     CHECK((ActiveChannels(RenderMultiThread(scene))) > (1u));
   } while (false);
+#endif
 }
 
+#ifdef MT_RENDERER_ENABLED
 TEST_CASE("IABRendererSceneTests: "
           "ADecorrelatedObjectHasTheSameEnergyPerChannelOnBothRenderers") {
   Scene scene;
@@ -350,19 +340,29 @@ TEST_CASE("IABRendererSceneTests: "
     CHECK((std::fabs(single[c] - multi[c])) <= (1e-3 * (single[c] + 1.0)));
   }
 }
+#endif
 
 namespace {
 
 // The renderers a scene is rendered with: 0 is the single-thread renderer, any
 // other value is the multi-thread renderer with that many worker threads.
+#ifdef MT_RENDERER_ENABLED
 int const kRenderers[] = {0, 1, 3};
+#else
+int const kRenderers[] = {0};
+#endif
 
 Buffers RenderWith(int iRenderer, IABFrameInterface *iFrame,
                    std::string const &iConfig) {
-  return iRenderer == 0
-             ? RenderBuffersSingleThread(iFrame, iConfig)
-             : RenderBuffersMultiThread(iFrame, iConfig,
-                                        static_cast<uint32_t>(iRenderer));
+#ifdef MT_RENDERER_ENABLED
+  if (iRenderer != 0) {
+    return RenderBuffersMultiThread(iFrame, iConfig,
+                                    static_cast<uint32_t>(iRenderer));
+  }
+#else
+  static_cast<void>(iRenderer); // the single-thread renderer only
+#endif
+  return RenderBuffersSingleThread(iFrame, iConfig);
 }
 
 } // namespace
@@ -372,6 +372,7 @@ TEST_CASE("IABRendererSceneTests: "
   for (int const renderer : kRenderers) {
     Buffers const out = RenderWith(renderer, BuildRemapFrame(), c916cfg);
     ChannelEnergy const energy = Energy(out);
+    REQUIRE_FALSE(out.empty());
     double expectedEnergy = 0;
     for (uint32_t s = 0; s < kFrameSamples; ++s) {
       double const v = ExpectedRemap(s, false);
@@ -393,17 +394,6 @@ TEST_CASE("IABRendererSceneTests: "
     INFO(SelfcheckFormat("renderer %d", renderer));
     CHECK((matching) == (1u));
   }
-}
-
-TEST_CASE("IABRendererSceneTests: "
-          "AFloatObjectWithASnapToleranceOfOneMovesOntoOneSpeaker") {
-  IABFloatPan pan;
-  pan.x = 0.3f;
-  pan.y = 0.6f;
-  pan.z = 0.0f;
-  pan.snap = true;
-  pan.snapTolerance = 1.0f;
-  CHECK((ActiveChannels(Energy(RenderFloatObject(pan)))) == (1u));
 }
 
 TEST_CASE("IABRendererSceneTests: "
@@ -450,6 +440,8 @@ TEST_CASE("IABRendererSceneTests: "
       double const v = ExpectedRemap(s, true);
       expectedEnergy += v * v;
     }
+    // A silent expectation would make the energy check below vacuous.
+    CHECK((expectedEnergy) > (0.0));
     std::size_t matching = 0;
     for (double const e : Energy(out)) {
       if (std::fabs(e - expectedEnergy) <= 1e-3 * expectedEnergy) {

@@ -587,45 +587,6 @@ RendererConfigurationFile::addVBAPPatch(const std::string &pName1,
   return kNoRendererConfigurationError;
 }
 
-// A 2D pair: two speakers on the horizon. Its basis is taken with the zenith as
-// third vector, so a horizontal source gets zero zenith coefficient; the
-// renderer projects the source onto the horizon before using the pair.
-rendererConfigError
-RendererConfigurationFile::addVBAPPatch(const std::string &pName1,
-                                        const std::string &pName2) {
-
-  int32_t s1, s2;
-
-  if (GetSpeakerIndexByName(pName1, s1) != kNoRendererConfigurationError) {
-    return kNoSuchSpeakerError;
-  }
-  if (GetSpeakerIndexByName(pName2, s2) != kNoRendererConfigurationError) {
-    return kNoSuchSpeakerError;
-  }
-
-  if (fabs(fSpeakers[static_cast<size_t>(s1)].getElevation()) >
-          CoreUtils::kEPSILON ||
-      fabs(fSpeakers[static_cast<size_t>(s2)].getElevation()) >
-          CoreUtils::kEPSILON) {
-    return kInvalidPatchError;
-  }
-
-  CoreUtils::Matrix3 m(fSpeakers[static_cast<size_t>(s1)].getPosition(),
-                       fSpeakers[static_cast<size_t>(s2)].getPosition(),
-                       CoreUtils::Vector3(0, 0, 1));
-
-  if (fabs(m.invert()) < CoreUtils::kEPSILON) {
-    return kInvalidPatchError;
-  }
-
-  fPatches.push_back(RenderPatch(s1, s2, -1, m));
-
-  fVBAPSpeakerList.insert(pName1);
-  fVBAPSpeakerList.insert(pName2);
-
-  return kNoRendererConfigurationError;
-}
-
 rendererConfigError RendererConfigurationFile::GetPatches(
     const std::vector<RenderPatch> *&oPatches) const {
 
@@ -904,9 +865,6 @@ bool RendererConfigurationFile::processP_Patch(std::vector<std::string> cmds,
   if ((cmds[0] == "P") && (cmds.size() == 4)) {
 
     err = addVBAPPatch(cmds[1], cmds[2], cmds[3]);
-  } else if ((cmds[0] == "P") && (cmds.size() == 3)) {
-
-    err = addVBAPPatch(cmds[1], cmds[2]);
   }
 
   return (err == kNoRendererConfigurationError);

@@ -13,6 +13,9 @@
 // sub-block: the last sample of the first sub-block has reached about 0.52 T,
 // where a 96 kHz render with the 48 kHz cap would have reached T.
 
+// Kept for the features of the render-core branch of this fork (see
+// docs/moved-to-render-core.md): nothing here builds without them.
+#ifdef IAB_RENDER_CORE_FEATURES
 #include <catch2/matchers/catch_matchers.hpp>
 #include <cstdint>
 #include <memory>
@@ -96,3 +99,4 @@ TEST_CASE("IABRendererMTSampleRate.RampAt96kOutput") {
 }
 
 } // namespace
+#endif // IAB_RENDER_CORE_FEATURES
