@@ -57,7 +57,7 @@
 #include "renderer/VBAPRenderer/VBAPRendererErrors.h"
 #include <algorithm>
 #include <string>
-#if __linux__ || __APPLE__
+#ifdef MT_RENDERER_ENABLED
 
 #include <assert.h>
 #include <vector>
@@ -3901,4 +3901,4 @@ gainsProcError ChannelGainsProcessorMT::ApplyChannelGains(
 }
 } // namespace IABGAINSPROC
 
-#endif // #if __linux__ || __APPLE__
+#endif // MT_RENDERER_ENABLED

@@ -214,51 +214,19 @@ void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody() {
   CHECK((one) == (1));
 }
 
-// The walk over the linked nodes, as a reference for the prefix sums that
-// The recursion follows the nested structure and is bounded by it.
-// NOLINTNEXTLINE(misc-no-recursion)
-// averageGainsOverRange uses.
-namespace {
-// The recursion follows the nested structure and is bounded by it.
-// NOLINTNEXTLINE(misc-no-recursion)
-int ReferenceAverageGainsOverRange(const VirtualSourceTree &tree, int low,
-                                   int high, int min, int max,
-                                   std::vector<float> &gains) {
-  if ((low <= min && high >= max) ||
-      (!tree.fLeftVirtualSources && low <= tree.fRoot.fThetaIndex &&
-       high >= tree.fRoot.fThetaIndex)) {
-    for (size_t i = 0; i < gains.size(); i++) {
-      gains[i] = tree.fRoot.fSpeakerGains[i] + gains[i];
-    }
-    return tree.fRoot.fCount;
-  }
-
-  int found = 0;
-  if (low <= tree.fRoot.fThetaIndex && tree.fLeftVirtualSources) {
-    found +=
-        ReferenceAverageGainsOverRange(*tree.fLeftVirtualSources, low, high,
-                                       min, tree.fRoot.fThetaIndex, gains);
-  }
-  if (high > tree.fRoot.fThetaIndex && tree.fRightVirtualSources) {
-    found +=
-        ReferenceAverageGainsOverRange(*tree.fRightVirtualSources, low, high,
-                                       tree.fRoot.fThetaIndex, max, gains);
-  }
-  return found;
-}
-} // namespace
-
 // Every query range over trees of 1 to 70 sources with uneven gains, added onto
-// a buffer that already holds gains: the same count as the walk over the linked
-// nodes, and gains within 1e-6 of the magnitudes summed.
+// a buffer that already holds gains: the count is the number of sources in the
+// range, and the gains are the buffer plus the gains of those sources, within
+// 1e-6 of the magnitudes summed.
 namespace {
-class VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test {
+class VirtualSourceTree_AverageGainsOverRange_MatchesTheSourcesSum_Test {
 public:
   void TestBody();
   void Run() { TestBody(); }
 };
 } // namespace
-void VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test::TestBody() {
+void VirtualSourceTree_AverageGainsOverRange_MatchesTheSourcesSum_Test::
+    TestBody() {
   int const gainCount = 13;
   long mismatches = 0;
   double worst = 0.0;
@@ -281,29 +249,29 @@ void VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test::TestBody() {
 
     for (int low = -2; low <= n + 1; low++) {
       for (int high = low - 1; high <= n + 1; high++) {
-        std::vector<float> flat(static_cast<size_t>(gainCount)),
-            linked(static_cast<size_t>(gainCount));
+        std::vector<float> gains(static_cast<size_t>(gainCount));
         for (int g = 0; g < gainCount; g++) {
-          flat[static_cast<size_t>(g)] = linked[static_cast<size_t>(g)] =
-              0.01f * static_cast<float>(g);
+          gains[static_cast<size_t>(g)] = 0.01f * static_cast<float>(g);
         }
 
-        int const flatCount =
-            tree.averageGainsOverRange(low, high, 0, n - 1, flat);
-        int const linkedCount =
-            ReferenceAverageGainsOverRange(tree, low, high, 0, n - 1, linked);
+        int const count =
+            tree.averageGainsOverRange(low, high, 0, n - 1, gains);
 
-        mismatches += (flatCount != linkedCount);
+        int const first = std::max(low, 0);
+        int const last = std::min(high, n - 1);
+        mismatches += (count != std::max(last - first + 1, 0));
         for (int g = 0; g < gainCount; g++) {
-          double magnitude = std::fabs(0.01 * g);
-          for (int j = std::max(low, 0); j <= std::min(high, n - 1); j++) {
-            magnitude += std::fabs(sources[static_cast<size_t>(j)]
-                                       .fSpeakerGains[static_cast<size_t>(g)]);
+          double expected = 0.01 * g;
+          double magnitude = std::fabs(expected);
+          for (int j = first; j <= last; j++) {
+            double const gain = sources[static_cast<size_t>(j)]
+                                    .fSpeakerGains[static_cast<size_t>(g)];
+            expected += gain;
+            magnitude += std::fabs(gain);
           }
 
           double const error =
-              std::fabs(double(flat[static_cast<size_t>(g)]) -
-                        double(linked[static_cast<size_t>(g)]));
+              std::fabs(double(gains[static_cast<size_t>(g)]) - expected);
           worst = std::max(worst, error / (magnitude + 1e-30));
           mismatches += (error > 1e-6 * magnitude);
         }
@@ -332,8 +300,8 @@ TEST_CASE("VirtualSourceTree_Test_VirtualSourcesTreeTest: "
   aTest.Run();
 }
 
-TEST_CASE("VirtualSourceTree_Test_VirtualSourceTreePrefix: "
-          "SameGainsAsTheLinkedWalk") {
-  VirtualSourceTreePrefix_SameGainsAsTheLinkedWalk_Test aTest;
+TEST_CASE("VirtualSourceTree_Test_VirtualSourceTree: "
+          "AverageGainsOverRangeMatchesTheSourcesSum") {
+  VirtualSourceTree_AverageGainsOverRange_MatchesTheSourcesSum_Test aTest;
   aTest.Run();
 }
