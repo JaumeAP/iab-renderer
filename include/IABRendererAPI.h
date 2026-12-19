@@ -36,7 +36,6 @@
 #define __IABRENDERERAPI_H__
 
 #include <memory>
-#include <vector>
 
 #include "IABDataTypes.h"
 #include "IABElementsAPI.h"
@@ -143,78 +142,6 @@ public:
  * @class IABRendererMTInterface
  */
 
-/**
- * Receives the channel gains IABRendererMT computes for each object pan
- * sub-block, before its gain smoothing (what VBAP, extent, snap and zone
- * control give for the physical output channels). For a client that pans the
- * object's audio itself, as a binaural renderer with one interaural delay per
- * object does, while the MT renderer keeps rendering the beds and the
- * decorrelated objects. Called from the worker threads, possibly at the same
- * time for different objects: the implementation locks what it needs.
- */
-class IABObjectGainsSink {
-public:
-  virtual ~IABObjectGainsSink() {}
-
-  /**
-   * @param[in] iMetadataID the object's MetadataID
-   * @param[in] iSubBlock the pan sub-block index in the frame, 0-based
-   * @param[in] iGains one linear gain per output channel, in the renderer's
-   * output channel order
-   * @param[in] iChannelCount number of gains (the renderer's output channel
-   * count)
-   */
-  virtual void ObjectGains(IABMetadataIDType iMetadataID, uint32_t iSubBlock,
-                           const float *iGains, uint32_t iChannelCount) = 0;
-};
-
-/**
- * A frame given as float values (Not in SDK v1.x): the input of
- * IABRendererMTInterface::RenderFloatFrame, for a client that holds its audio
- * and pans as float and renders them in the same process, with no IAB frame, no
- * bitstream element and no copy of the samples. The values go through the same
- * quantisation as an IAB frame's (IABGain, CartesianPosInUnitCube,
- * IABObjectSpread, the zone gains), so a float frame and the IAB frame with the
- * same values render the same.
- */
-struct IABFloatPan {
-  float x = 0.5f, y = 0.5f, z = 0.0f; // position in the ST 2098-2 unit cube
-  float gain = 1.0f;                  // object gain, 0 to 1
-  IABSpreadModeType spreadMode = kIABSpreadMode_HighResolution_1D;
-  float spreadX = 0.0f, spreadY = 0.0f, spreadZ = 0.0f;
-  bool snap = false;
-  float snapTolerance = 0.0f; // 0 to 1 (4095 in the bitstream)
-  bool zoneControl = false;
-  float zoneGains[9] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
-  bool decorrelate = false; // maximum decorrelation; read from the first
-                            // sub-block, as IABLib does
-};
-
-struct IABFloatObject {
-  IABMetadataIDType metadataId =
-      0; // keys the gain smoothing across frames: keep it from frame to frame
-  const IABSampleType *samples = nullptr; // the frame's samples of the object
-  std::vector<IABFloatPan> pans; // one per pan sub-block of the frame rate
-};
-
-struct IABFloatBedChannel {
-  IABChannelIDType channelId = kIABChannelID_Left;
-  const IABSampleType *samples = nullptr;
-  float gain = 1.0f;
-};
-
-struct IABFloatBed {
-  IABMetadataIDType metadataId = 0;
-  std::vector<IABFloatBedChannel> channels;
-};
-
-struct IABFloatFrame {
-  IABSampleRateType sampleRate = kIABSampleRate_48000Hz;
-  IABFrameRateType frameRate = kIABFrameRate_24FPS;
-  std::vector<IABFloatBed> beds;
-  std::vector<IABFloatObject> objects;
-};
-
 class IABRendererMTInterface {
 public:
   /**
@@ -234,14 +161,6 @@ public:
    * >= 2, and with a multi core CPU present, for faster IAB rendering. Setting
    * iThreadPoolSize to "1", though allowed, is generally not recommended.
    *
-   * Each object and bed goes to a fixed worker thread, so the same input and
-   * the same iThreadPoolSize give bit-identical output on every run, on the
-   * same machine and build and when every worker thread could be created.
-   * Different values of iThreadPoolSize can differ in the last bit of some
-   * samples. The guarantee needs every object of a frame to have its own
-   * metadata ID: objects that share one also share their gain history, which
-   * the threads then update in no fixed order.
-   *
    * @memberof IABRendererMTInterface
    *
    * @param[in] iConfig pointer to an instance of
@@ -254,31 +173,6 @@ public:
   static IABRendererMTInterface *
   Create(RenderUtils::IRendererConfiguration &iConfig,
          uint32_t iThreadPoolSize);
-
-  /**
-   * Creates an IABRendererMT instance that chooses how a 96 kHz frame is
-   * rendered.
-   *
-   * With iRender96kTo48k true (what the other Create does), a 96 kHz frame is
-   * rendered to 48 kHz output: half the frame's samples, and a 96 kHz DLC
-   * element decoded at 48 kHz. With false, a 96 kHz frame is rendered at 96
-   * kHz: the output has the frame's own sample count and the pan sub-blocks
-   * span the 96 kHz samples. 48 kHz frames are rendered the same either way.
-   *
-   * @memberof IABRendererMTInterface
-   *
-   * @param[in] iConfig pointer to an instance of
-   * RenderUtils::IRendererConfiguration
-   * @param[in] iThreadPoolSize number of persistent asset/object/bed processing
-   * threads to create
-   * @param[in] iRender96kTo48k true to render 96 kHz frames to 48 kHz output,
-   * false to render them at 96 kHz
-   *
-   * @returns a pointer to IABRendererMTInterface instance created
-   */
-  static IABRendererMTInterface *
-  Create(RenderUtils::IRendererConfiguration &iConfig, uint32_t iThreadPoolSize,
-         bool iRender96kTo48k);
 
   /**
    * Deletes an IABRendererMT instance
@@ -323,15 +217,6 @@ public:
   virtual uint32_t GetProcessorCoreNumber() = 0;
 
   /**
-   * Sets the sink that receives the channel gains of every object pan sub-block
-   * rendered from now on (see IABObjectGainsSink); NULL to stop. The sink must
-   * outlive the renderer or be unset first. Not in SDK v1.x.
-   *
-   * @memberof IABRendererMTInterface
-   */
-  virtual void SetObjectGainsSink(IABObjectGainsSink *iSink) = 0;
-
-  /**
    * Renders an IAB frame (iIABFrame) into output channels (ioOutputChannels).
    * The number of actual audio samples written into each of the audio channels
    * held by ioOutputChannels is determined by the sample rate and frame rate of
@@ -359,19 +244,6 @@ public:
                  IABSampleType **ioOutputChannels,
                  IABRenderedOutputChannelCountType iOutputChannelCount,
                  IABRenderedOutputSampleCountType iOutputSampleBufferCount) = 0;
-
-  /**
-   * Renders a float frame (IABFloatFrame) into output channels, as
-   * RenderIABFrame renders an IAB frame with the same values: the same objects
-   * and beds, no conditional elements, no bed remaps, no use cases. Each object
-   * needs one pan per sub-block of the frame rate. Not in SDK v1.x.
-   *
-   * @memberof IABRendererMTInterface
-   */
-  virtual iabError RenderFloatFrame(
-      const IABFloatFrame &iFrame, IABSampleType **ioOutputChannels,
-      IABRenderedOutputChannelCountType iOutputChannelCount,
-      IABRenderedOutputSampleCountType iOutputSampleBufferCount) = 0;
 };
 
 #endif // #ifdef MT_RENDERER_ENABLED

@@ -126,10 +126,7 @@ iabError IABInterior::MapExtendedSourceToVBAPExtendedSources(
   // Object for store any created instances
   IABVBAP::vbapRendererExtendedSource vbapExtendedSourceObject(0, 0);
 
-  // The sources go into the slots already there, by assignment: their gain
-  // buffers keep their memory, so the caller's resize of them allocates nothing
-  // (a clear and push_back freed and allocated them every sub-block).
-  std::size_t usedSources = 0;
+  oVBAPExtendedSources.clear();
 
   // If radius is close to surface of dome, just return single object
   if (iRadius >= 1.0 - kEPSILON) {
@@ -141,11 +138,9 @@ iabError IABInterior::MapExtendedSourceToVBAPExtendedSources(
     CreateExtendSource(lElevation, lAzimuth, lGain, iAperture, iDivergence,
                        vbapExtendedSourceObject);
 
-    PutExtendedSource(oVBAPExtendedSources, usedSources,
-                      vbapExtendedSourceObject);
+    oVBAPExtendedSources.push_back(vbapExtendedSourceObject);
 
   } else if (iRadius < 0.0) {
-    oVBAPExtendedSources.clear();
     return kIABRendererInvalidRadiusError;
 
   } else {
@@ -266,38 +261,18 @@ iabError IABInterior::MapExtendedSourceToVBAPExtendedSources(
     // Generate vbap extended objects and add to oVBAPExtendedSources
     CreateExtendSource(lElevation, lAzimuth, lGain, iAperture, iDivergence,
                        vbapExtendedSourceObject);
-    PutExtendedSource(oVBAPExtendedSources, usedSources,
-                      vbapExtendedSourceObject);
+    oVBAPExtendedSources.push_back(vbapExtendedSourceObject);
 
     CreateExtendSource(rElevation, rAzimuth, rGain, iAperture, iDivergence,
                        vbapExtendedSourceObject);
-    PutExtendedSource(oVBAPExtendedSources, usedSources,
-                      vbapExtendedSourceObject);
+    oVBAPExtendedSources.push_back(vbapExtendedSourceObject);
 
     CreateExtendSource(pElevation, pAzimuth, pGain, iAperture, iDivergence,
                        vbapExtendedSourceObject);
-    PutExtendedSource(oVBAPExtendedSources, usedSources,
-                      vbapExtendedSourceObject);
+    oVBAPExtendedSources.push_back(vbapExtendedSourceObject);
   }
-
-  oVBAPExtendedSources.erase(oVBAPExtendedSources.begin() +
-                                 static_cast<std::ptrdiff_t>(usedSources),
-                             oVBAPExtendedSources.end());
 
   return kIABNoError;
-}
-
-// Puts iSource in slot ioUsed of ioSources by assignment (appends when there is
-// no such slot) and counts it.
-void IABInterior::PutExtendedSource(
-    std::vector<IABVBAP::vbapRendererExtendedSource> &ioSources,
-    std::size_t &ioUsed, const IABVBAP::vbapRendererExtendedSource &iSource) {
-  if (ioUsed < ioSources.size()) {
-    ioSources[ioUsed] = iSource;
-  } else {
-    ioSources.push_back(iSource);
-  }
-  ioUsed++;
 }
 
 iabError IABInterior::CreateExtendSource(

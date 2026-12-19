@@ -45,7 +45,10 @@
 
 #include "IABErrors.h"
 
-#if __linux__ || __APPLE__
+// The multi-threaded renderer (IABRendererMTInterface). The CMake option
+// IAB_RENDERER_MT (ON by default) turns it off by defining
+// IAB_RENDERER_MT_DISABLED for the library and its consumers.
+#if (__linux__ || __APPLE__) && !defined(IAB_RENDERER_MT_DISABLED)
 #define MT_RENDERER_ENABLED
 #endif
 
@@ -235,11 +238,7 @@ enum IABElementIDType {
   kIABElementID_UserData = 0x101, /**< Identifies "User defined data" element */
   kIABElementID_AudioDataDLC =
       0x200, /**< Identifies "Audio Data (DLC encoded)" element */
-  kIABElementID_AudioDataPCM =
-      0x400, /**< Identifies "Audio Data PCM" element */
-  kIABElementID_AudioDataFloat =
-      0x800 /**< Not in ST 2098-2: float audio data of a frame built and
-               rendered in one process, never serialised (IABAudioDataFloat) */
+  kIABElementID_AudioDataPCM = 0x400 /**< Identifies "Audio Data PCM" element */
 };
 
 /**

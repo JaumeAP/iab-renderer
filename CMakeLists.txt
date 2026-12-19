@@ -15,6 +15,8 @@ endif()
 # target of the top-level project, the sample app included, so the option adds nothing there; it stays for check.sh.
 option(IABLIB_STRICT_WARNINGS "Treat the warnings of tools/check.sh as errors" OFF)
 set(IABLIB_SANITIZE "" CACHE STRING "Sanitizer build: empty, asan or tsan")
+# The multi-threaded renderer (IABRendererMTInterface). OFF builds the single-threaded renderer only.
+option(IAB_RENDERER_MT "Build the multi-threaded renderer (IABRendererMTInterface)" ON)
 # On the two libraries only (the tests and the sample app get the same flags from the build standard of a top-level
 # build); in a subproject build this is the only place that sets them.
 set(IABLIB_CHECK_WARNINGS "")
@@ -46,6 +48,9 @@ set(LIB_CORE_SRC_FILES ${LIB_SRC_FILES})
 list(FILTER LIB_CORE_SRC_FILES EXCLUDE REGEX "/src/lib/(renderer|renderutils)/|/src/lib/coreutils/VectDSP")
 set(LIB_RENDERER_SRC_FILES ${LIB_SRC_FILES})
 list(REMOVE_ITEM LIB_RENDERER_SRC_FILES ${LIB_CORE_SRC_FILES})
+if(NOT IAB_RENDERER_MT)
+  list(REMOVE_ITEM LIB_RENDERER_SRC_FILES ${PROJECT_SOURCE_DIR}/src/lib/renderer/IABRendererMT.cpp)
+endif()
 
 add_library(IABLibCore ${LIB_CORE_SRC_FILES})
 add_library(IABLib::core ALIAS IABLibCore)
@@ -61,9 +66,14 @@ target_link_libraries(${PROJECT_NAME} PUBLIC IABLibCore)
 target_compile_options(IABLibCore PRIVATE ${IABLIB_CHECK_WARNINGS})
 target_compile_options(${PROJECT_NAME} PRIVATE ${IABLIB_CHECK_WARNINGS})
 
-# The multi-threaded renderer (IABRendererMTInterface, enabled by IABDataTypes.h on Linux and macOS), on POSIX threads
-find_package(Threads REQUIRED)
-target_link_libraries(${PROJECT_NAME} PUBLIC Threads::Threads)
+# The multi-threaded renderer (IABRendererMTInterface, enabled by IABDataTypes.h on Linux and macOS), on POSIX threads.
+# With IAB_RENDERER_MT OFF, IAB_RENDERER_MT_DISABLED hides it from the library and from every consumer of the package.
+if(IAB_RENDERER_MT)
+  find_package(Threads REQUIRED)
+  target_link_libraries(${PROJECT_NAME} PUBLIC Threads::Threads)
+else()
+  target_compile_definitions(IABLibCore PUBLIC IAB_RENDERER_MT_DISABLED)
+endif()
 
 if(APPLE)
   find_library(ACCEL_UNIT Accelerate)

@@ -1,5 +1,5 @@
 // IABRendererMT renders each frame with that frame's parameters. A renderer
-// that rendered a 48 kHz frame and then a 96 kHz frame gives the 96 kHz frame
+// that rendered a 24 fps frame and then a 48 fps frame gives the 48 fps frame
 // the same samples as a fresh renderer that renders only that frame.
 
 #include <cmath>
@@ -20,8 +20,6 @@
 using namespace SMPTE::ImmersiveAudioBitstream;
 
 namespace {
-
-uint32_t const kSubBlocks = 8;
 
 IABChannelIDType const kBed[10] = {kIABChannelID_Left,
                                    kIABChannelID_Center,
@@ -55,8 +53,24 @@ void FillSubBlock(IABObjectSubBlock &oSub) {
   oSub.SetDecorCoef(decor);
 }
 
-float Sample(uint32_t iSample) {
-  return static_cast<float>(0.1 * std::sin(0.001 * iSample));
+// A 24-bit PCM element of iFrameSamples samples, a tone when iTone, else
+// silence (24-bit samples as the 3 MSBs of an int32).
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
+IABAudioDataPCM *MakePCM(IABFrameRateType iFrameRate,
+                         IABAudioDataIDType iAudioDataID,
+                         uint32_t iFrameSamples, bool iTone) {
+  // NOLINTEND(bugprone-easily-swappable-parameters)
+  std::vector<int32_t> pcm(iFrameSamples, 0);
+  for (uint32_t s = 0; s < iFrameSamples && iTone; ++s) {
+    float const sample = static_cast<float>(0.1 * std::sin(0.001 * s));
+    pcm[s] = static_cast<int32_t>(sample * 8388607.0f) * 256;
+  }
+  IABAudioDataPCM *element = new IABAudioDataPCM(
+      iFrameRate, kIABSampleRate_48000Hz, kIABBitDepth_24Bit);
+  element->SetAudioDataID(iAudioDataID);
+  CHECK((kIABNoError) ==
+        (element->PackMonoSamplesToPCM(pcm.data(), iFrameSamples)));
+  return element;
 }
 
 // The renderer keeps a reference to its configuration, so the caller keeps the
@@ -69,15 +83,17 @@ std::unique_ptr<RenderUtils::IRendererConfiguration> LoadConfig() {
 
 std::unique_ptr<IABRendererMTInterface, void (*)(IABRendererMTInterface *)>
 MakeRenderer(RenderUtils::IRendererConfiguration &config) {
-  return {IABRendererMTInterface::Create(config, 1, false),
+  return {IABRendererMTInterface::Create(config, 1),
           &IABRendererMTInterface::Delete};
 }
 
-// Renders one 24 fps frame at the given sample rate and appends every output
+// Renders one 48 kHz frame at the given frame rate and appends every output
 // channel to output.
-void RenderFrame(IABRendererMTInterface &iRenderer,
-                 IABSampleRateType iSampleRate, uint32_t iFrameSamples,
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
+void RenderFrame(IABRendererMTInterface &iRenderer, IABFrameRateType iFrameRate,
+                 uint32_t iFrameSamples, uint32_t iSubBlocks,
                  std::vector<float> &outputBuffer) {
+  // NOLINTEND(bugprone-easily-swappable-parameters)
   uint32_t const outputs = iRenderer.GetOutputChannelCount();
   std::vector<std::vector<float>> buffers(outputs,
                                           std::vector<float>(iFrameSamples));
@@ -86,20 +102,12 @@ void RenderFrame(IABRendererMTInterface &iRenderer,
     pointers[c] = buffers[c].data();
   }
 
-  std::vector<float> audio(iFrameSamples);
-  for (uint32_t s = 0; s < iFrameSamples; ++s) {
-    audio[s] = Sample(s);
-  }
-  IABAudioDataFloat *data = new IABAudioDataFloat(iFrameSamples);
-  data->SetAudioDataID(1);
-  data->SetSamples(audio.data(), iFrameSamples);
-
-  IABObjectDefinition *object = new IABObjectDefinition(kIABFrameRate_24FPS);
+  IABObjectDefinition *object = new IABObjectDefinition(iFrameRate);
   object->SetMetadataID(2);
   object->SetAudioDataID(1);
   object->SetConditionalObject(0);
   std::vector<IABObjectSubBlock *> subs;
-  for (uint32_t s = 0; s < kSubBlocks; ++s) {
+  for (uint32_t s = 0; s < iSubBlocks; ++s) {
     IABObjectSubBlock *sub = new IABObjectSubBlock();
     FillSubBlock(*sub);
     subs.push_back(sub);
@@ -107,23 +115,22 @@ void RenderFrame(IABRendererMTInterface &iRenderer,
   object->SetPanSubBlocks(subs);
 
   IABFrameInterface *frame = IABFrameInterface::Create(NULL);
-  frame->SetSampleRate(iSampleRate);
-  frame->SetFrameRate(kIABFrameRate_24FPS);
+  frame->SetSampleRate(kIABSampleRate_48000Hz);
+  frame->SetFrameRate(iFrameRate);
   frame->SetMaxRendered(static_cast<IABMaxRenderedRangeType>(11));
   // A silent bed of ten channels, as the other frame tests use.
-  std::vector<float> silence(iFrameSamples, 0.0f);
-  IABBedDefinition *bed = new IABBedDefinition(kIABFrameRate_24FPS);
+  IABBedDefinition *bed = new IABBedDefinition(iFrameRate);
   bed->SetMetadataID(1);
   bed->SetConditionalBed(0);
   std::vector<IABChannel *> channels;
   // Audio elements first, then the definitions, as the other frame tests build
   // them.
-  std::vector<IABElement *> elements = {data};
+  std::vector<IABElement *> elements = {
+      MakePCM(iFrameRate, 1, iFrameSamples, true)};
   for (uint32_t c = 0; c < 10; ++c) {
-    IABAudioDataFloat *silent = new IABAudioDataFloat(iFrameSamples);
-    silent->SetAudioDataID(static_cast<IABAudioDataIDType>(2 + c));
-    silent->SetSamples(silence.data(), iFrameSamples);
-    elements.push_back(silent);
+    elements.push_back(MakePCM(iFrameRate,
+                               static_cast<IABAudioDataIDType>(2 + c),
+                               iFrameSamples, false));
     IABChannel *channel = new IABChannel();
     IABGain unity;
     unity.setIABGain(1.0f);
@@ -150,19 +157,19 @@ void RenderFrame(IABRendererMTInterface &iRenderer,
   }
 }
 
-TEST_CASE("IABRendererMTFrameParams.SecondFrameAt96kMatchesFreshRenderer") {
+TEST_CASE("IABRendererMTFrameParams.SecondFrameAt48fpsMatchesFreshRenderer") {
   std::vector<float> reused, fresh;
   {
     auto config = LoadConfig();
     auto renderer = MakeRenderer(*config);
     std::vector<float> first;
-    RenderFrame(*renderer, kIABSampleRate_48000Hz, 2000, first);
-    RenderFrame(*renderer, kIABSampleRate_96000Hz, 4000, reused);
+    RenderFrame(*renderer, kIABFrameRate_24FPS, 2000, 8, first);
+    RenderFrame(*renderer, kIABFrameRate_48FPS, 1000, 4, reused);
   }
   {
     auto config = LoadConfig();
     auto renderer = MakeRenderer(*config);
-    RenderFrame(*renderer, kIABSampleRate_96000Hz, 4000, fresh);
+    RenderFrame(*renderer, kIABFrameRate_48FPS, 1000, 4, fresh);
   }
   REQUIRE((fresh.size()) == (reused.size()));
   double energy = 0;

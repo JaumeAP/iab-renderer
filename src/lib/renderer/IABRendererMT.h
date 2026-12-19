@@ -86,23 +86,10 @@ public:
 
   IABMutex() { checkPthread(pthread_mutex_init(&mutex_, NULL)); }
   ~IABMutex() { checkPthread(pthread_mutex_destroy(&mutex_)); }
-  void lock() {
-    // Most holders keep it for one short vector add: spin a little before
-    // sleeping in the kernel.
-    for (int i = 0; i < kSpinTries; i++) {
-      if (pthread_mutex_trylock(&mutex_) == 0) {
-        return;
-      }
-#if defined(__aarch64__)
-      __asm__ __volatile__("yield");
-#endif
-    }
-    checkPthread(pthread_mutex_lock(&mutex_));
-  }
+  void lock() { checkPthread(pthread_mutex_lock(&mutex_)); }
   void unlock() { checkPthread(pthread_mutex_unlock(&mutex_)); }
 
 private:
-  static const int kSpinTries = 64;
   pthread_mutex_t mutex_;
 };
 } // namespace ImmersiveAudioBitstream
@@ -144,9 +131,6 @@ public:
 
   /// Destructor
   ~ChannelGainsProcessorMT();
-
-  /// See ChannelGainsProcessor::SetSampleRateFactor
-  void SetSampleRateFactor(uint32_t iSampleRateFactor);
 
   /**
    * This function is doing nothing. It's intended to overwrite
@@ -249,9 +233,6 @@ private:
 
   // VectDSP acceleration engine
   CoreUtils::VectDSPInterface *vectDSP_;
-
-  // 1 for 48 kHz output, 2 for 96 kHz output (see SetSampleRateFactor)
-  uint32_t sampleRateFactor_;
 
   // smoothedGains points to start of working gain buffer. The buffer stores
   // sample-by-sample gains after smoothing processing.
@@ -387,9 +368,6 @@ struct ObjectRendererParam {
   std::map<uint32_t, IABGAINSPROC::EntityPastChannelGains>
       *frameEntityGainHistory_;
 
-  // Receives the channel gains of each rendered object sub-block; may be NULL.
-  IABObjectGainsSink *objectGainsSink_;
-
   // Set of setup params for object subblock renderer.
   ObjectSubBlockRendererParam objectSubBlockRendererParam_;
 };
@@ -410,10 +388,6 @@ struct FrameParam {
   // Frame, per IAB specification
   uint8_t numPanSubBlocks_;
 
-  // 1 when the output is 48 kHz, 2 when a 96 kHz frame is rendered at 96 kHz
-  // (gain smoothing follows it)
-  uint32_t sampleRateFactor_;
-
   // Internal work pointer for referencing IAB frame to be rendered. Object set
   // and owned by caller to RenderIABFrame().
   const IABFrame *iabFrameToRender_;
@@ -425,51 +399,17 @@ struct FrameParam {
 };
 
 /**
- * The pan of one object sub-block as the sub-block renderer reads it, from an
- * IABObjectSubBlock or from an IABFloatPan (RenderFloatFrame): the same value
- * types, so both render the same.
- */
-struct SubBlockPan {
-  uint8_t panInfoExists = 1;
-  IABGain gain;
-  CartesianPosInUnitCube position;
-  IABObjectSpread spread;
-  IABObjectSnap snap = IABObjectSnap();
-  IABObjectZoneGain9 zones = IABObjectZoneGain9();
-};
-
-/**
  *
  * IAB Object Subblock Renderer class. For rendering an IAB object sub-block.
  *
  */
 class IABObjectSubBlockRenderer {
 public:
-  // The pan of a sub-block, read from an IAB sub-block or from a float pan
-  // (quantised as the IAB values are).
-  static void PanOf(const IABObjectSubBlockInterface &iIABObjectSubBlock,
-                    SubBlockPan &oPan);
-  static void PanOf(const IABFloatPan &iPan, SubBlockPan &oPan);
-
-  // RenderIABObjectSubBlock on a pan already read.
-  iabError
-  RenderSubBlockPan(const SubBlockPan &iPan,
-                    IABGAINSPROC::EntityPastChannelGains &ioChannelGains,
-                    IABVBAP::vbapRendererObject *iVbapObject,
-                    IABSampleType *iAssetSamples,
-                    IABSampleType **oOutputChannels,
-                    IABRenderedOutputChannelCountType iOutputChannelCount,
-                    IABRenderedOutputSampleCountType iOutputSampleBufferCount);
-
   // Default Constructor
   IABObjectSubBlockRenderer(std::vector<IABMutex> &perChOutputMutex);
 
   // Destructor
   ~IABObjectSubBlockRenderer();
-
-  /// Passes the sample rate factor of the frames to come to the gain processor
-  /// (see ChannelGainsProcessor).
-  void SetSampleRateFactor(uint32_t iSampleRateFactor);
 
   // Set up IABObjectSubBlockRenderer based on "iObjectSubBlockRendererParam".
   // Client must call SetUp() following creation of an IABObjectSubBlockRenderer
@@ -553,11 +493,6 @@ private:
   // Interior extended source to vbap extended source conversion class instance
   IABInterior iabInterior_;
 
-  // IAB to VBAP position and spread transform. Its constructor builds its
-  // tables, so it is built once per sub-block renderer (one per worker thread),
-  // not on every sub-block.
-  IABTransform iabTransform_;
-
   // Object zone9 control
   IABObjectZone9 *iabObjectZone9_;
 
@@ -583,10 +518,6 @@ public:
   // Set up IABObjectRenderer based on "iObjectRendererParam".
   // Client must call SetUp() following creation of an IABObjectRenderer object.
   //
-  // Sets the sink that receives the channel gains of each rendered object
-  // sub-block; NULL to stop.
-  void SetObjectGainsSink(IABObjectGainsSink *iSink);
-
   iabError SetUp(ObjectRendererParam &iObjectRendererParam);
 
   // Get size of cached rendered extent source in subBlockRenderer_ VBAP
@@ -617,26 +548,9 @@ public:
                   IABRenderedOutputChannelCountType iOutputChannelCount,
                   IABRenderedOutputSampleCountType iOutputSampleBufferCount);
 
-  // The same for an object of a float frame (RenderFloatFrame): no conditional
-  // object, one pan per sub-block.
-  iabError
-  RenderFloatObject(const IABFloatObject &iObject,
-                    IABSampleType **oOutputChannels,
-                    IABRenderedOutputChannelCountType iOutputChannelCount,
-                    IABRenderedOutputSampleCountType iOutputSampleBufferCount);
-
 private:
   // *** Private member functions
   // ***
-
-  // Renders the pans_ of an object (one per sub-block) from its samples; both
-  // entries end here.
-  iabError RenderPans(IABMetadataIDType iObjectMetaID, IABSampleType *iSamples,
-                      IABSampleType **oOutputChannels,
-                      IABRenderedOutputChannelCountType iOutputChannelCount);
-
-  // The pans of the object being rendered, reused from object to object.
-  std::vector<SubBlockPan> pans_;
 
   // Reset vbapObject_ to default state
   // This should be called before using it to render a new object
@@ -659,9 +573,6 @@ private:
   // when rendering an object. The instance must be reset to the default state
   // with ResetVBAPObject() before it can be used for a new object.
   IABVBAP::vbapRendererObject *vbapObject_;
-
-  // Receives the channel gains of each rendered object sub-block; may be NULL.
-  IABObjectGainsSink *objectGainsSink_;
 
   // Internal work pointer for referencing parent IAB frame to be rendered.
   // It is NOT owned by Object Renderer. Caller owns it. Ensure we do NOT delete
@@ -722,13 +633,10 @@ private:
  */
 struct ObjectRendererMTWorkerParam {
   const IABObjectDefinition *iIABObject_; // object to be rendered
-  const IABFloatObject *iFloatObject_; // or the object of a float frame (then
-                                       // iIABObject_ is NULL)
+  IABSampleType **oOutputChannels_;       // output buffers
   IABRenderedOutputChannelCountType iOutputChannelCount_; // number of channels
   IABRenderedOutputSampleCountType
       iOutputSampleBufferCount_; // frame sample count
-  bool toDecorr_; // the worker renders into its own decorrelation outputs, not
-                  // its normal ones
 };
 
 // *** Below for bed
@@ -830,10 +738,6 @@ public:
   // Destructor
   ~IABBedChannelRenderer();
 
-  /// Passes the sample rate factor of the frames to come to the gain processor
-  /// (see ChannelGainsProcessor).
-  void SetSampleRateFactor(uint32_t iSampleRateFactor);
-
   // Set up IABBedChannelRenderer based on "iBedChannelRendererParam".
   // Client must call SetUp() following creation of an IABBedChannelRenderer
   // object.
@@ -868,14 +772,6 @@ public:
                    IABSampleType **oOutputChannels,
                    IABRenderedOutputChannelCountType iOutputChannelCount,
                    IABRenderedOutputSampleCountType iOutputSampleBufferCount);
-
-  // The same from the channel's ID and linear gain (the gain as IABGain gives
-  // it); both entries end here.
-  iabError
-  RenderChannel(IABChannelIDType iChannelID, float iGain,
-                IABSampleType *iAssetSamples, IABSampleType **oOutputChannels,
-                IABRenderedOutputChannelCountType iOutputChannelCount,
-                IABRenderedOutputSampleCountType iOutputSampleBufferCount);
 
 private:
   // *** Private member functions
@@ -1102,13 +998,6 @@ public:
                IABRenderedOutputChannelCountType iOutputChannelCount,
                IABRenderedOutputSampleCountType iOutputSampleBufferCount);
 
-  // The same for a bed of a float frame (RenderFloatFrame): no conditional bed,
-  // no remap.
-  iabError
-  RenderFloatBed(const IABFloatBed &iBed, IABSampleType **oOutputChannels,
-                 IABRenderedOutputChannelCountType iOutputChannelCount,
-                 IABRenderedOutputSampleCountType iOutputSampleBufferCount);
-
 private:
   // *** Member variables
   // ***
@@ -1143,9 +1032,7 @@ private:
  *
  */
 struct BedRendererMTWorkerParam {
-  const IABBedDefinition *iIABBed_; // bed to be rendered
-  const IABFloatBed
-      *iFloatBed_; // or the bed of a float frame (then iIABBed_ is NULL)
+  const IABBedDefinition *iIABBed_;                       // bed to be rendered
   IABSampleType **oOutputChannels_;                       // output buffers
   IABRenderedOutputChannelCountType iOutputChannelCount_; // number of channels
   IABRenderedOutputSampleCountType
@@ -1242,8 +1129,6 @@ struct QueueJobParam {
       objectRenderParam_;                   // parameters for object rendering
   BedRendererMTWorkerParam bedRenderParam_; // parameters for bed rendering
   AssetDecoderMTWorkerParam assetDecodeParam_; // parameters for asset decoding
-  uint64_t
-      frame_; // the frame of an object or bed job (IABRendererMT::frameIndex_)
 };
 
 class IABRendererMT; // forward declaration
@@ -1256,34 +1141,12 @@ class IABRendererMT; // forward declaration
  */
 struct ThreadWorkerFunctionParam {
   IABRendererMT *rendererMT_; // pointer to the multi-threaded renderer
-  uint32_t threadIndex_; // which of the renderer's threads this is: selects
-                         // its own job queue
   IABObjectRenderer
       *threadObjectRenderer_; // pointer to object renderer instance for thread
   IABBedRenderer
       *threadBedRenderer_; // pointer to bed renderer instance for thread
   IABAudioAssetDecoder
       *threadAssetDecoder_; // pointer to asset decoder instance for thread
-  // The thread's own outputs: its objects and beds add into them under its own
-  // mutexes, which no other thread takes; the frame thread adds them into the
-  // frame's outputs once the jobs are done, and clears them.
-  IABSampleType **threadOutput_;
-  IABSampleType *
-      *threadDecorrOutput_; // the same for the objects routed to decorrelation
-  bool wroteOutput_; // set by the thread in workedFrame_, read by the frame
-                     // thread
-  bool wroteDecorr_;
-  // The last frame the thread rendered into its outputs. On its first job of a
-  // later frame the thread clears them (the frame thread has added them
-  // already), so the frame thread does not; it adds only the threads of its
-  // frame.
-  uint64_t workedFrame_;
-  std::size_t threadOutputSamples_; // samples of one set of outputs, contiguous
-                                    // from [0]
-  // Set by the frame thread, before it queues a frame's jobs, when the VBAP
-  // caches are to be reset; the thread clears its object renderer's cache (used
-  // by no other thread) before its next object job, and this flag.
-  bool clearVBAPCache_;
 };
 
 /**
@@ -1295,7 +1158,7 @@ class IABRendererMT : public IABRendererMTInterface {
 public:
   // Constructor
   IABRendererMT(RenderUtils::IRendererConfiguration &iConfig,
-                uint32_t iThreadPoolSize, bool iRender96kTo48k = true);
+                uint32_t iThreadPoolSize);
 
   // Destructor
   ~IABRendererMT();
@@ -1310,9 +1173,6 @@ public:
   //
   uint32_t GetProcessorCoreNumber();
 
-  // See IABRendererMTInterface::SetObjectGainsSink().
-  void SetObjectGainsSink(IABObjectGainsSink *iSink);
-
   // Renders an IAB frame (iIABFrame) into output channels (oOutputChannels).
   //
   // Note: Caller retains ownership to (*iIABFrame) object after being rendered.
@@ -1326,19 +1186,8 @@ public:
                  IABRenderedOutputChannelCountType iOutputChannelCount,
                  IABRenderedOutputSampleCountType iOutputSampleBufferCount);
 
-  // See IABRendererMTInterface::RenderFloatFrame().
-  iabError
-  RenderFloatFrame(const IABFloatFrame &iFrame, IABSampleType **oOutputChannels,
-                   IABRenderedOutputChannelCountType iOutputChannelCount,
-                   IABRenderedOutputSampleCountType iOutputSampleBufferCount);
-
-  // Returns the shared queue of asset jobs (see renderJobQueue_)
+  // Returns the job queue (shared by all threads)
   std::queue<QueueJobParam> *jobQueue() { return &renderJobQueue_; }
-
-  // Returns the object and bed job queue of one thread (see threadJobQueues_)
-  std::queue<QueueJobParam> *threadJobQueue(uint32_t iThread) {
-    return &threadJobQueues_[iThread];
-  }
 
   // Accessors to synchronisation entities for the
   // worker thread
@@ -1355,14 +1204,6 @@ public:
   bool doTerminate() const { return doTerminate_; }
 
 private:
-  // RenderIABFrame (iIABFrame) and RenderFloatFrame (iFloatFrame): one of the
-  // two is NULL.
-  iabError
-  RenderFrame(const IABFrameInterface *iIABFrame,
-              const IABFloatFrame *iFloatFrame, IABSampleType **oOutputChannels,
-              IABRenderedOutputChannelCountType iOutputChannelCount,
-              IABRenderedOutputSampleCountType iOutputSampleBufferCount);
-
   // Set up IABRendererMT based on "iConfig"
   //
   void SetUp(RenderUtils::IRendererConfiguration &iConfig);
@@ -1371,10 +1212,6 @@ private:
 
   // Flag to enable/disable 96k IAB stream rendering to 48k output.
   bool render96kTo48k_;
-
-  // Receives the channel gains of each rendered object sub-block; NULL when
-  // nobody listens.
-  IABObjectGainsSink *objectGainsSink_;
 
   // Flag to enable/disable cross-frame/subblock sample smoothing processing.
   //  - Enable/disable as set by render config file "c smooth 1|0" flag, with
@@ -1526,35 +1363,15 @@ private:
 
   // **************************************************
 
-  // *** MT IABRenderer shared job queue: the audio data elements (assets) of
-  // each frame. DLC and PCM can be simultaneous if necessary (but practically
-  // only one type). Asset decoding must be complete before adding objects and
-  // beds to threadJobQueues_. Any thread takes the next asset job, so the
-  // cost of uneven decodes is balanced: a decoded asset goes to its own
-  // buffer and does not depend on which thread decoded it. A worker takes from
-  // this queue or from its own, and at most one of them has entries at a time.
+  // *** MT IABRenderer job queue. 4 types of elements can go into this queue
+  // for each frame, in the following sequence
+  //   1. Audio data elements (assets) - DLC and PCM can be simultaneous if
+  //   necessary (but practically only one type)
+  //      (Asset decoding must be complete before adding objects and beds to
+  //      queue)
+  //   2. Objects and beds
+  //
   std::queue<QueueJobParam> renderJobQueue_;
-
-  // The object and bed jobs, one queue per thread, guarded by jobQueueMutex.
-  // The jobs of a frame go to the threads in turn, in frame order, so which
-  // thread renders which element does not depend on scheduling. Each thread
-  // adds its elements into its own outputs and the frame thread adds those in
-  // thread order: with a shared queue the grouping of these float sums, and
-  // so the last bit of some samples, changed from run to run.
-  std::vector<std::queue<QueueJobParam>> threadJobQueues_;
-
-  // Queues jobParameterCarrier_ as an object or bed job of thread (jobs queued
-  // so far) % threadPoolSize_.
-  // Call with jobQueueMutex locked.
-  void pushThreadJob();
-
-  // Drops the object and bed jobs queued so far. Call with jobQueueMutex
-  // locked, before any worker has been woken for them.
-  void dropThreadJobs();
-
-  // The number of object and bed jobs queued. Call with jobQueueMutex locked,
-  // or while no worker has jobs.
-  std::size_t threadJobCount() const;
 
   // Job param carrier. "elementType_" member serves as the most important "key"
   // that determines which processing job the MTRenderThreadWorker will carry
@@ -1613,25 +1430,14 @@ private:
 
   static const uint32_t kMaxOutputChannels = 100;
 
-  // Per worker thread, the mutexes of its own output channels (the renderers
-  // take them, but no other thread does, so they never wait). Initialized in
-  // Setup().
-  std::vector<std::vector<IABMutex>> perThreadOutputMutex;
-
-  // Per worker thread, its normal and its decorrelation outputs
-  // (threadFunctionParameters_[i]->threadOutput_ and threadDecorrOutput_ point
-  // into them): numRendererOutputChannels_ channels of kIABMaxFrameSampleCount
-  // each.
-  std::vector<IABSampleType> threadOutputBuffer_;
-  std::vector<IABSampleType *> threadOutputPointers_;
-
-  // Frames rendered so far; the object and bed jobs of a frame carry it.
-  uint64_t frameIndex_;
+  // Mutex for writing to a channel's output buffer from all object and bed
+  // rendering. Initialized in Setup()
+  std::vector<IABMutex> perChOutputMutex;
 
   // Mutex for accessing cross-frame gains cache.
   IABMutex gainsHistoryMutex;
 
-  // Mutex for accessing the job queues (the shared one and the threads' own).
+  // Mutex for accessing job queue.
   IABMutex jobQueueMutex;
 
   // Condition variable for job queue.

@@ -50,7 +50,7 @@
 #include <sstream>
 #include <ostream>
 
-#if __linux__ || __APPLE__
+#ifdef MT_RENDERER_ENABLED
 // For getTimeMS()
 #include <sys/time.h>
 
@@ -65,8 +65,6 @@ unsigned long getTimeMS() {
                          (tv.tv_usec / 1000));
 }
 } // namespace
-#else
-unsigned long getTimeMS() { return 0UL; }
 #endif
 
 #ifdef MT_RENDERER_ENABLED
@@ -400,7 +398,7 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
     iabRendererMTinterface_ =
         IABRendererMTInterface::Create(*rendererConfig_, iThreadPoolSize);
 
-    std::cout << "Using multi-thread rendering." << '\n';
+    std::cout << "Using multi-thread rendering per user input." << '\n';
     std::cout << "For information: the host system has "
               << iabRendererMTinterface_->GetProcessorCoreNumber()
               << " processors available. " << '\n'
@@ -421,6 +419,8 @@ bool RenderIABToFiles::CreateAndInitializeRenderer(
 
 #else
 
+  static_cast<void>(iEnableMT);
+  static_cast<void>(iThreadPoolSize);
   iabRendererinterface_ = IABRendererInterface::Create(*rendererConfig_);
 
   // Get output channel count from IAB renderer instance
