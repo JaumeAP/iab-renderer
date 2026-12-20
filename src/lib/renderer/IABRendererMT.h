@@ -211,12 +211,31 @@ struct FrameParam {
 };
 
 /**
+ * The pan of one object sub-block, from an IABObjectSubBlock or from an
+ * IABFloatPan: the same value types, so both give the same pan.
+ */
+struct SubBlockPan {
+  uint8_t panInfoExists = 1;
+  IABGain gain;
+  CartesianPosInUnitCube position;
+  IABObjectSpread spread;
+  IABObjectSnap snap = IABObjectSnap();
+  IABObjectZoneGain9 zones = IABObjectZoneGain9();
+};
+
+/**
  *
  * IAB Object Subblock Renderer class. For rendering an IAB object sub-block.
  *
  */
 class IABObjectSubBlockRenderer {
 public:
+  // The pan of a sub-block, read from an IAB sub-block or from a float pan
+  // (quantised as the IAB values are).
+  static void PanOf(const IABObjectSubBlockInterface &iIABObjectSubBlock,
+                    SubBlockPan &oPan);
+  static void PanOf(const IABFloatPan &iPan, SubBlockPan &oPan);
+
   // Default Constructor
   IABObjectSubBlockRenderer();
 

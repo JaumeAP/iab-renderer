@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(IABLib VERSION 1.0.0)
+project(IABLib VERSION 1.1.0)
 # The generated build standard (C++17, warnings as errors, hardening) applies to the targets of this repository only
 # when it is the top-level project, not when a consumer adds it with add_subdirectory or FetchContent.
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
@@ -90,7 +90,7 @@ install(DIRECTORY include/ DESTINATION include/IABLib FILES_MATCHING PATTERN "*.
 install(DIRECTORY src/lib/ DESTINATION include/IABLib/lib FILES_MATCHING PATTERN "*.h")
 install(EXPORT iab-rendererTargets NAMESPACE iab-renderer:: DESTINATION lib/cmake/iab-renderer)
 configure_file(cmake/iab-rendererConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/iab-rendererConfig.cmake @ONLY)
-# The package version, so that a consumer can ask for an exact one: find_package(iab-renderer 1.0.0 CONFIG).
+# The package version, so that a consumer can ask for an exact one: find_package(iab-renderer 1.1.0 CONFIG).
 include(CMakePackageConfigHelpers)
 write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/iab-rendererConfigVersion.cmake COMPATIBILITY SameMajorVersion)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/iab-rendererConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/iab-rendererConfigVersion.cmake

@@ -131,6 +131,24 @@ public:
       IABRenderedOutputSampleCountType &oRenderedOutputSampleCount) = 0;
 };
 
+/**
+ * The pan of one object sub-block given as float values (Not in SDK v1.x): the
+ * input of IABObjectSubBlockRenderer::PanOf, for a client that holds its pans
+ * as float. The values go through the same quantisation as an IAB frame's
+ * (IABGain, CartesianPosInUnitCube, IABObjectSpread, the zone gains), so a
+ * float pan and the IAB sub-block with the same values give the same pan.
+ */
+struct IABFloatPan {
+  float x = 0.5f, y = 0.5f, z = 0.0f; // position in the ST 2098-2 unit cube
+  float gain = 1.0f;                  // object gain, 0 to 1
+  IABSpreadModeType spreadMode = kIABSpreadMode_HighResolution_1D;
+  float spreadX = 0.0f, spreadY = 0.0f, spreadZ = 0.0f;
+  bool snap = false;
+  float snapTolerance = 0.0f; // 0 to 1 (4095 in the bitstream)
+  bool zoneControl = false;
+  float zoneGains[9] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+};
+
 #ifdef MT_RENDERER_ENABLED
 
 /**
