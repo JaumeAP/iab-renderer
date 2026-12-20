@@ -41,8 +41,8 @@ if(NOT APPLE)
   list(REMOVE_ITEM LIB_SRC_FILES ${PROJECT_SOURCE_DIR}/src/lib/coreutils/VectDSPMacAccelerate.cpp)
 endif()
 
-# Two libraries. IABLibCore (IABLib::core): the element model, parser, packer, validator, DLC, bit and byte streams
-# and wave helpers; it needs no framework. IABLib (IABLib::renderer): the renderers and their configuration
+# Two libraries. IABLibCore (iab-renderer::core): the element model, parser, packer, validator, DLC, bit and byte streams
+# and wave helpers; it needs no framework. IABLib (iab-renderer::renderer): the renderers and their configuration
 # (renderer/, renderutils/, the VectDSP vector code), on top of IABLibCore.
 set(LIB_CORE_SRC_FILES ${LIB_SRC_FILES})
 list(FILTER LIB_CORE_SRC_FILES EXCLUDE REGEX "/src/lib/(renderer|renderutils)/|/src/lib/coreutils/VectDSP")
@@ -54,14 +54,14 @@ if(NOT IAB_RENDERER_MT)
 endif()
 
 add_library(IABLibCore ${LIB_CORE_SRC_FILES})
-add_library(IABLib::core ALIAS IABLibCore)
+add_library(iab-renderer::core ALIAS IABLibCore)
 set_target_properties(IABLibCore PROPERTIES EXPORT_NAME core)
 target_include_directories(IABLibCore PUBLIC
   $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include> $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src/lib>
   $<INSTALL_INTERFACE:include/IABLib> $<INSTALL_INTERFACE:include/IABLib/lib>)
 
 add_library(${PROJECT_NAME} ${LIB_RENDERER_SRC_FILES})
-add_library(IABLib::renderer ALIAS ${PROJECT_NAME})
+add_library(iab-renderer::renderer ALIAS ${PROJECT_NAME})
 set_target_properties(${PROJECT_NAME} PROPERTIES EXPORT_NAME renderer)
 target_link_libraries(${PROJECT_NAME} PUBLIC IABLibCore)
 target_compile_options(IABLibCore PRIVATE ${IABLIB_CHECK_WARNINGS})
@@ -85,17 +85,17 @@ if(APPLE)
   target_link_libraries(${PROJECT_NAME} PUBLIC "-framework Accelerate")
 endif()
 
-install(TARGETS IABLibCore ${PROJECT_NAME} EXPORT IABLibTargets LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
+install(TARGETS IABLibCore ${PROJECT_NAME} EXPORT iab-rendererTargets LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include/IABLib FILES_MATCHING PATTERN "*.h")
 install(DIRECTORY src/lib/ DESTINATION include/IABLib/lib FILES_MATCHING PATTERN "*.h")
-install(EXPORT IABLibTargets NAMESPACE IABLib:: DESTINATION lib/cmake/IABLib)
-configure_file(cmake/IABLibConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/IABLibConfig.cmake @ONLY)
-# The package version, so that a consumer can ask for an exact one: find_package(IABLib 1.0.0 CONFIG).
+install(EXPORT iab-rendererTargets NAMESPACE iab-renderer:: DESTINATION lib/cmake/iab-renderer)
+configure_file(cmake/iab-rendererConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/iab-rendererConfig.cmake @ONLY)
+# The package version, so that a consumer can ask for an exact one: find_package(iab-renderer 1.0.0 CONFIG).
 include(CMakePackageConfigHelpers)
-write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/IABLibConfigVersion.cmake COMPATIBILITY SameMajorVersion)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/IABLibConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/IABLibConfigVersion.cmake
-        DESTINATION lib/cmake/IABLib)
-# The loudspeaker configurations of the renderer, read at run time: IABLib_CONFIGURATIONS_DIR in the package.
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/iab-rendererConfigVersion.cmake COMPATIBILITY SameMajorVersion)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/iab-rendererConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/iab-rendererConfigVersion.cmake
+        DESTINATION lib/cmake/iab-renderer)
+# The loudspeaker configurations of the renderer, read at run time: iab-renderer_CONFIGURATIONS_DIR in the package.
 install(DIRECTORY configurations/ DESTINATION share/IABLib/configurations)
 
 # sample app
