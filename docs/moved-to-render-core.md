@@ -35,12 +35,3 @@ The multi-threaded renderer stays, behind the CMake option `IAB_RENDERER_MT`
    2. one `IABTransform` per sub-block renderer;
    3. a short spin before a mutex sleeps;
    4. worker threads at the user-interactive QoS class on macOS.
-
-## Tests kept, compiled but not run
-
-This tests the float frame above. It does not compile without it, so its whole
-content sits inside `#ifdef IAB_RENDER_CORE_FEATURES`: it is compiled as an
-object library (`upstream_kept_tests`, so the analyzers see it) and not run
-until the feature returns:
-
-1. `tests/Upstream_Unit_Tests/IAB/IABRendererMTFloatFrameTests.cpp`

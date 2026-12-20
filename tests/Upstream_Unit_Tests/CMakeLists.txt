@@ -5,14 +5,6 @@ find_package(Catch2 3 REQUIRED)
 
 file(GLOB_RECURSE UPSTREAM_UNIT_TESTS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS
      ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
-# IABRendererMTFloatFrameTests.cpp is kept for the float frame of the render-core branch of this fork (RenderFloatFrame):
-# it is empty without IAB_RENDER_CORE_FEATURES, so it is compiled (for the analyzers) and not run.
-set(UPSTREAM_KEPT_TESTS IAB/IABRendererMTFloatFrameTests.cpp)
-list(REMOVE_ITEM UPSTREAM_UNIT_TESTS ${UPSTREAM_KEPT_TESTS})
-add_library(upstream_kept_tests OBJECT ${UPSTREAM_KEPT_TESTS})
-target_include_directories(upstream_kept_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests/test_data)
-target_link_libraries(upstream_kept_tests PRIVATE IABLib Catch2::Catch2)
-target_compile_options(upstream_kept_tests PRIVATE ${IABLIB_CHECK_WARNINGS})
 # The tests of the multi-threaded renderer need it (IAB_RENDERER_MT).
 if(NOT IAB_RENDERER_MT)
   list(FILTER UPSTREAM_UNIT_TESTS EXCLUDE REGEX "MT[A-Za-z]*Tests\\.cpp$")
