@@ -907,7 +907,42 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
   //
   CoreUtils::Vector3 const normalizedSource = iSource / iSource.norm();
 
+  // A 2D pair (s3_ < 0, horizontal layouts) takes the source on the horizon
+  // plane: the elevation is dropped. A source straight above has no horizon
+  // direction and gets no gain from the pairs.
+  CoreUtils::Vector3 horizonSource(iSource.getX(), iSource.getY(), 0);
+  if (horizonSource.norm() > CoreUtils::kEPSILON) {
+    horizonSource = horizonSource / horizonSource.norm();
+  } else {
+    horizonSource = CoreUtils::Vector3(0, 0, 0);
+  }
+
   for (uint32_t i = 0; i < numPatches; i++) {
+    if ((*patchesVBAP)[i].s3_ < 0) {
+      // 2D pair: two gains, each pair counts once. A source inside the arc gets
+      // two positive gains; a source on a speaker gets one, and the search
+      // stops as for a triangle corner.
+      coefs = (*patchesVBAP)[i].basis_ * horizonSource;
+      if (coefs.getX() < -CoreUtils::kEPSILON ||
+          coefs.getY() < -CoreUtils::kEPSILON) {
+        continue;
+      }
+
+      totalSpeakerGains_.at(static_cast<std::size_t>((*patchesVBAP)[i].s1_)) +=
+          coefs.getX();
+      totalSpeakerGains_.at(static_cast<std::size_t>((*patchesVBAP)[i].s2_)) +=
+          coefs.getY();
+      countActivePatches++;
+
+      int32_t const numSignificantPairGains =
+          ((coefs.getX() > CoreUtils::kEPSILON) +
+           (coefs.getY() > CoreUtils::kEPSILON));
+      if (numSignificantPairGains == 1) {
+        break;
+      }
+      continue;
+    }
+
     coefs = (*patchesVBAP)[i].basis_ * normalizedSource;
 
     // First we determine if iSource is rendered at all by this triangle patch.
@@ -956,6 +991,54 @@ float VBAPRenderer::RenderPatch(const CoreUtils::Vector3 &iSource,
     // no other significant contribution is to be expected.
     if (numSignificantGains == 1) {
       break;
+    }
+  }
+
+  // Horizontal layout (2D pairs) with no pair covering the source, e.g. a side
+  // source on a 2.0 Direct: the nearest speaker of the pairs takes it at gain
+  // 1, so it is not lost. A source straight above has no horizon direction: it
+  // is shared equally by the speakers of the pairs, so it is not lost either.
+  if (countActivePatches == 0 && horizonSource.norm() <= CoreUtils::kEPSILON) {
+    std::vector<int32_t> pairSpeakers;
+    for (uint32_t i = 0; i < numPatches; i++) {
+      if ((*patchesVBAP)[i].s3_ < 0) {
+        for (int32_t const s : {(*patchesVBAP)[i].s1_, (*patchesVBAP)[i].s2_}) {
+          if (std::find(pairSpeakers.begin(), pairSpeakers.end(), s) ==
+              pairSpeakers.end()) {
+            pairSpeakers.push_back(s);
+          }
+        }
+      }
+    }
+    if (!pairSpeakers.empty()) {
+      for (int32_t const s : pairSpeakers) {
+        totalSpeakerGains_.at(static_cast<std::size_t>(s)) =
+            1.0f / static_cast<float>(pairSpeakers.size());
+      }
+      countActivePatches = 1;
+    }
+  }
+  if (countActivePatches == 0 && horizonSource.norm() > CoreUtils::kEPSILON) {
+    int32_t nearest = -1;
+    float bestDot = -2.0f;
+    for (uint32_t i = 0; i < numPatches; i++) {
+      if ((*patchesVBAP)[i].s3_ >= 0) {
+        continue;
+      }
+      for (int32_t const s : {(*patchesVBAP)[i].s1_, (*patchesVBAP)[i].s2_}) {
+        CoreUtils::Vector3 const &p =
+            (*speakersVBAP)[static_cast<std::size_t>(s)].getPosition();
+        float const d =
+            p.getX() * horizonSource.getX() + p.getY() * horizonSource.getY();
+        if (d > bestDot) {
+          bestDot = d;
+          nearest = s;
+        }
+      }
+    }
+    if (nearest >= 0) {
+      totalSpeakerGains_.at(static_cast<std::size_t>(nearest)) = 1.0f;
+      countActivePatches = 1;
     }
   }
 

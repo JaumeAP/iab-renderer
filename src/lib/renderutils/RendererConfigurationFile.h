@@ -200,6 +200,8 @@ private:
   rendererConfigError addVBAPPatch(const std::string &pName1,
                                    const std::string &pName2,
                                    const std::string &pName3);
+  rendererConfigError addVBAPPatch(const std::string &pName1,
+                                   const std::string &pName2);
   rendererConfigError setAuthoringTool(const std::string &pAuthoringTool);
   rendererConfigError
   setAuthoringToolVersion(const std::string &pAuthoringToolVersion);
