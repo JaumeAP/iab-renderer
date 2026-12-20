@@ -31,7 +31,13 @@ set(IABLIB_UNIT_TESTS
     renderutils/VirtualSourceTree_Print_Test.cpp
     renderutils/VirtualSourceTree_Test.cpp)
 
-foreach(source IN LISTS IABLIB_UNIT_TESTS)
+# The optional tests: their executables are always built, and registered with CTest only when the option
+# IAB_SHIPPED_CONFIG_TESTS is ON. They read the files of configurations/. A new optional test goes into this list.
+set(IABLIB_OPTIONAL_UNIT_TESTS
+    IAB/IABShippedConfigurationStressTests.cpp
+    IAB/IABShippedConfigurationTests.cpp)
+
+foreach(source IN LISTS IABLIB_UNIT_TESTS IABLIB_OPTIONAL_UNIT_TESTS)
   get_filename_component(name ${source} NAME_WE)
   add_executable(${name} ${source})
   target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/renderutils
@@ -43,5 +49,11 @@ foreach(source IN LISTS IABLIB_UNIT_TESTS)
     target_link_libraries(${name} PRIVATE IABLib Catch2::Catch2WithMain)
   endif()
   target_compile_options(${name} PRIVATE ${IABLIB_CHECK_WARNINGS})
+  if(source IN_LIST IABLIB_OPTIONAL_UNIT_TESTS)
+    target_compile_definitions(${name} PRIVATE IAB_TEST_CONFIGURATIONS_DIR="${PROJECT_SOURCE_DIR}/configurations")
+    if(NOT IAB_SHIPPED_CONFIG_TESTS)
+      continue()
+    endif()
+  endif()
   add_test(NAME ${name} COMMAND ${name} WORKING_DIRECTORY ${UNIT_RUN_DIR})
 endforeach()

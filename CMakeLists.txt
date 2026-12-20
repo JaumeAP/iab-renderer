@@ -17,6 +17,9 @@ option(IABLIB_STRICT_WARNINGS "Treat the warnings of tools/check.sh as errors" O
 set(IABLIB_SANITIZE "" CACHE STRING "Sanitizer build: empty, asan or tsan")
 # The multi-threaded renderer (IABRendererMTInterface). OFF builds the single-threaded renderer only.
 option(IAB_RENDERER_MT "Build the multi-threaded renderer (IABRendererMTInterface)" ON)
+# The tests that load and render every file of configurations/ (IABShippedConfigurationTests, ...StressTests). OFF
+# still builds them, and registers neither with CTest.
+option(IAB_SHIPPED_CONFIG_TESTS "Register with CTest the two optional tests that load and render every file of configurations/ (they are always built)" OFF)
 # On the two libraries only (the tests and the sample app get the same flags from the build standard of a top-level
 # build); in a subproject build this is the only place that sets them.
 set(IABLIB_CHECK_WARNINGS "")
