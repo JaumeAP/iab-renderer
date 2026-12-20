@@ -880,7 +880,7 @@ IABRendererMT::GetMaxOutputSampleCount() const {
 // IABRendererMT::GetProcessorCoreNumber() implementation
 uint32_t IABRendererMT::GetProcessorCoreNumber() {
 #if __linux__
-  return get_nprocs();
+  return static_cast<uint32_t>(get_nprocs());
 #elif __APPLE__
   return static_cast<uint32_t>(sysconf(_SC_NPROCESSORS_ONLN));
 #else
