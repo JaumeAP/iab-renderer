@@ -36,8 +36,10 @@
 #ifndef __VBAPRENDERER_H__
 #define __VBAPRENDERER_H__
 
+#include <array>
 #include <cstddef>
 #include <map>
+#include <unordered_map>
 
 // Header files from "CoreUtils" library
 #include "coreutils/VectDSPInterface.h"
@@ -341,6 +343,24 @@ private:
   /// rendererConfiguration_, including virtual speakers
   const std::vector<RenderUtils::RenderSpeaker> *renderSpeakers_;
 
+  /// The downmix of the configuration's speakers, flat, in SpeakerDownmix's
+  /// order (per speaker, the renderer output index of each entry of its
+  /// downmix_, in order); built on the first call for downmixSpeakerCount_
+  /// speakers (the configuration does not change).
+  struct DownmixEntry {
+    uint32_t speaker_;
+    int32_t outputIndex_;
+    float coefficient_;
+  };
+  std::vector<DownmixEntry> downmixEntries_;
+  uint32_t downmixSpeakerCount_ = 0;
+
+  // RenderExtent's and RenderHemisphere's working buffers, kept between calls
+  // so that each render allocates nothing.
+  std::vector<float> extentGains_;
+  // (RenderHemisphere is const: the buffer is scratch space, not state.)
+  mutable std::vector<float> hemisphereGains_;
+
   /// Store index for LFE speaker after VBAP config with rendererConfiguration_
   int32_t speakerLFEIndex_;
 
@@ -350,6 +370,27 @@ private:
   /// VBAP cache, store previously rendered extent sources from the point of
   /// last clearance (reset)
   std::vector<vbapRendererExtendedSource> previouslyRenderedExtendedSources_;
+
+  /// The rendering parameters of an extended source (HasSameRenderingParams: x,
+  /// y, z, aperture, divergence, gain), each with -0 made +0, so that equal
+  /// keys are exactly the parameters operator== finds equal.
+  typedef std::array<float, 6> CacheKey;
+  struct CacheKeyHash {
+    std::size_t operator()(CacheKey const &iKey) const;
+  };
+  /// False when a parameter is NaN: operator== never finds such a source equal,
+  /// so it is never indexed or found.
+  static bool MakeCacheKey(vbapRendererExtendedSource const &iSource,
+                           CacheKey &oKey);
+  /// Rebuilds previouslyRenderedIndex_ from previouslyRenderedExtendedSources_
+  /// (after entries are erased).
+  void RebuildPreviouslyRenderedIndex();
+
+  /// The position in previouslyRenderedExtendedSources_ of the entry with each
+  /// key. A miss adds the source, so a key is never there twice; the lookup
+  /// finds the entry the linear search over the cache found.
+  std::unordered_map<CacheKey, std::size_t, CacheKeyHash>
+      previouslyRenderedIndex_;
 };
 
 } // namespace IABVBAP

@@ -2,11 +2,9 @@
 // two renderers of the same thread count give bit-identical output for the
 // same input, however the operating system schedules the threads.
 
-// Kept for the features of the render-core branch of this fork (see
-// docs/moved-to-render-core.md): nothing here builds without them.
-#ifdef IAB_RENDER_CORE_FEATURES
 #include <catch2/catch_message.hpp>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -14,7 +12,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include "IABDataTypes.h"
+#include "IABElementsAPI.h"
 #include "IABErrors.h"
+#include "common/IABElements.h"
 #include "IABRendererAPI.h"
 #include "renderutils/IRendererConfiguration.h"
 #include "testcfg.h"
@@ -48,16 +48,120 @@ float Tone(uint32_t iFrame, uint32_t iSource, uint32_t iSample) {
   return static_cast<float>(0.03 * std::sin(n * (0.001 + 0.0007 * iSource)));
 }
 
-// Renders kFrames float frames of kBeds beds and kObjects moving objects
-// (every 4th decorrelated, some with spread, snap and zone gains) with a
-// renderer of iThreads worker threads; returns every output sample.
+// The 24-bit PCM element of the tone of source iSource in frame iFrame
+// (24-bit samples as the 3 MSBs of an int32).
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
+IABAudioDataPCM *MakePCM(uint32_t iFrame, uint32_t iSource,
+                         IABAudioDataIDType iAudioDataID) {
+  // NOLINTEND(bugprone-easily-swappable-parameters)
+  std::vector<int32_t> pcm(kFrameSamples);
+  for (uint32_t s = 0; s < kFrameSamples; ++s) {
+    pcm[s] = static_cast<int32_t>(Tone(iFrame, iSource, s) * 8388607.0f) * 256;
+  }
+  IABAudioDataPCM *element = new IABAudioDataPCM(
+      kIABFrameRate_24FPS, kIABSampleRate_48000Hz, kIABBitDepth_24Bit);
+  element->SetAudioDataID(iAudioDataID);
+  CHECK((kIABNoError) ==
+        (element->PackMonoSamplesToPCM(pcm.data(), kFrameSamples)));
+  return element;
+}
+
+// One pan sub-block of moving object iObject (every 4th decorrelated, some with
+// spread, snap and zone gains), at the sub-block iSub of frame iFrame.
+// NOLINTBEGIN(bugprone-easily-swappable-parameters)
+IABObjectSubBlock *MakePan(uint32_t iFrame, uint32_t iObject, uint32_t iSub) {
+  // NOLINTEND(bugprone-easily-swappable-parameters)
+  float const index = static_cast<float>(iObject);
+  float const t = 0.01f * static_cast<float>(iFrame * kPansPerFrame + iSub);
+  IABGain gain;
+  gain.setIABGain(0.3f + 0.01f * index);
+  CartesianPosInUnitCube point;
+  point.setIABObjectPosition(std::fmod(0.07f * index + t, 1.0f),
+                             std::fmod(0.11f * index + 0.5f * t, 1.0f),
+                             static_cast<float>(iObject % 3) * 0.5f);
+  IABObjectSnap snap = IABObjectSnap();
+  snap.objectSnapPresent_ = iObject % 7 == 1 ? 1 : 0;
+  snap.objectSnapTolerance_ = iObject % 7 == 1 ? 400 : 0;
+  IABObjectZoneGain9 zones = IABObjectZoneGain9();
+  zones.objectZoneControl_ = iObject % 9 == 2 ? 1 : 0;
+  for (int z = 0; z < 9 && iObject % 9 == 2; ++z) {
+    zones.zoneGains_[z].setIABZoneGain(z % 2 == 0 ? 1.0f : 0.25f);
+  }
+  float const spreadValue = iObject % 5 == 3 ? 0.3f : 0.0f;
+  IABObjectSpread spread;
+  spread.setIABObjectSpread(kIABSpreadMode_HighResolution_1D, spreadValue,
+                            spreadValue, spreadValue);
+  IABDecorCoeff decor = IABDecorCoeff();
+  decor.decorCoefPrefix_ = iObject % 4 == 0 ? kIABDecorCoeffPrefix_MaxDecor
+                                            : kIABDecorCoeffPrefix_NoDecor;
+  IABObjectSubBlock *sub = new IABObjectSubBlock();
+  sub->SetPanInfoExists(1);
+  sub->SetObjectGain(gain);
+  sub->SetObjectPositionFromUnitCube(point);
+  sub->SetObjectSnap(snap);
+  sub->SetObjectZoneGains9(zones);
+  sub->SetObjectSpread(spread);
+  sub->SetDecorCoef(decor);
+  return sub;
+}
+
+// A 24 fps frame of kBeds beds and kObjects objects, each with its own metadata
+// ID and its own PCM audio element.
+IABFrameInterface *MakeFrame(uint32_t iFrame) {
+  std::vector<IABElement *> elements;
+  IABAudioDataIDType nextId = 1;
+  uint32_t source = 0;
+  for (uint32_t b = 0; b < kBeds; ++b) {
+    IABBedDefinition *bed = new IABBedDefinition(kIABFrameRate_24FPS);
+    bed->SetMetadataID(static_cast<IABMetadataIDType>(1 + b));
+    bed->SetConditionalBed(0);
+    std::vector<IABChannel *> channels;
+    for (uint32_t c = 0; c < kBedChannels; ++c) {
+      IABChannel *channel = new IABChannel();
+      IABGain unity;
+      unity.setIABGain(1.0f);
+      channel->SetChannelID(kBed[c]);
+      channel->SetAudioDataID(nextId);
+      channel->SetChannelGain(unity);
+      channel->SetDecorInfoExists(0);
+      channels.push_back(channel);
+      elements.push_back(MakePCM(iFrame, source++, nextId++));
+    }
+    bed->SetBedChannels(channels);
+    elements.push_back(bed);
+  }
+  for (uint32_t j = 0; j < kObjects; ++j) {
+    IABObjectDefinition *object = new IABObjectDefinition(kIABFrameRate_24FPS);
+    object->SetMetadataID(static_cast<IABMetadataIDType>(1 + kBeds + j));
+    object->SetAudioDataID(nextId);
+    object->SetConditionalObject(0);
+    std::vector<IABObjectSubBlock *> subs;
+    subs.reserve(kPansPerFrame);
+    for (uint32_t s = 0; s < kPansPerFrame; ++s) {
+      subs.push_back(MakePan(iFrame, j, s));
+    }
+    object->SetPanSubBlocks(subs);
+    elements.push_back(MakePCM(iFrame, source++, nextId++));
+    elements.push_back(object);
+  }
+  IABFrameInterface *frame = IABFrameInterface::Create(nullptr);
+  frame->SetSampleRate(kIABSampleRate_48000Hz);
+  frame->SetFrameRate(kIABFrameRate_24FPS);
+  frame->SetMaxRendered(
+      static_cast<IABMaxRenderedRangeType>(kBeds * kBedChannels + kObjects));
+  CHECK((kIABNoError) == (frame->SetSubElements(elements)));
+  return frame;
+}
+
+// Renders kFrames PCM frames with a renderer of iThreads worker threads;
+// returns every output sample.
 std::vector<float> Render(uint32_t iThreads) {
   std::unique_ptr<RenderUtils::IRendererConfiguration> config(
       RenderUtils::IRendererConfigurationFile::FromBuffer(
           (char *)c916cfg.c_str()));
   std::unique_ptr<IABRendererMTInterface,
                   decltype(&IABRendererMTInterface::Delete)>
-      renderer(IABRendererMTInterface::Create(*config, iThreads, false),
+      renderer(IABRendererMTInterface::Create(*config, iThreads),
                &IABRendererMTInterface::Delete);
   auto const outputs = renderer->GetOutputChannelCount();
   std::vector<std::vector<float>> buffers(outputs,
@@ -66,58 +170,13 @@ std::vector<float> Render(uint32_t iThreads) {
   for (uint32_t c = 0; c < outputs; ++c) {
     pointers[c] = buffers[c].data();
   }
-  std::vector<std::vector<float>> audio(kBeds * kBedChannels + kObjects,
-                                        std::vector<float>(kFrameSamples));
   std::vector<float> result;
   for (uint32_t f = 0; f < kFrames; ++f) {
-    IABFloatFrame frame;
-    frame.sampleRate = kIABSampleRate_48000Hz;
-    frame.frameRate = kIABFrameRate_24FPS;
-    for (uint32_t a = 0; a < audio.size(); ++a) {
-      for (uint32_t s = 0; s < kFrameSamples; ++s) {
-        audio[a][s] = Tone(f, a, s);
-      }
-    }
-    for (uint32_t b = 0; b < kBeds; ++b) {
-      IABFloatBed bed;
-      bed.metadataId = static_cast<IABMetadataIDType>(1 + b);
-      for (uint32_t c = 0; c < kBedChannels; ++c) {
-        IABFloatBedChannel channel;
-        channel.channelId = kBed[c];
-        channel.samples = audio[b * kBedChannels + c].data();
-        bed.channels.push_back(channel);
-      }
-      frame.beds.push_back(bed);
-    }
-    for (uint32_t j = 0; j < kObjects; ++j) {
-      IABFloatObject object;
-      object.metadataId = static_cast<IABMetadataIDType>(1 + kBeds + j);
-      object.samples = audio[kBeds * kBedChannels + j].data();
-      for (uint32_t s = 0; s < kPansPerFrame; ++s) {
-        IABFloatPan pan;
-        float const index = static_cast<float>(j);
-        float const t = 0.01f * static_cast<float>(f * kPansPerFrame + s);
-        pan.x = std::fmod(0.07f * index + t, 1.0f);
-        pan.y = std::fmod(0.11f * index + 0.5f * t, 1.0f);
-        pan.z = static_cast<float>(j % 3) * 0.5f;
-        pan.gain = 0.3f + 0.01f * index;
-        pan.decorrelate = j % 4 == 0;
-        pan.snap = j % 7 == 1;
-        pan.snapTolerance = pan.snap ? 0.1f : 0.0f;
-        pan.zoneControl = j % 9 == 2;
-        for (int z = 0; z < 9; ++z) {
-          pan.zoneGains[z] = z % 2 == 0 ? 1.0f : 0.25f;
-        }
-        if (j % 5 == 3) {
-          pan.spreadX = pan.spreadY = pan.spreadZ = 0.3f;
-        }
-        object.pans.push_back(pan);
-      }
-      frame.objects.push_back(object);
-    }
+    IABFrameInterface *frame = MakeFrame(f);
     REQUIRE((kIABNoError) ==
-            (renderer->RenderFloatFrame(frame, pointers.data(), outputs,
-                                        kFrameSamples)));
+            (renderer->RenderIABFrame(*frame, pointers.data(), outputs,
+                                      kFrameSamples)));
+    IABFrameInterface::Delete(frame);
     for (uint32_t c = 0; c < outputs; ++c) {
       result.insert(result.end(), buffers[c].begin(), buffers[c].end());
     }
@@ -145,5 +204,16 @@ TEST_CASE("IABRendererMTDeterminism.SameThreadCountIsBitIdentical") {
   }
 }
 
+// Negative control: the comparison sees a difference of one bit.
+TEST_CASE("IABRendererMTDeterminism.ComparisonSeesOneBit") {
+  auto const first = Render(2);
+  auto changed = first;
+  uint32_t bits = 0;
+  std::memcpy(&bits, &changed[changed.size() / 2], sizeof(bits));
+  bits ^= 1u;
+  std::memcpy(&changed[changed.size() / 2], &bits, sizeof(bits));
+  CHECK_FALSE(BitIdentical(first, changed));
+  CHECK(BitIdentical(first, first));
+}
+
 } // namespace
-#endif // IAB_RENDER_CORE_FEATURES

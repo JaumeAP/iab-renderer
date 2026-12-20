@@ -13,6 +13,7 @@ set(IABLIB_UNIT_TESTS
     IAB/IABRendererObjectZoneTests.cpp
     IAB/IABRendererSceneTests.cpp
     IAB/IABTransformTests.cpp
+    IAB/IABVBAPCacheDownmixTests.cpp
     IAB/IABVBAPCoordinatesTests.cpp
     IAB/IABVBAPExtendedSourceTests.cpp
     IAB/IABVBAPGainValueTests.cpp
