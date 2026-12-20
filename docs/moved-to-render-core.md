@@ -21,7 +21,11 @@ Restored after the removal, so they are no longer only in the history:
 3. The seven layouts: `IAB_c2.0.direct`, `IAB_c5.0`, `IAB_c5.1.2`,
    `IAB_c5.1.4.dolby`, `IAB_c7.0.2`, `IAB_c7.0` and `IAB_c7.1.2`
    (`.vbap.cfg`).
-4. The index of previously rendered sources of `VBAPRenderer` (`CacheKey`).
+4. `VBAPRenderer` performance, checked in the code of `main`:
+   1. the hash index of previously rendered sources (`CacheKey`);
+   2. the flat downmix table (`DownmixEntry`, `downmixEntries_`);
+   3. the reused working buffers of `RenderExtent` and `RenderHemisphere`
+      (`extentGains_`, `hemisphereGains_`).
 
 ## Not on main
 
@@ -34,14 +38,16 @@ Features, in the history at 180e7ad:
 3. `IABObjectGainsSink` and `SetObjectGainsSink()`: the channel gains of each
    rendered object sub-block.
 
-Performance, in the history at 180e7ad; these were not searched again on `main`
-when this page was written:
+Performance, in the history at 180e7ad, checked one by one against the code of
+`main`:
 
 1. `VirtualSources`: prefix sums of the leaf gains for the averaged ranges.
-2. `IABInterior`: the extended sources are reused instead of rebuilt.
-3. `VBAPRenderer`: a flat downmix table and reused extent buffers.
-4. `IABRendererMT`:
-   1. each thread clears its own VBAP cache;
-   2. one `IABTransform` per sub-block renderer;
+2. `IABInterior`: the extended sources are reused instead of rebuilt (`main`
+   clears the vector and pushes back on every sub-block).
+3. `IABRendererMT`:
+   1. each thread clears its own VBAP cache (`main` clears them from the
+      calling thread, only above `MAX_VBAP_CACHE_SIZE`);
+   2. one `IABTransform` per sub-block renderer (`main` builds a local one on
+      each call);
    3. a short spin before a mutex sleeps;
    4. worker threads at the user-interactive QoS class on macOS.
