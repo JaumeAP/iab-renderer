@@ -39,7 +39,7 @@ libraries and the tests; `-DIABLIB_SANITIZE=asan` (AddressSanitizer and Undefine
 or `-DIABLIB_SANITIZE=tsan` (ThreadSanitizer) builds everything with a sanitizer, every report
 fatal. `-DBUILD_TESTING=OFF` leaves the tests out; they are built only when IABLib is the top-level
 project. `cmake --install <build-dir> --prefix <prefix>` installs the CMake package `IABLib`
-(targets `IABLib::core` and `IABLib::renderer`, the configurations in `share/IABLib/configurations`).
+(targets `iab-renderer::core` and `iab-renderer::renderer`, the configurations in `share/IABLib/configurations`).
 
 The checks need `xcrun`, Apple clang, CMake, Ninja, Catch2 v3 (through the `CMAKE_PREFIX_PATH`
 environment variable when it is not in a default prefix) and `/usr/bin/python3`. They also need
