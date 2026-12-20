@@ -3,10 +3,11 @@
 This repository keeps the renderer as the parent repository
 (DTSProAudio/iab-renderer) ships it, plus the build (CMake, the IABLib package,
 the Catch2 tests, the tools), the portability changes and the bug fixes. The
-improvements listed below under "Not on main" were removed from it. The
-`render-core` branch that held them no longer exists: they are in the history of
-`main`, at commit 180e7ad (the tag `v-180e7ad-macos-arm64`), the last `main`
-that had them.
+improvements listed below under "Not on main" were removed from it. They live
+mainly in the author's private render-core project, where they are developed
+and used. The `render-core` branch of this repository that once held them no
+longer exists: they are also in the history of `main`, at commit 180e7ad (the
+tag `v-180e7ad-macos-arm64`), the last `main` that had them.
 
 The multi-threaded renderer stays, behind the CMake option `IAB_RENDERER_MT`
 (ON by default; OFF builds the single-threaded renderer only).
