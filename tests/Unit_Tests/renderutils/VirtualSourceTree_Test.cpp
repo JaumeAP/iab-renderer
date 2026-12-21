@@ -299,6 +299,23 @@ TEST_CASE("VirtualSourceTree_Test_VirtualSourceTree: "
   aTest.Run();
 }
 
+// No gains per source: the query counts the sources in range and adds nothing.
+TEST_CASE("VirtualSourceTree_Test_VirtualSourceTree: "
+          "AverageGainsOverRangeWithoutGains") {
+  std::vector<VirtualSource> sources(3);
+
+  for (std::size_t j = 0; j < sources.size(); j++) {
+    sources[j].fThetaIndex = static_cast<int>(j);
+  }
+
+  VirtualSourceTree tree(0);
+  tree.build(sources.begin(), sources.end());
+
+  std::vector<float> gains;
+  CHECK((2) == (tree.averageGainsOverRange(1, 2, gains)));
+  CHECK((3) == (tree.averageGainsOverRange(0, 2, gains)));
+}
+
 // Theta indices with gaps: a range selects the sources by their theta index,
 // not by their position in the list.
 TEST_CASE("VirtualSourceTree_Test_VirtualSourceTree: "

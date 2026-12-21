@@ -88,8 +88,9 @@ int VirtualSourceTree::averageGainsOverRange(
     return 0;
   }
 
-  double const *high = &fPrefixGains[last * count];
-  double const *low = &fPrefixGains[first * count];
+  // data() rather than operator[]: with no gains per source the table is empty.
+  double const *high = fPrefixGains.data() + last * count;
+  double const *low = fPrefixGains.data() + first * count;
 
   for (std::size_t g = 0; g < count; g++) {
     pSpeakerGains[g] += static_cast<float>(high[g] - low[g]);
