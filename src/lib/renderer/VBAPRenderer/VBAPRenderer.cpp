@@ -780,22 +780,20 @@ vbapError VBAPRenderer::RenderHemisphere(
 
       if (thetamax_i > (*iter).fMaxThetaIndex) {
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            0, thetamax_i - (*iter).fMaxThetaIndex - 1, 0,
-            (*iter).fMaxThetaIndex, tmpSpeakerGains);
+            0, thetamax_i - (*iter).fMaxThetaIndex - 1, tmpSpeakerGains);
 
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            thetamin_i, (*iter).fMaxThetaIndex, 0, (*iter).fMaxThetaIndex,
-            tmpSpeakerGains);
+            thetamin_i, (*iter).fMaxThetaIndex, tmpSpeakerGains);
       } else if (thetamin_i < 0) {
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            0, thetamax_i, 0, (*iter).fMaxThetaIndex, tmpSpeakerGains);
+            0, thetamax_i, tmpSpeakerGains);
 
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            (*iter).fMaxThetaIndex + thetamin_i + 1, (*iter).fMaxThetaIndex, 0,
-            (*iter).fMaxThetaIndex, tmpSpeakerGains);
+            (*iter).fMaxThetaIndex + thetamin_i + 1, (*iter).fMaxThetaIndex,
+            tmpSpeakerGains);
       } else {
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            thetamin_i, thetamax_i, 0, (*iter).fMaxThetaIndex, tmpSpeakerGains);
+            thetamin_i, thetamax_i, tmpSpeakerGains);
       }
 
       std::transform(tmpSpeakerGains.begin(), tmpSpeakerGains.end(),

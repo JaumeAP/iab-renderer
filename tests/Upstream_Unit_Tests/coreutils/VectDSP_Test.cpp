@@ -60,10 +60,6 @@
 #include <math.h>
 #include <stdint.h>
 
-#ifdef __APPLE__
-#define USE_MAC_ACCELERATE
-#endif
-
 #include "coreutils/VectDSPInterface.h"
 
 #ifdef USE_MAC_ACCELERATE

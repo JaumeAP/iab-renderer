@@ -36,9 +36,6 @@
 #include <vector>
 
 // Platform
-#ifdef __APPLE__
-#define USE_MAC_ACCELERATE
-#endif
 
 #ifdef USE_MAC_ACCELERATE
 #include "coreutils/VectDSPMacAccelerate.h"

@@ -28,142 +28,75 @@
  *======================================================================*/
 
 #include "renderutils/VirtualSources.h"
+#include <algorithm>
 #include <assert.h>
 #include <cstddef>
-#include <functional>
-#include <iterator>
-#include <algorithm>
 #include <iostream>
-#include <string>
-#include <iomanip>
-#include <cmath>
+#include <iterator>
 #include <vector>
 
 namespace RenderUtils {
 
 VirtualSourceTree::VirtualSourceTree(
     std::vector<VirtualSource>::size_type pSpeakerGainCount)
-    : fLeftVirtualSources(NULL), fRightVirtualSources(NULL) {
-  fRoot.fSpeakerGains.resize(pSpeakerGainCount);
-}
-
-VirtualSourceTree::~VirtualSourceTree() {
-
-  if (fLeftVirtualSources) {
-    delete fLeftVirtualSources;
-    fLeftVirtualSources = NULL;
-  }
-
-  /* search the right tree if the search interval intersects with the right tree
-   * interval  */
-
-  if (fRightVirtualSources) {
-    delete fRightVirtualSources;
-    fRightVirtualSources = NULL;
-  }
-}
+    : fSpeakerGainCount(pSpeakerGainCount) {}
 
 void VirtualSourceTree::build(
     const std::vector<VirtualSource>::const_iterator &fStart,
     const std::vector<VirtualSource>::const_iterator &fEnd) {
-  std::vector<float> temp((*fStart).fSpeakerGains.size(), 0.0f);
+  std::size_t const count = fSpeakerGainCount;
+  std::size_t const n = static_cast<std::size_t>(std::distance(fStart, fEnd));
 
-  build(fStart, fEnd, temp);
-}
+  fLeafThetaIndices.clear();
+  fLeafThetaIndices.reserve(n);
+  fPrefixGains.assign((n + 1) * count, 0.0);
 
-// The recursion follows the nested structure and is bounded by it.
-// NOLINTNEXTLINE(misc-no-recursion)
-void VirtualSourceTree::build(
-    const std::vector<VirtualSource>::const_iterator &fStart,
-    const std::vector<VirtualSource>::const_iterator &fEnd,
-    std::vector<float> &pSpeakerGains) {
+  std::size_t k = 0;
 
-  assert(pSpeakerGains.size() == (*fStart).fSpeakerGains.size());
+  for (std::vector<VirtualSource>::const_iterator i = fStart; i != fEnd;
+       i++, k++) {
+    assert((*i).fSpeakerGains.size() == count);
+    assert(fLeafThetaIndices.empty() ||
+           (*i).fThetaIndex > fLeafThetaIndices.back());
 
-  std::vector<VirtualSource>::difference_type const d =
-      std::distance(fStart, fEnd);
+    fLeafThetaIndices.push_back((*i).fThetaIndex);
 
-  if (d == 1) {
-    fRoot.fTheta = (*fStart).fTheta;
-    fRoot.fThetaIndex = (*fStart).fThetaIndex;
-    fRoot.fSpeakerGains = (*fStart).fSpeakerGains;
-    fRoot.fCount = 1;
-
-    std::transform(fRoot.fSpeakerGains.begin(), fRoot.fSpeakerGains.end(),
-                   pSpeakerGains.begin(), pSpeakerGains.begin(),
-                   std::plus<float>());
-
-  } else {
-
-    std::vector<VirtualSource>::const_iterator const mid =
-        fStart +
-        (std::vector<VirtualSource>::difference_type)std::ceil((float)d / 2.0f);
-
-    fRoot.fTheta = (*(mid - 1)).fTheta;
-    fRoot.fThetaIndex = (*(mid - 1)).fThetaIndex;
-
-    std::vector<float> tmp(pSpeakerGains.size(), 0.0f);
-
-    fLeftVirtualSources = new VirtualSourceTree((*fStart).fSpeakerGains.size());
-
-    fLeftVirtualSources->build(fStart, mid, tmp);
-
-    std::transform(tmp.begin(), tmp.end(), pSpeakerGains.begin(),
-                   pSpeakerGains.begin(), std::plus<float>());
-
-    std::fill(tmp.begin(), tmp.end(), 0.0f);
-
-    fRightVirtualSources =
-        new VirtualSourceTree((*fStart).fSpeakerGains.size());
-
-    fRightVirtualSources->build(mid, fEnd, tmp);
-
-    std::transform(tmp.begin(), tmp.end(), pSpeakerGains.begin(),
-                   pSpeakerGains.begin(), std::plus<float>());
-
-    fRoot.fSpeakerGains = pSpeakerGains;
-
-    fRoot.fCount =
-        fRightVirtualSources->fRoot.fCount + fLeftVirtualSources->fRoot.fCount;
+    for (std::size_t g = 0; g < count; g++) {
+      fPrefixGains[(k + 1) * count + g] =
+          fPrefixGains[k * count + g] +
+          static_cast<double>((*i).fSpeakerGains[g]);
+    }
   }
 }
 
-// The recursion follows the nested structure and is bounded by it.
-// NOLINTNEXTLINE(misc-no-recursion)
 int VirtualSourceTree::averageGainsOverRange(
-    int pQueryLow, int pQueryHigh, int pMin, int pMax,
-    std::vector<float> &pSpeakerGains) const {
-  /* if node, is the tree interval is within the search interval */
-  /* if leaf, is the leaf within the search interval */
+    int pQueryLow, int pQueryHigh, std::vector<float> &pSpeakerGains) const {
+  assert(pSpeakerGains.size() == fSpeakerGainCount);
 
-  if ((pQueryLow <= pMin && pQueryHigh >= pMax) ||
-      (!fLeftVirtualSources && pQueryLow <= fRoot.fThetaIndex &&
-       pQueryHigh >= fRoot.fThetaIndex)) {
-    std::transform(fRoot.fSpeakerGains.begin(), fRoot.fSpeakerGains.end(),
-                   pSpeakerGains.begin(), pSpeakerGains.begin(),
-                   std::plus<float>());
-    return fRoot.fCount;
+  std::size_t const count = fSpeakerGainCount;
+
+  std::size_t const first = static_cast<std::size_t>(
+      std::lower_bound(fLeafThetaIndices.begin(), fLeafThetaIndices.end(),
+                       pQueryLow) -
+      fLeafThetaIndices.begin());
+  std::size_t const last = static_cast<std::size_t>(
+      std::upper_bound(fLeafThetaIndices.begin(), fLeafThetaIndices.end(),
+                       pQueryHigh) -
+      fLeafThetaIndices.begin());
+
+  if (last <= first) {
+    return 0;
   }
 
-  int rslt = 0;
+  // data() rather than operator[]: with no gains per source the table is empty.
+  double const *high = fPrefixGains.data() + last * count;
+  double const *low = fPrefixGains.data() + first * count;
 
-  /* search the left tree if the search interval intersects with the left tree
-   * interval */
-
-  if (pQueryLow <= fRoot.fThetaIndex && fLeftVirtualSources) {
-    rslt += fLeftVirtualSources->averageGainsOverRange(
-        pQueryLow, pQueryHigh, pMin, fRoot.fThetaIndex, pSpeakerGains);
+  for (std::size_t g = 0; g < count; g++) {
+    pSpeakerGains[g] += static_cast<float>(high[g] - low[g]);
   }
 
-  /* search the right tree if the search interval intersects with the right tree
-   * interval */
-
-  if (pQueryHigh > fRoot.fThetaIndex && fRightVirtualSources) {
-    rslt += fRightVirtualSources->averageGainsOverRange(
-        pQueryLow, pQueryHigh, fRoot.fThetaIndex, pMax, pSpeakerGains);
-  }
-
-  return rslt;
+  return static_cast<int>(last - first);
 }
 
 std::ostream &operator<<(std::ostream &pStream,
@@ -173,49 +106,9 @@ std::ostream &operator<<(std::ostream &pStream,
        i != pSources.fLongitudes.end(); i++) {
     pStream << "Phi: " << (*i).fPhi << "| Index:" << (*i).fPhiIndex
             << "| Theta Max:" << (*i).fMaxThetaIndex << '\n';
-
-    pStream << *((*i).fVirtualSources);
-
-    pStream << '\n';
   }
 
   return pStream;
-}
-
-std::ostream &operator<<(std::ostream &os, const VirtualSourceTree &q) {
-  q.print(os);
-  return os;
-}
-
-// The recursion follows the nested structure and is bounded by it.
-// NOLINTNEXTLINE(misc-no-recursion)
-void VirtualSourceTree::print(std::ostream &os, int depth) const {
-  std::string const tabs(static_cast<std::size_t>(depth * 4), ' ');
-
-  if (!fLeftVirtualSources && !fRightVirtualSources) {
-    os << tabs << "[" << std::setw(3) << fRoot.fTheta << "/"
-       << fRoot.fThetaIndex << "]";
-  } else {
-    os << tabs << "<" << std::setw(3) << fRoot.fTheta << "/"
-       << fRoot.fThetaIndex << ">";
-  }
-
-  os << " = ";
-
-  for (std::vector<float>::const_iterator i = fRoot.fSpeakerGains.begin();
-       i != fRoot.fSpeakerGains.end(); i++) {
-    os << std::setw(3) << (*i) << " ";
-  }
-
-  os << '\n';
-
-  if (fLeftVirtualSources) {
-    fLeftVirtualSources->print(os, depth + 1);
-  }
-
-  if (fRightVirtualSources) {
-    fRightVirtualSources->print(os, depth + 1);
-  }
 }
 
 std::vector<LongitudeVirtualSources>::const_iterator
