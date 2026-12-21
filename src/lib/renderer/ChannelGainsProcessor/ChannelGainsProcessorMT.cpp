@@ -38,9 +38,6 @@
 #include "common/IABConstants.h"
 
 // Platform
-#ifdef __APPLE__
-#define USE_MAC_ACCELERATE
-#endif
 
 #ifdef USE_MAC_ACCELERATE
 // clang-tidy maps this to a private platform header instead of the public one.

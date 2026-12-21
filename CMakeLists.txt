@@ -17,6 +17,9 @@ option(IABLIB_STRICT_WARNINGS "Treat the warnings of tools/check.sh as errors" O
 set(IABLIB_SANITIZE "" CACHE STRING "Sanitizer build: empty, asan or tsan")
 # The multi-threaded renderer (IABRendererMTInterface). OFF builds the single-threaded renderer only.
 option(IAB_RENDERER_MT "Build the multi-threaded renderer (IABRendererMTInterface)" ON)
+# The vector code of the renderer on the Apple Accelerate framework (vDSP). ON by default on macOS, OFF elsewhere: the
+# portable VectDSP is used then, and the framework is neither searched for nor linked.
+option(IAB_RENDERER_ACCELERATE "Use the Apple Accelerate framework (vDSP) for the renderer's vector code" ${APPLE})
 # On the two libraries only (the tests and the sample app get the same flags from the build standard of a top-level
 # build); in a subproject build this is the only place that sets them.
 set(IABLIB_CHECK_WARNINGS "")
@@ -37,7 +40,7 @@ endif()
 
 file(GLOB_RECURSE LIB_SRC_FILES CONFIGURE_DEPENDS src/lib/*.cpp)
 
-if(NOT APPLE) 
+if(NOT IAB_RENDERER_ACCELERATE)
   list(REMOVE_ITEM LIB_SRC_FILES ${PROJECT_SOURCE_DIR}/src/lib/coreutils/VectDSPMacAccelerate.cpp)
 endif()
 
@@ -76,13 +79,14 @@ else()
   target_compile_definitions(IABLibCore PUBLIC IAB_RENDERER_MT_DISABLED)
 endif()
 
-if(APPLE)
+if(IAB_RENDERER_ACCELERATE)
   find_library(ACCEL_UNIT Accelerate)
   if (NOT ACCEL_UNIT)
     message(FATAL_ERROR "MacOS Accelerate Framework not found")
   endif()
   # By name, not by the path find_library found, so that the installed package does not hold the SDK's path.
   target_link_libraries(${PROJECT_NAME} PUBLIC "-framework Accelerate")
+  target_compile_definitions(${PROJECT_NAME} PRIVATE USE_MAC_ACCELERATE)
 endif()
 
 install(TARGETS IABLibCore ${PROJECT_NAME} EXPORT iab-rendererTargets LIBRARY DESTINATION lib ARCHIVE DESTINATION lib)
