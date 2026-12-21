@@ -29,6 +29,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <iostream>
 #include <vector>
 
@@ -41,39 +42,30 @@ struct VirtualSource {
   int fCount;
 };
 
+// The virtual sources of one longitude, as a sorted list: the theta indices of
+// the sources, and the prefix sums of their gains in double, so that a query
+// over a range of theta indices is one subtraction per gain.
 class VirtualSourceTree {
+  std::size_t fSpeakerGainCount;
 
-  void build(const std::vector<VirtualSource>::const_iterator &fStart,
-             const std::vector<VirtualSource>::const_iterator &fEnd,
-             std::vector<float> &pGains);
-
-  // The leaves in order, for averageGainsOverRange: their theta indices, and in
-  // double the sum of the gains of the leaves before each one (fPrefixGains[k *
-  // gain count], one row more than leaves).
+  // Theta indices of the sources in increasing order, and fPrefixGains[k *
+  // speaker gain count + g]: the sum of gain g over the first k sources.
   std::vector<int> fLeafThetaIndices;
   std::vector<double> fPrefixGains;
-  bool fLeavesContiguous =
-      false; // theta indices front, front + 1, ...: positions without a search
 
 public:
-  VirtualSourceTree *fLeftVirtualSources;
-  VirtualSourceTree *fRightVirtualSources;
-  VirtualSource fRoot;
-
   VirtualSourceTree(std::vector<VirtualSource>::size_type pGainCount);
-  VirtualSourceTree();
-  ~VirtualSourceTree();
 
+  // The sources must come in strictly increasing theta index order.
   void build(const std::vector<VirtualSource>::const_iterator &fStart,
              const std::vector<VirtualSource>::const_iterator &fEnd);
 
-  int averageGainsOverRange(int pLow, int pHigh, int pMin, int pMax,
-                            std::vector<float> &pGains) const;
+  // Adds the gains of the sources whose theta index is in [pQueryLow,
+  // pQueryHigh] to pSpeakerGains and returns how many there are.
+  int averageGainsOverRange(int pQueryLow, int pQueryHigh,
+                            std::vector<float> &pSpeakerGains) const;
 
-  friend std::ostream &operator<<(std::ostream &pStream,
-                                  const VirtualSourceTree &pTree);
-
-  void print(std::ostream &pStream, int pDepth = 0) const;
+  std::size_t speakerGainCount() const { return fSpeakerGainCount; }
 };
 
 struct LongitudeVirtualSources {
