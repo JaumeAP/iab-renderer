@@ -618,7 +618,6 @@ void VBAPRenderer::BuildHemisphere(
     rendererVirtualSource.fMaxThetaIndex = n - 1;
     rendererVirtualSource.fDeltaTheta = 2 * CoreUtils::kPI / (float(n));
     rendererVirtualSource.fPhi = phi;
-    rendererVirtualSource.fPhiIndex = i;
     rendererVirtualSource.fVirtualSources = vst;
 
     std::vector<RenderUtils::VirtualSource> vsv(static_cast<std::size_t>(n));
@@ -627,8 +626,6 @@ void VBAPRenderer::BuildHemisphere(
       const std::size_t jIndex = static_cast<std::size_t>(j);
       float const theta = rendererVirtualSource.fDeltaTheta * ((float)j);
 
-      vsv[jIndex].fThetaIndex = j;
-      vsv[jIndex].fTheta = theta;
       vsv[jIndex].fSpeakerGains.resize(totalSpeakerGains_.size(), 0.0f);
 
       float const x = std::sin(theta) * std::sin(phi);

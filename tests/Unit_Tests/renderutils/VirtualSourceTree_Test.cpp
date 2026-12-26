@@ -93,7 +93,6 @@ protected:
     rendererVirtualSource_->fMaxThetaIndex = n - 1;
     rendererVirtualSource_->fDeltaTheta = 2 * CoreUtils::kPI / (float(n));
     rendererVirtualSource_->fPhi = phi;
-    rendererVirtualSource_->fPhiIndex = 5;
 
     VirtualSourceTree *vst =
         new VirtualSourceTree(static_cast<size_t>(gainCount));
@@ -102,10 +101,6 @@ protected:
     std::vector<VirtualSource> vsv(static_cast<size_t>(n));
 
     for (int j = 0; j < n; j++) {
-      float const theta = rendererVirtualSource_->fDeltaTheta * ((float)j);
-
-      vsv[static_cast<size_t>(j)].fThetaIndex = j;
-      vsv[static_cast<size_t>(j)].fTheta = theta;
       vsv[static_cast<size_t>(j)].fSpeakerGains.resize(
           static_cast<size_t>(gainCount), 0.0f);
     }
@@ -201,8 +196,7 @@ void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody() {
   std::vector<float> tmp(
       rendererVirtualSource_->fVirtualSources->speakerGainCount(), 0.0f);
   int const one =
-      rendererVirtualSource_->fVirtualSources->averageGainsOverRange(0, 0,
-                                                                     tmp);
+      rendererVirtualSource_->fVirtualSources->averageGainsOverRange(0, 0, tmp);
 
   CHECK((one) == (1));
 }
@@ -227,8 +221,6 @@ void VirtualSourceTree_AverageGainsOverRange_MatchesTheSourcesSum_Test::
   for (int n = 1; n <= 70; n++) {
     std::vector<VirtualSource> sources(static_cast<size_t>(n));
     for (int j = 0; j < n; j++) {
-      sources[static_cast<size_t>(j)].fThetaIndex = j;
-      sources[static_cast<size_t>(j)].fTheta = 0.1f * static_cast<float>(j);
       sources[static_cast<size_t>(j)].fSpeakerGains.resize(
           static_cast<size_t>(gainCount));
       for (int g = 0; g < gainCount; g++) {
@@ -247,8 +239,7 @@ void VirtualSourceTree_AverageGainsOverRange_MatchesTheSourcesSum_Test::
           gains[static_cast<size_t>(g)] = 0.01f * static_cast<float>(g);
         }
 
-        int const count =
-            tree.averageGainsOverRange(low, high, gains);
+        int const count = tree.averageGainsOverRange(low, high, gains);
 
         int const first = std::max(low, 0);
         int const last = std::min(high, n - 1);
@@ -304,64 +295,10 @@ TEST_CASE("VirtualSourceTree_Test_VirtualSourceTree: "
           "AverageGainsOverRangeWithoutGains") {
   std::vector<VirtualSource> sources(3);
 
-  for (std::size_t j = 0; j < sources.size(); j++) {
-    sources[j].fThetaIndex = static_cast<int>(j);
-  }
-
   VirtualSourceTree tree(0);
   tree.build(sources.begin(), sources.end());
 
   std::vector<float> gains;
   CHECK((2) == (tree.averageGainsOverRange(1, 2, gains)));
   CHECK((3) == (tree.averageGainsOverRange(0, 2, gains)));
-}
-
-// Theta indices with gaps: a range selects the sources by their theta index,
-// not by their position in the list.
-TEST_CASE("VirtualSourceTree_Test_VirtualSourceTree: "
-          "AverageGainsOverRangeGappedThetaIndices") {
-  std::vector<int> const thetas = {0, 2, 3, 7, 9};
-  int const gainCount = 4;
-  std::vector<VirtualSource> sources(thetas.size());
-
-  for (std::size_t j = 0; j < thetas.size(); j++) {
-    sources[j].fThetaIndex = thetas[j];
-    sources[j].fTheta = 0.1f * static_cast<float>(thetas[j]);
-    sources[j].fSpeakerGains.resize(static_cast<std::size_t>(gainCount));
-    for (int g = 0; g < gainCount; g++) {
-      sources[j].fSpeakerGains[static_cast<std::size_t>(g)] =
-          0.25f * static_cast<float>(j + 1) * static_cast<float>(g + 1);
-    }
-  }
-
-  VirtualSourceTree tree(static_cast<std::size_t>(gainCount));
-  tree.build(sources.begin(), sources.end());
-
-  long mismatches = 0;
-
-  for (int low = -1; low <= 10; low++) {
-    for (int high = low - 1; high <= 10; high++) {
-      std::vector<float> gains(static_cast<std::size_t>(gainCount), 0.0f);
-      std::vector<double> expected(static_cast<std::size_t>(gainCount), 0.0);
-      int expectedCount = 0;
-
-      for (std::size_t j = 0; j < thetas.size(); j++) {
-        if (thetas[j] >= low && thetas[j] <= high) {
-          expectedCount++;
-          for (std::size_t g = 0; g < expected.size(); g++) {
-            expected[g] += sources[j].fSpeakerGains[g];
-          }
-        }
-      }
-
-      int const count = tree.averageGainsOverRange(low, high, gains);
-      mismatches += (count != expectedCount);
-
-      for (std::size_t g = 0; g < expected.size(); g++) {
-        mismatches += (std::fabs(double(gains[g]) - expected[g]) > 1e-6);
-      }
-    }
-  }
-
-  CHECK((0) == (mismatches));
 }

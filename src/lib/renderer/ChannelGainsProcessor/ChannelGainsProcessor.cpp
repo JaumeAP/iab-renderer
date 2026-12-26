@@ -35,8 +35,7 @@
 #include <cstdlib>
 #include <vector>
 
-// Platform
-
+// Defined by the CMake option IAB_RENDERER_ACCELERATE
 #ifdef USE_MAC_ACCELERATE
 #include "coreutils/VectDSPMacAccelerate.h"
 #else

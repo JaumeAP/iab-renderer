@@ -31,7 +31,6 @@
 #include <algorithm>
 #include <assert.h>
 #include <cstddef>
-#include <iostream>
 #include <iterator>
 #include <vector>
 
@@ -47,8 +46,7 @@ void VirtualSourceTree::build(
   std::size_t const count = fSpeakerGainCount;
   std::size_t const n = static_cast<std::size_t>(std::distance(fStart, fEnd));
 
-  fLeafThetaIndices.clear();
-  fLeafThetaIndices.reserve(n);
+  fSourceCount = n;
   fPrefixGains.assign((n + 1) * count, 0.0);
 
   std::size_t k = 0;
@@ -56,10 +54,6 @@ void VirtualSourceTree::build(
   for (std::vector<VirtualSource>::const_iterator i = fStart; i != fEnd;
        i++, k++) {
     assert((*i).fSpeakerGains.size() == count);
-    assert(fLeafThetaIndices.empty() ||
-           (*i).fThetaIndex > fLeafThetaIndices.back());
-
-    fLeafThetaIndices.push_back((*i).fThetaIndex);
 
     for (std::size_t g = 0; g < count; g++) {
       fPrefixGains[(k + 1) * count + g] =
@@ -75,14 +69,14 @@ int VirtualSourceTree::averageGainsOverRange(
 
   std::size_t const count = fSpeakerGainCount;
 
-  std::size_t const first = static_cast<std::size_t>(
-      std::lower_bound(fLeafThetaIndices.begin(), fLeafThetaIndices.end(),
-                       pQueryLow) -
-      fLeafThetaIndices.begin());
-  std::size_t const last = static_cast<std::size_t>(
-      std::upper_bound(fLeafThetaIndices.begin(), fLeafThetaIndices.end(),
-                       pQueryHigh) -
-      fLeafThetaIndices.begin());
+  if (pQueryLow > pQueryHigh || pQueryHigh < 0) {
+    return 0;
+  }
+
+  // The sources first to last - 1 are in the range.
+  std::size_t const first = static_cast<std::size_t>(std::max(pQueryLow, 0));
+  std::size_t const last =
+      std::min(static_cast<std::size_t>(pQueryHigh) + 1, fSourceCount);
 
   if (last <= first) {
     return 0;
@@ -97,18 +91,6 @@ int VirtualSourceTree::averageGainsOverRange(
   }
 
   return static_cast<int>(last - first);
-}
-
-std::ostream &operator<<(std::ostream &pStream,
-                         const HemisphereVirtualSources &pSources) {
-  for (std::vector<LongitudeVirtualSources>::const_iterator i =
-           pSources.fLongitudes.begin();
-       i != pSources.fLongitudes.end(); i++) {
-    pStream << "Phi: " << (*i).fPhi << "| Index:" << (*i).fPhiIndex
-            << "| Theta Max:" << (*i).fMaxThetaIndex << '\n';
-  }
-
-  return pStream;
 }
 
 std::vector<LongitudeVirtualSources>::const_iterator

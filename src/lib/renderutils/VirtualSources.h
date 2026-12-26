@@ -30,33 +30,30 @@
 #pragma once
 
 #include <cstddef>
-#include <iostream>
 #include <vector>
 
 namespace RenderUtils {
 
 struct VirtualSource {
-  int fThetaIndex;
-  float fTheta;
   std::vector<float> fSpeakerGains;
-  int fCount;
 };
 
-// The virtual sources of one longitude, as a sorted list: the theta indices of
-// the sources, and the prefix sums of their gains in double, so that a query
-// over a range of theta indices is one subtraction per gain.
+// The virtual sources of one longitude, as the prefix sums of their gains in
+// double, so that a query over a range of theta indices is one subtraction per
+// gain. The theta index of a source is its position in the list. The names of
+// the class and its query are those of the parent repository.
 class VirtualSourceTree {
   std::size_t fSpeakerGainCount;
 
-  // Theta indices of the sources in increasing order, and fPrefixGains[k *
-  // speaker gain count + g]: the sum of gain g over the first k sources.
-  std::vector<int> fLeafThetaIndices;
+  // The number of sources, and fPrefixGains[k * speaker gain count + g]: the
+  // sum of gain g over the first k sources.
+  std::size_t fSourceCount = 0;
   std::vector<double> fPrefixGains;
 
 public:
   VirtualSourceTree(std::vector<VirtualSource>::size_type pGainCount);
 
-  // The sources must come in strictly increasing theta index order.
+  // The sources come in theta index order, from 0.
   void build(const std::vector<VirtualSource>::const_iterator &fStart,
              const std::vector<VirtualSource>::const_iterator &fEnd);
 
@@ -72,7 +69,6 @@ struct LongitudeVirtualSources {
   LongitudeVirtualSources() {
     fVirtualSources = NULL;
     fPhi = 0.0f;
-    fPhiIndex = 0;
     fDeltaTheta = 0.0f;
     fMaxThetaIndex = 0;
   }
@@ -81,7 +77,6 @@ struct LongitudeVirtualSources {
 
   VirtualSourceTree *fVirtualSources;
   float fPhi;
-  int fPhiIndex;
   float fDeltaTheta;
   int fMaxThetaIndex;
 };
@@ -92,9 +87,6 @@ public:
   float fDeltaPhi;
 
   std::vector<LongitudeVirtualSources>::const_iterator end() const;
-
-  friend std::ostream &operator<<(std::ostream &pStream,
-                                  const HemisphereVirtualSources &pSources);
 
   ~HemisphereVirtualSources() {
     for (std::vector<LongitudeVirtualSources>::const_iterator i =
