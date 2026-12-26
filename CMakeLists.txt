@@ -18,7 +18,8 @@ set(IABLIB_SANITIZE "" CACHE STRING "Sanitizer build: empty, asan or tsan")
 # The multi-threaded renderer (IABRendererMTInterface). OFF builds the single-threaded renderer only.
 option(IAB_RENDERER_MT "Build the multi-threaded renderer (IABRendererMTInterface)" ON)
 # The vector code of the renderer on the Apple Accelerate framework (vDSP). ON by default on macOS, OFF elsewhere: the
-# portable VectDSP is used then, and the framework is neither searched for nor linked.
+# portable VectDSP is used then, and this option neither searches for nor links the framework (the build standard links
+# it into every target of a top-level macOS build).
 option(IAB_RENDERER_ACCELERATE "Use the Apple Accelerate framework (vDSP) for the renderer's vector code" ${APPLE})
 # On the two libraries only (the tests and the sample app get the same flags from the build standard of a top-level
 # build); in a subproject build this is the only place that sets them.
@@ -45,7 +46,7 @@ if(NOT IAB_RENDERER_ACCELERATE)
 endif()
 
 # Two libraries. IABLibCore (iab-renderer::core): the element model, parser, packer, validator, DLC, bit and byte streams
-# and wave helpers; it needs no framework. IABLib (iab-renderer::renderer): the renderers and their configuration
+# and wave helpers; its code uses no framework. IABLib (iab-renderer::renderer): the renderers and their configuration
 # (renderer/, renderutils/, the VectDSP vector code), on top of IABLibCore.
 set(LIB_CORE_SRC_FILES ${LIB_SRC_FILES})
 list(FILTER LIB_CORE_SRC_FILES EXCLUDE REGEX "/src/lib/(renderer|renderutils)/|/src/lib/coreutils/VectDSP")

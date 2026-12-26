@@ -1,4 +1,4 @@
-# The iab-renderer package. iab-renderer::core: the element model, parser, packer, validator and DLC, with no framework.
+# The iab-renderer package. iab-renderer::core: the element model, parser, packer, validator and DLC.
 # iab-renderer::renderer: the renderers and their configuration, on top of iab-renderer::core (Accelerate when built with it, POSIX threads). Both
 # carry the public headers (include/IABLib) and the library's internal headers (include/IABLib/lib, the src/lib tree).
 include(CMakeFindDependencyMacro)

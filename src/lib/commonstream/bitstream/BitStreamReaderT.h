@@ -659,7 +659,7 @@ ReturnCode BitStreamReaderT<StreamType>::read(uint8_t *oVal,
     while (buf != end) {
       uint8_t tmp = *buf;
 
-      *buf = (tmp >> bitBufferFill_) | bitBuffer_;
+      *buf = static_cast<uint8_t>((tmp >> bitBufferFill_) | bitBuffer_);
 
       bitBuffer_ = static_cast<uint8_t>(tmp << (8 - bitBufferFill_));
 
@@ -740,7 +740,7 @@ ReturnCode BitStreamReaderT<StreamType>::read(bool &oVal) {
   // Asserted: bitBufferFill_ > 0 => read bit
 
   oVal = (bitBuffer_ >> 7) != 0;
-  bitBuffer_ <<= 1;
+  bitBuffer_ = static_cast<uint8_t>(bitBuffer_ << 1);
   bitBufferFill_--;
   bitCount_++;
 
@@ -912,7 +912,7 @@ ReturnCode BitStreamReaderT<StreamType>::read_unchecked(uint32_t &oVal,
       // Reviewed exception: bitBufferFill_ is at most 8 (one byte of bit
       // buffer), so rbits is 1..8 here. The static analyzer cannot see that
       // invariant and reports shifts by 16 and 32.
-      oVal = (oVal << rbits) | (bitBuffer_ >> (8 - rbits));
+      oVal = (oVal << rbits) | static_cast<uint32_t>(bitBuffer_ >> (8 - rbits));
 #endif
       bitBuffer_ = static_cast<uint8_t>(bitBuffer_ << rbits);
       bitBufferFill_ -= static_cast<int32_t>(rbits);

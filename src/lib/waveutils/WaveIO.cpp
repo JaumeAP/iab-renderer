@@ -606,6 +606,7 @@ void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
 int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
                                     int numSamples) {
   const int nTotalBytes = numChannels * numSamples * 3;
+  // Named: inside the new expression GCC rejects it (-Wsign-conversion).
   const size_t bufferSize = static_cast<size_t>(nTotalBytes);
   char *tempBuf;
 
@@ -632,6 +633,7 @@ int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer,
                                     int numSamples) {
 
   const int nTotalBytes = numChannels * numSamples * 3;
+  // Named: inside the new expression GCC rejects it (-Wsign-conversion).
   const size_t bufferSize = static_cast<size_t>(nTotalBytes);
   char *tempBuf;
 

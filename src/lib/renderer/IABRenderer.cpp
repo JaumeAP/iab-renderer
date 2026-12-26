@@ -974,7 +974,8 @@ iabError IABRenderer::RenderIABObjectSubBlock(
       if ((spreadXYZ > 0.0f) || (spreadY > 0.0f) || (spreadZ > 0.0f)) {
         objectHasSpread = true;
       }
-    } // point source, Aperture & Divegence remain 0
+    }
+    // point source, Aperture & Divegence remain 0
 
     int32_t snapSpeakerIndex = -1;
 
@@ -2453,7 +2454,8 @@ bool IABRenderer::IsSupported(IABFrameRateType iFrameRate,
       // Disabled / blocked by default
       break;
     }
-  } // Disabled / blocked by default
+  }
+  // Disabled / blocked by default
 
   return isEnabledInCoreRenderer;
 }

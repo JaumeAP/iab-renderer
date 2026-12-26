@@ -40,7 +40,6 @@
 #include "waveutils/WaveIO.h"
 #include <fstream>
 #include <ios>
-#include <cstring>
 #include <iostream>
 #include "renderutils/IRendererConfiguration.h"
 #include <iomanip>
