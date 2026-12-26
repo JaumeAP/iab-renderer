@@ -131,7 +131,7 @@ protected:
       uint64_t const len = testStr.length();
 
       while (count < len) {
-        uint8_t testChar;
+        uint8_t testChar = 0;
         bsr->read(testChar);
         stringRead += static_cast<char>(testChar);
         count++;

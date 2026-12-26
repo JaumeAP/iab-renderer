@@ -203,8 +203,7 @@ void *MTRenderThreadWorker(void *iParam) {
           myThreadParam->threadOutputs_.output_,
           job.bedRenderParam_.iOutputChannelCount_,
           job.bedRenderParam_.iOutputSampleBufferCount_);
-    } else
-      ; // Ignore any other element types
+    } // Ignore any other element types
 
     // Decrement job count, record any error that occurred
     rendererMT->decrementJobCount(iabReturnCode);
@@ -366,8 +365,8 @@ bool IsSupported(IABFrameRateType iFrameRate, IABSampleRateType iSampleRate) {
       // Disabled / blocked by default
       break;
     }
-  } else
-    ; // Disabled / blocked by default
+  }
+  // Disabled / blocked by default
 
   return isEnabledInCoreRenderer;
 }
@@ -1134,9 +1133,9 @@ iabError IABRendererMT::RenderIABFrame(
               frameSubElements[i])); // PCM to unpack
       jobParameterCarrier_.assetDecodeParam_.iIABAudioPCM_->GetAudioDataID(
           elementAudioDataID);
-    } else
-      ; // Not adding any other elements to queues at this stage. Ensure asset
-        // are completely decoded.
+    }
+    // Not adding any other elements to queues at this stage. Ensure asset
+    // are completely decoded.
 
     if (elementAudioDataID != 0) {
       // Check if kIABMaxAudioDataElementsInFrame48000Hz (128) has been
@@ -1302,8 +1301,7 @@ iabError IABRendererMT::RenderIABFrame(
 
       // Push to job queue
       pushThreadJob();
-    } else
-      ; // Not adding anything else
+    } // Not adding anything else
   }
 
   // New batch of queue ready - the rendering queue.
@@ -1367,9 +1365,9 @@ iabError IABRendererMT::RenderIABFrame(
     // resulting in at least 2 more frames of decorr processing. with at lease 1
     // frame tailing off (hysteresis).
     decorrTailingFramesCount_ = kIABDecorrTailingFrames;
-  } else
-    ; // If no decorr object, no change to decorrTailingFramesCount_. Let it run
-      // its tailing off frames.
+  }
+  // If no decorr object, no change to decorrTailingFramesCount_. Let it run
+  // its tailing off frames.
 
   // Decorrelation processing if decorrTailingFramesCount_ > 0;
   //
@@ -1393,8 +1391,7 @@ iabError IABRendererMT::RenderIABFrame(
     // Reset iabDecorrelation_
     iabDecorrelation_->Reset();
     decorrelationInReset_ = true;
-  } else
-    ;
+  }
 
   // ** End of decorrelation processing.
 
@@ -1799,8 +1796,8 @@ iabError IABObjectSubBlockRenderer::RenderIABObjectSubBlock(
       if ((spreadXYZ > 0.0f) || (spreadY > 0.0f) || (spreadZ > 0.0f)) {
         objectHasSpread = true;
       }
-    } else
-      ; // point source, Aperture & Divegence remain 0
+    }
+    // point source, Aperture & Divegence remain 0
 
     int32_t snapSpeakerIndex = -1;
 
@@ -2234,8 +2231,7 @@ iabError IABObjectRenderer::RenderIABObject(
         // ObjectZoneDefinition19 is not supported in SDK 1.0
         // Skip for now
         continue;
-      } else
-        ; // Ignore other types of sub-elements.
+      } // Ignore other types of sub-elements.
     }
   }
 
@@ -2635,8 +2631,8 @@ iabError IABBedChannelRenderer::RenderIABChannel(
 
     // VBAP object requires an ID. Create one by combining channelID,
     // containerBedMetaID_, and then adding 0xff000000, for improved uniqueness
-    const uint32_t vbapIDforChannel =
-        channelID + (containerBedMetaID_ << 8) + 0xff000000;
+    const uint32_t vbapIDforChannel = static_cast<uint32_t>(channelID) +
+                                      (containerBedMetaID_ << 8) + 0xff000000;
 
     // Set VBAP object ID
     vbapObject_->SetId(vbapIDforChannel);
@@ -3279,7 +3275,8 @@ iabError IABBedRemapRenderer::RenderIABBedRemap(
         // channelID, parentBedMetaID, and then adding 0xff000000, for improved
         // uniqueness
         const uint32_t vbapIDforChannel =
-            destinationChannelID + (parentBedMetaID << 8) + 0xff000000;
+            static_cast<uint32_t>(destinationChannelID) +
+            (parentBedMetaID << 8) + 0xff000000;
 
         // Set VBAP object ID
         vbapObject_->SetId(vbapIDforChannel);
@@ -3526,8 +3523,7 @@ iabError IABBedRenderer::RenderIABBed(
           // Exit, return error code as-is.
           return iabReturnCode;
         }
-      } else
-        ; // Ignore other types of sub-elements.
+      } // Ignore other types of sub-elements.
     }
   }
 

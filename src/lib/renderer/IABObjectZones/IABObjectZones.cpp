@@ -532,8 +532,7 @@ void IABObjectZone9::SelectTargetSpeakers(
   } else if (iThirdPreference.size() != 0) {
     // 3rd preference
     targetSpeakers_ = iThirdPreference;
-  } else
-    ;
+  }
 
   // Get size
   numTargetSpeakers_ = static_cast<uint32_t>(targetSpeakers_.size());
