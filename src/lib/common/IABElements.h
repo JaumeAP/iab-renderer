@@ -131,9 +131,9 @@ protected:
 
   // ************
   // For packing, stream writer and working buffer for container subframe tag &
-  // length
-  StreamWriter containerHeadWriter_;
+  // length. The buffer is declared first: the writer is built on it.
   std::stringstream containerHeadBuffer_;
+  StreamWriter containerHeadWriter_;
 };
 
 /**
@@ -290,13 +290,13 @@ protected:
 
   // ************
   // For packing, stream writer and working buffer for elementID_ and
-  // elementSize_
-  StreamWriter elementHeadWriter_;
+  // elementSize_. Each buffer is declared before the writer built on it.
   std::stringstream elementHeadBuffer_;
+  StreamWriter elementHeadWriter_;
 
   // stream writer and working buffer for element payload
-  StreamWriter elementPayloadWriter_;
   std::stringstream elementPayloadBuffer_;
+  StreamWriter elementPayloadWriter_;
 
   // ************
   // For parsing, stream reader

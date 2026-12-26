@@ -306,9 +306,9 @@ void IABAudioDataPCMInterface::Delete(IABAudioDataPCMInterface *iInstance) {
 IABContainerSubFrame::IABContainerSubFrame(
     IABContainerSubFrameTagType iSubFrameTag)
     : subframeTag_(iSubFrameTag), subframeLength_(0), subframePayload_(nullptr),
-      containerHeadWriter_(containerHeadBuffer_),
       containerHeadBuffer_(std::stringstream::in | std::stringstream::out |
-                           std::stringstream::binary) {}
+                           std::stringstream::binary),
+      containerHeadWriter_(containerHeadBuffer_) {}
 
 // Destructor implementation
 IABContainerSubFrame::~IABContainerSubFrame() {
@@ -465,8 +465,7 @@ iabError IABPreamble::Serialize(std::ostream &outStream) {
     containerHeadBuffer_.str("");
 
     return kIABGeneralError;
-  } else
-    ;
+  }
 
   // Output ...
   outStream << containerHeadBuffer_.rdbuf();
@@ -552,13 +551,12 @@ iabError IABPreamble::DeSerialize(StreamReader &streamReader) {
 // Constructor implementation
 IABElement::IABElement(IABElementIDType iElementID)
     : elementID_(iElementID), elementSize_(0), packingEnable_(1),
-      elementHeadWriter_(elementHeadBuffer_),
       elementHeadBuffer_(std::stringstream::in | std::stringstream::out |
                          std::stringstream::binary),
-      elementPayloadWriter_(elementPayloadBuffer_),
+      elementHeadWriter_(elementHeadBuffer_),
       elementPayloadBuffer_(std::stringstream::in | std::stringstream::out |
                             std::stringstream::binary),
-      elementReader_(nullptr) {}
+      elementPayloadWriter_(elementPayloadBuffer_), elementReader_(nullptr) {}
 
 // Destructor implementation
 IABElement::~IABElement() {
@@ -8659,22 +8657,22 @@ iabError IABAudioDataPCM::PackMonoSamplesToPCM(const int32_t *iSamples,
   // 24-bit packing
   if (bitDepthCode_ == kIABBitDepth_24Bit) {
     for (uint32_t i = 0; i < iSampleCount; i++) {
-      *(packDestination++) =
-          (*packSourceSample >> 8) & 0x000000FF; // 1st: LSB of 24-bit sample
-      *(packDestination++) =
-          (*packSourceSample >> 16) & 0x000000FF; // mid byte of 24-bit sample
-      *(packDestination++) =
-          (*packSourceSample >> 24) & 0x000000FF; // last: MSB of 24-bit sample
+      *(packDestination++) = static_cast<uint8_t>(
+          (*packSourceSample >> 8) & 0x000000FF); // 1st: LSB of 24-bit sample
+      *(packDestination++) = static_cast<uint8_t>(
+          (*packSourceSample >> 16) & 0x000000FF); // mid byte of 24-bit sample
+      *(packDestination++) = static_cast<uint8_t>(
+          (*packSourceSample >> 24) & 0x000000FF); // last: MSB of 24-bit sample
 
       packSourceSample++; // Next PCM sample
     }
   } else if (bitDepthCode_ == kIABBitDepth_16Bit) {
     // 16-bit
     for (uint32_t i = 0; i < iSampleCount; i++) {
-      *(packDestination++) =
-          (*packSourceSample >> 16) & 0x000000FF; // 1st: LSB of 16-bit sample
-      *(packDestination++) =
-          (*packSourceSample >> 24) & 0x000000FF; // last: MSB of 16-bit sample
+      *(packDestination++) = static_cast<uint8_t>(
+          (*packSourceSample >> 16) & 0x000000FF); // 1st: LSB of 16-bit sample
+      *(packDestination++) = static_cast<uint8_t>(
+          (*packSourceSample >> 24) & 0x000000FF); // last: MSB of 16-bit sample
 
       packSourceSample++; // Next PCM sample
     }

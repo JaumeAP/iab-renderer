@@ -190,8 +190,7 @@ bool RenderIABToFiles::CreateOutputFilesForSpeakers(
     originatorStringStream << "Xperi ProAudio IAB-renderer-example";
     originatorString = originatorStringStream.str();
 
-    strncpy(pWav->bext_data.Originator, originatorString.c_str(),
-            sizeof(pWav->bext_data.Originator));
+    setBextField(pWav->bext_data.Originator, originatorString);
 
     std::string originatorRefString;
     std::ostringstream originatorRefStringStream;
@@ -200,8 +199,7 @@ bool RenderIABToFiles::CreateOutputFilesForSpeakers(
 
     originatorRefString = originatorRefStringStream.str();
 
-    strncpy(pWav->bext_data.OriginatorReference, originatorRefString.c_str(),
-            sizeof(pWav->bext_data.OriginatorReference));
+    setBextField(pWav->bext_data.OriginatorReference, originatorRefString);
 
 #endif // if defined(BROADCAST_WAVE)
 

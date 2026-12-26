@@ -31,6 +31,8 @@
 #define WAVEIO_H_
 
 #include <fstream>
+#include <cstddef>
+#include <cstring>
 #include <ctime>
 #include <iostream>
 #include <sstream>
@@ -158,6 +160,14 @@ struct BEXT_data {
   //	char CodingHistory[];
   //// = ?,  ASCII : History coding
 };
+
+// Fills a text field of BEXT_data: padded with zeros, and with no terminating
+// zero when the text takes the whole field, as EBU Tech 3285 defines it.
+template <std::size_t N>
+void setBextField(char (&field)[N], const std::string &text) {
+  std::memset(field, 0, N);
+  text.copy(field, N);
+}
 
 #endif
 

@@ -260,7 +260,7 @@ static const int32_t num_patches = 51;
  */
 
 /* Inverse of the pyra-mesa patch basis matrix in the MDA coordinate system */
-static float mda_inv_basis_table[num_patches][3][3] = {
+static const float mda_inv_basis_table[num_patches][3][3] = {
     {/* Patch 1 with vertices 1, 2, 3*/
      {-1.09909068247f, -1.65493920761f, 3.27723797183f},
      {0.897403784218f, -3.96422776217f, 2.36173681565f},
@@ -467,7 +467,7 @@ static float mda_inv_basis_table[num_patches][3][3] = {
      {-1.00422337113e-10f, 2.79169939096f, -2.60645074564f}}};
 
 /* Pyra-mesa patch basis matrix in the IAB coordinate system */
-static float iab_basis_table[num_patches][3][3] = {
+static const float iab_basis_table[num_patches][3][3] = {
     {/* Patch 1 with vertices 1, 2, 3*/
      {1.00000000000f, -1.00000000000f, 1.00000000000f},
      {1.00000000000f, -1.00000000000f, 0.500000000000f},

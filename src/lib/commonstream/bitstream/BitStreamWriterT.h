@@ -501,7 +501,8 @@ ReturnCode BitStreamWriterT<StreamType>::write_unchecked(uint32_t iVal,
     // If there are no extra bits to write,
     // we use all 8 bits
     //
-    bitBuffer_ |= bits >> (24 + bitBufferFill_);
+    bitBuffer_ =
+        static_cast<uint8_t>(bitBuffer_ | (bits >> (24 + bitBufferFill_)));
 
     if (pBitsLeft + bitBufferFill_ >= 8) {
       // Write a single byte/8-bits

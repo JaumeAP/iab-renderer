@@ -72,7 +72,7 @@ protected:
     if (inputStream.good()) {
       BitStreamReaderT<std::ifstream> bsr(inputStream);
 
-      bool bit;
+      bool bit = false;
       peek(bsr, bit);
 
       // first bit of file is 1

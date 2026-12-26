@@ -905,7 +905,7 @@ ReturnCode BitStreamReaderT<StreamType>::read_unchecked(uint32_t &oVal,
     uint32_t rbits = (currentBit > bitBufferFill_)
                          ? static_cast<uint32_t>(bitBufferFill_)
                          : currentBit;
-    currentBit -= rbits;
+    currentBit = static_cast<uint8_t>(currentBit - rbits);
 
     if (rbits > 0) {
 #ifndef __clang_analyzer__
@@ -915,7 +915,7 @@ ReturnCode BitStreamReaderT<StreamType>::read_unchecked(uint32_t &oVal,
       oVal = (oVal << rbits) | (bitBuffer_ >> (8 - rbits));
 #endif
       bitBuffer_ = static_cast<uint8_t>(bitBuffer_ << rbits);
-      bitBufferFill_ -= rbits;
+      bitBufferFill_ -= static_cast<int32_t>(rbits);
       bitCount_ += rbits;
     }
 

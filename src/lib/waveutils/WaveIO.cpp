@@ -399,10 +399,16 @@ typedef struct tagSNDHEAD {
 } // namespace
 /// \endcond
 
-#define wavhelp_groupID 'FFIR'
-#define wavhelp_riffType 'EVAW'
-#define wavhelp_formatID ' tmf'
-#define wavhelp_dataID 'atad'
+namespace {
+// A chunk identifier as a little-endian integer read from the file gives it.
+constexpr int chunkIdOf(char a, char b, char c, char d) {
+  return (d << 24) | (c << 16) | (b << 8) | a;
+}
+constexpr int wavhelp_groupID = chunkIdOf('R', 'I', 'F', 'F');
+constexpr int wavhelp_riffType = chunkIdOf('W', 'A', 'V', 'E');
+constexpr int wavhelp_formatID = chunkIdOf('f', 'm', 't', ' ');
+constexpr int wavhelp_dataID = chunkIdOf('d', 'a', 't', 'a');
+} // namespace
 
 // This is a _very_ simple parser that works best with the standard 44-byte
 // header
@@ -600,9 +606,10 @@ void Int24_To_Float32(void *destinationBuffer, const void *sourceBuffer,
 int WAVFile::readWavSamplesFromFile(int numChannels, float *sampleBuffer,
                                     int numSamples) {
   const int nTotalBytes = numChannels * numSamples * 3;
+  const size_t bufferSize = static_cast<size_t>(nTotalBytes);
   char *tempBuf;
 
-  tempBuf = new char[static_cast<size_t>(nTotalBytes)];
+  tempBuf = new char[bufferSize];
 
   std::streamsize br;
 
@@ -625,9 +632,10 @@ int WAVFile::readWavSamplesFromFile(int numChannels, int *sampleBuffer,
                                     int numSamples) {
 
   const int nTotalBytes = numChannels * numSamples * 3;
+  const size_t bufferSize = static_cast<size_t>(nTotalBytes);
   char *tempBuf;
 
-  tempBuf = new char[static_cast<size_t>(nTotalBytes)];
+  tempBuf = new char[bufferSize];
 
   std::streamsize br;
 
@@ -698,8 +706,7 @@ void WAVFile::initBextData() {
 
   timeString = timeStringStream.str();
 
-  std::strncpy(bext_data.OriginationTime, timeString.c_str(),
-               sizeof(bext_data.OriginationTime));
+  setBextField(bext_data.OriginationTime, timeString);
   //	bext_data.OriginationTime[sizeof(bext_data.OriginationTime) - 1] = 0;
   //// full 8 char needed to represent time
 
@@ -720,8 +727,7 @@ void WAVFile::initBextData() {
 
   dateString = dateStringStream.str();
 
-  std::strncpy(bext_data.OriginationDate, dateString.c_str(),
-               sizeof(bext_data.OriginationDate));
+  setBextField(bext_data.OriginationDate, dateString);
   //	bext_data.OriginationDate[sizeof(bext_data.OriginationDate) - 1] = 0;
   //// full 10 char needed to represent date
 

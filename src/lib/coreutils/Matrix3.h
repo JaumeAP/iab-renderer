@@ -38,7 +38,7 @@ class Matrix3 {
 public:
   Matrix3() {}
 
-  Matrix3(float m0[3][3]) { memcpy(m, m0, sizeof(m)); }
+  Matrix3(const float m0[3][3]) { memcpy(m, m0, sizeof(m)); }
 
   Matrix3(Vector3 v1, Vector3 v2, Vector3 v3) {
     m[0][0] = v1.getX();
