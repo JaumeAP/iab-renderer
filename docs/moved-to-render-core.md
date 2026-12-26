@@ -10,7 +10,8 @@ longer exists: they are also in the history of `main`, at commit 180e7ad (the
 tag `v-180e7ad-macos-arm64`), the last `main` that had them.
 
 The multi-threaded renderer stays, behind the CMake option `IAB_RENDERER_MT`
-(ON by default; OFF builds the single-threaded renderer only).
+(ON by default; OFF builds the single-threaded renderer only). The Apple
+Accelerate code is behind `IAB_RENDERER_ACCELERATE` (ON by default on macOS).
 
 ## Back on main
 
@@ -27,6 +28,7 @@ Restored after the removal, so they are no longer only in the history:
    2. the flat downmix table (`DownmixEntry`, `downmixEntries_`);
    3. the reused working buffers of `RenderExtent` and `RenderHemisphere`
       (`extentGains_`, `hemisphereGains_`).
+5. `VirtualSources`: prefix sums of the gains for the averaged ranges.
 
 ## Not on main
 
@@ -42,10 +44,9 @@ Features, in the history at 180e7ad:
 Performance, in the history at 180e7ad, checked one by one against the code of
 `main`:
 
-1. `VirtualSources`: prefix sums of the leaf gains for the averaged ranges.
-2. `IABInterior`: the extended sources are reused instead of rebuilt (`main`
+1. `IABInterior`: the extended sources are reused instead of rebuilt (`main`
    clears the vector and pushes back on every sub-block).
-3. `IABRendererMT`:
+2. `IABRendererMT`:
    1. each thread clears its own VBAP cache (`main` clears them from the
       calling thread, only above `MAX_VBAP_CACHE_SIZE`);
    2. one `IABTransform` per sub-block renderer (`main` builds a local one on

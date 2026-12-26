@@ -45,7 +45,9 @@ def main(argv: list[str]) -> None:
     args = parser.parse_args(argv)
     scratch = os.path.abspath(args.scratch)
 
-    flags = [*inc.LANGUAGE_FLAGS, "-isysroot", inc.SDK, *inc.INCLUDE_FLAGS, *inc.WARNING_FLAGS]
+    # USE_MAC_ACCELERATE: the code of the default macOS build (CMake option IAB_RENDERER_ACCELERATE).
+    flags = [*inc.LANGUAGE_FLAGS, "-isysroot", inc.SDK, *inc.INCLUDE_FLAGS, *inc.WARNING_FLAGS,
+             "-DUSE_MAC_ACCELERATE"]
     # Results are reused only under the same flags and compiler; a change re-analyses every source.
     stamp = os.path.join(scratch, "analyze", "flags.txt")
     flags_text = " ".join(flags) + "\n" + inc.TOOLCHAIN + "\n"

@@ -93,7 +93,6 @@ protected:
     rendererVirtualSource_->fMaxThetaIndex = n - 1;
     rendererVirtualSource_->fDeltaTheta = 2 * CoreUtils::kPI / (float(n));
     rendererVirtualSource_->fPhi = phi;
-    rendererVirtualSource_->fPhiIndex = 5;
 
     VirtualSourceTree *vst =
         new VirtualSourceTree(static_cast<size_t>(gainCount));
@@ -102,10 +101,6 @@ protected:
     std::vector<VirtualSource> vsv(static_cast<size_t>(n));
 
     for (int j = 0; j < n; j++) {
-      float const theta = rendererVirtualSource_->fDeltaTheta * ((float)j);
-
-      vsv[static_cast<size_t>(j)].fThetaIndex = j;
-      vsv[static_cast<size_t>(j)].fTheta = theta;
       vsv[static_cast<size_t>(j)].fSpeakerGains.resize(
           static_cast<size_t>(gainCount), 0.0f);
     }
@@ -148,19 +143,15 @@ public:
 } // namespace
 void VirtualSourcesTreeTest_AverageGainsOverRangeAll_Test::TestBody() {
   std::vector<float> tmp(
-      rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
-      0.0f);
+      rendererVirtualSource_->fVirtualSources->speakerGainCount(), 0.0f);
   int const one =
       rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
-          0, rendererVirtualSource_->fMaxThetaIndex, 0,
-          rendererVirtualSource_->fMaxThetaIndex, tmp);
+          0, rendererVirtualSource_->fMaxThetaIndex, tmp);
   int two = rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
-      0, rendererVirtualSource_->fMaxThetaIndex / 2, 0,
-      rendererVirtualSource_->fMaxThetaIndex, tmp);
+      0, rendererVirtualSource_->fMaxThetaIndex / 2, tmp);
 
   two += rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
       rendererVirtualSource_->fMaxThetaIndex / 2 + 1,
-      rendererVirtualSource_->fMaxThetaIndex, 0,
       rendererVirtualSource_->fMaxThetaIndex, tmp);
 
   CHECK((one) == (two));
@@ -180,12 +171,10 @@ public:
 } // namespace
 void VirtualSourcesTreeTest_AverageGainsOverRangeOneTop_Test::TestBody() {
   std::vector<float> tmp(
-      rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
-      0.0f);
+      rendererVirtualSource_->fVirtualSources->speakerGainCount(), 0.0f);
   int const one =
       rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
           rendererVirtualSource_->fMaxThetaIndex,
-          rendererVirtualSource_->fMaxThetaIndex, 0,
           rendererVirtualSource_->fMaxThetaIndex, tmp);
 
   CHECK((one) == (1));
@@ -205,11 +194,9 @@ public:
 } // namespace
 void VirtualSourcesTreeTest_AverageGainsOverRangeOneBottom_Test::TestBody() {
   std::vector<float> tmp(
-      rendererVirtualSource_->fVirtualSources->fRoot.fSpeakerGains.size(),
-      0.0f);
+      rendererVirtualSource_->fVirtualSources->speakerGainCount(), 0.0f);
   int const one =
-      rendererVirtualSource_->fVirtualSources->averageGainsOverRange(
-          0, 0, 0, rendererVirtualSource_->fMaxThetaIndex, tmp);
+      rendererVirtualSource_->fVirtualSources->averageGainsOverRange(0, 0, tmp);
 
   CHECK((one) == (1));
 }
@@ -234,8 +221,6 @@ void VirtualSourceTree_AverageGainsOverRange_MatchesTheSourcesSum_Test::
   for (int n = 1; n <= 70; n++) {
     std::vector<VirtualSource> sources(static_cast<size_t>(n));
     for (int j = 0; j < n; j++) {
-      sources[static_cast<size_t>(j)].fThetaIndex = j;
-      sources[static_cast<size_t>(j)].fTheta = 0.1f * static_cast<float>(j);
       sources[static_cast<size_t>(j)].fSpeakerGains.resize(
           static_cast<size_t>(gainCount));
       for (int g = 0; g < gainCount; g++) {
@@ -254,8 +239,7 @@ void VirtualSourceTree_AverageGainsOverRange_MatchesTheSourcesSum_Test::
           gains[static_cast<size_t>(g)] = 0.01f * static_cast<float>(g);
         }
 
-        int const count =
-            tree.averageGainsOverRange(low, high, 0, n - 1, gains);
+        int const count = tree.averageGainsOverRange(low, high, gains);
 
         int const first = std::max(low, 0);
         int const last = std::min(high, n - 1);
@@ -304,4 +288,17 @@ TEST_CASE("VirtualSourceTree_Test_VirtualSourceTree: "
           "AverageGainsOverRangeMatchesTheSourcesSum") {
   VirtualSourceTree_AverageGainsOverRange_MatchesTheSourcesSum_Test aTest;
   aTest.Run();
+}
+
+// No gains per source: the query counts the sources in range and adds nothing.
+TEST_CASE("VirtualSourceTree_Test_VirtualSourceTree: "
+          "AverageGainsOverRangeWithoutGains") {
+  std::vector<VirtualSource> sources(3);
+
+  VirtualSourceTree tree(0);
+  tree.build(sources.begin(), sources.end());
+
+  std::vector<float> gains;
+  CHECK((2) == (tree.averageGainsOverRange(1, 2, gains)));
+  CHECK((3) == (tree.averageGainsOverRange(0, 2, gains)));
 }

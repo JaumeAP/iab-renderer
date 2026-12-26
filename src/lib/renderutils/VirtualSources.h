@@ -29,50 +29,46 @@
 
 #pragma once
 
-#include <iostream>
+#include <cstddef>
 #include <vector>
 
 namespace RenderUtils {
 
 struct VirtualSource {
-  int fThetaIndex;
-  float fTheta;
   std::vector<float> fSpeakerGains;
-  int fCount;
 };
 
+// The virtual sources of one longitude, as the prefix sums of their gains in
+// double, so that a query over a range of theta indices is one subtraction per
+// gain. The theta index of a source is its position in the list. The names of
+// the class and its query are those of the parent repository.
 class VirtualSourceTree {
+  std::size_t fSpeakerGainCount;
 
-  void build(const std::vector<VirtualSource>::const_iterator &fStart,
-             const std::vector<VirtualSource>::const_iterator &fEnd,
-             std::vector<float> &pGains);
+  // The number of sources, and fPrefixGains[k * speaker gain count + g]: the
+  // sum of gain g over the first k sources.
+  std::size_t fSourceCount = 0;
+  std::vector<double> fPrefixGains;
 
 public:
-  VirtualSourceTree *fLeftVirtualSources;
-  VirtualSourceTree *fRightVirtualSources;
-  VirtualSource fRoot;
-
   VirtualSourceTree(std::vector<VirtualSource>::size_type pGainCount);
-  VirtualSourceTree();
-  ~VirtualSourceTree();
 
+  // The sources come in theta index order, from 0.
   void build(const std::vector<VirtualSource>::const_iterator &fStart,
              const std::vector<VirtualSource>::const_iterator &fEnd);
 
-  int averageGainsOverRange(int pLow, int pHigh, int pMin, int pMax,
-                            std::vector<float> &pGains) const;
+  // Adds the gains of the sources whose theta index is in [pQueryLow,
+  // pQueryHigh] to pSpeakerGains and returns how many there are.
+  int averageGainsOverRange(int pQueryLow, int pQueryHigh,
+                            std::vector<float> &pSpeakerGains) const;
 
-  friend std::ostream &operator<<(std::ostream &pStream,
-                                  const VirtualSourceTree &pTree);
-
-  void print(std::ostream &pStream, int pDepth = 0) const;
+  std::size_t speakerGainCount() const { return fSpeakerGainCount; }
 };
 
 struct LongitudeVirtualSources {
   LongitudeVirtualSources() {
     fVirtualSources = NULL;
     fPhi = 0.0f;
-    fPhiIndex = 0;
     fDeltaTheta = 0.0f;
     fMaxThetaIndex = 0;
   }
@@ -81,7 +77,6 @@ struct LongitudeVirtualSources {
 
   VirtualSourceTree *fVirtualSources;
   float fPhi;
-  int fPhiIndex;
   float fDeltaTheta;
   int fMaxThetaIndex;
 };
@@ -92,9 +87,6 @@ public:
   float fDeltaPhi;
 
   std::vector<LongitudeVirtualSources>::const_iterator end() const;
-
-  friend std::ostream &operator<<(std::ostream &pStream,
-                                  const HemisphereVirtualSources &pSources);
 
   ~HemisphereVirtualSources() {
     for (std::vector<LongitudeVirtualSources>::const_iterator i =

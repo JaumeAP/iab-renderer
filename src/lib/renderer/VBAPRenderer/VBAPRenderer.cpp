@@ -618,7 +618,6 @@ void VBAPRenderer::BuildHemisphere(
     rendererVirtualSource.fMaxThetaIndex = n - 1;
     rendererVirtualSource.fDeltaTheta = 2 * CoreUtils::kPI / (float(n));
     rendererVirtualSource.fPhi = phi;
-    rendererVirtualSource.fPhiIndex = i;
     rendererVirtualSource.fVirtualSources = vst;
 
     std::vector<RenderUtils::VirtualSource> vsv(static_cast<std::size_t>(n));
@@ -627,8 +626,6 @@ void VBAPRenderer::BuildHemisphere(
       const std::size_t jIndex = static_cast<std::size_t>(j);
       float const theta = rendererVirtualSource.fDeltaTheta * ((float)j);
 
-      vsv[jIndex].fThetaIndex = j;
-      vsv[jIndex].fTheta = theta;
       vsv[jIndex].fSpeakerGains.resize(totalSpeakerGains_.size(), 0.0f);
 
       float const x = std::sin(theta) * std::sin(phi);
@@ -780,22 +777,20 @@ vbapError VBAPRenderer::RenderHemisphere(
 
       if (thetamax_i > (*iter).fMaxThetaIndex) {
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            0, thetamax_i - (*iter).fMaxThetaIndex - 1, 0,
-            (*iter).fMaxThetaIndex, tmpSpeakerGains);
+            0, thetamax_i - (*iter).fMaxThetaIndex - 1, tmpSpeakerGains);
 
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            thetamin_i, (*iter).fMaxThetaIndex, 0, (*iter).fMaxThetaIndex,
-            tmpSpeakerGains);
+            thetamin_i, (*iter).fMaxThetaIndex, tmpSpeakerGains);
       } else if (thetamin_i < 0) {
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            0, thetamax_i, 0, (*iter).fMaxThetaIndex, tmpSpeakerGains);
+            0, thetamax_i, tmpSpeakerGains);
 
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            (*iter).fMaxThetaIndex + thetamin_i + 1, (*iter).fMaxThetaIndex, 0,
-            (*iter).fMaxThetaIndex, tmpSpeakerGains);
+            (*iter).fMaxThetaIndex + thetamin_i + 1, (*iter).fMaxThetaIndex,
+            tmpSpeakerGains);
       } else {
         oFoundSources += (*iter).fVirtualSources->averageGainsOverRange(
-            thetamin_i, thetamax_i, 0, (*iter).fMaxThetaIndex, tmpSpeakerGains);
+            thetamin_i, thetamax_i, tmpSpeakerGains);
       }
 
       std::transform(tmpSpeakerGains.begin(), tmpSpeakerGains.end(),

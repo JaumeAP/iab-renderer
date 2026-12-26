@@ -66,11 +66,7 @@
 #include "renderutils/RenderSpeaker.h"
 #include "renderer/VBAPRenderer/VBAPRendererErrors.h"
 
-// Platform
-#ifdef __APPLE__
-#define USE_MAC_ACCELERATE
-#endif
-
+// Defined by the CMake option IAB_RENDERER_ACCELERATE
 #ifdef USE_MAC_ACCELERATE
 #include "coreutils/VectDSPMacAccelerate.h"
 #else
