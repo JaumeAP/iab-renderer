@@ -41,12 +41,6 @@ namespace dlc
 		frameSize_ = 2000;
 		numDLCSubBlocks_ = 10;
 		subBlockSize_ = 200;
-
-		// Initialize lpfDelayline_ to 0
-		std::fill(lpfDelayline_, (lpfDelayline_ + kDLCMaxFrameSize96k + kDLCLPF96kFiltOrder), 0);
-
-		// Init delayBuffer96k_ to 0
-		std::fill(delayBuffer96k_, (delayBuffer96k_ + kDLCTotal96kFiltGrpDelay), 0);
 	}
 
 	// Destructor
@@ -56,10 +50,6 @@ namespace dlc
 
 	SimpleEncoder::StatusCode SimpleEncoder::setup(SampleRate iSampleRate, FrameRate iFrameRate)
 	{
-		// Reset/clear delay buffers
-		std::fill(lpfDelayline_, (lpfDelayline_ + kDLCMaxFrameSize96k + kDLCLPF96kFiltOrder), 0);
-		std::fill(delayBuffer96k_, (delayBuffer96k_ + kDLCTotal96kFiltGrpDelay), 0);
-
 		/* The following computes the 48 kHz sub block length based on the permitted frame size (in samples),
 		* according to ST 2098-2.
 		*/
@@ -246,18 +236,18 @@ namespace dlc
 		// In the case of 96k, it is half of subBlockSize_
 		uint32_t subBlockSize48k = subBlockSize_;
 
-		// For 96k encoding, split 96k into base band and extension (upper) band. This processing 
-		// involves data delay, frame alignment
+		// For 96k encoding, split 96k into base band and extension (upper) band. The decoder
+		// adds the two, so the frame decodes to its own samples, undelayed.
 		//
-		int32_t delayed96k[kDLCMaxFrameSize96k];
+		int32_t extension96k[kDLCMaxFrameSize96k];
 
 		int32_t lpfOutput96kInt[kDLCMaxFrameSize96k];						// int32_t output buffer for LPF filter
 		int32_t lpfOutput48kInt[kDLCMaxFrameSize48k];
 
 		int32_t upSampled96kInt[kDLCMaxFrameSize96k];
 
-		// init 96k sample pointer to delayed96k
-		const int32_t* inputSample96k = &delayed96k[0];
+		// init 96k sample pointer to extension96k
+		const int32_t* inputSample96k = &extension96k[0];
 
 		// Run 96k pre-processing only when iSampleRateCode is 96k
 		if (iSampleRateCode == eSampleRate_96000)
@@ -265,7 +255,8 @@ namespace dlc
 			// 48k block size is half of subBlockSize_ for 96k encoding
 			subBlockSize48k = subBlockSize_ >> 1;
 
-			// LPF filtering 96k sample to band limit to below ~23kHz (anti-aliasing)
+			// LPF filtering 96k sample to band limit to below ~23kHz (anti-aliasing),
+			// ahead by the delay of the decoder's interpolator
 			lpfFilter96k(shiftedInputSamplesInt, frameSize_, eSampleRate_96000, lpfOutput96kInt);
 
 			// Down sample by 2 to 48k, output in integer format
@@ -277,14 +268,10 @@ namespace dlc
 			// For extension band, upsampling by 2, baseband samples back to 96k
 			upSampling48kTo96k(lpfOutput48kInt, upSampled96kInt);
 
-			// Delay 96k integer sample by corresponding delay = (LPF + UpSampling) processing delay
-			delayPCM96k(shiftedInputSamplesInt, frameSize_, delayed96k);
-
-			// Calculate difference between delayed 96k and upsampled base band
-			// Samples already time-aligned to minimize sample difference values
+			// The extension band is what the upsampled base band leaves of the input
 			for (uint32_t i = 0; i < frameSize_; i++)
 			{
-				delayed96k[i] -= upSampled96kInt[i];
+				extension96k[i] = shiftedInputSamplesInt[i] - upSampled96kInt[i];
 			}
 		}
 
@@ -383,8 +370,6 @@ namespace dlc
 
 	SimpleEncoder::StatusCode SimpleEncoder::lpfFilter96k(int32_t * iSamples, uint32_t iSampleCount, SampleRate iSampleRateCode, int32_t * oSamples)
 	{
-		int32_t i, k;
-
 		if (iSamples == NULL || iSampleCount == 0 || oSamples == NULL)
 		{
 			return StatusCode_FATAL_ERROR;
@@ -397,22 +382,22 @@ namespace dlc
 			return StatusCode_FATAL_ERROR;
 		}
 
-		// Copy input into delay line for convolution/filtering
-		// Note the sequence of samples is reversed in lpfDelayline_
-		for (i = 0; i < static_cast<int32_t>(frameSize_); i++)
-		{
-			lpfDelayline_[frameSize_ - i - 1] = iSamples[i];
-		}
+		const int32_t lastSample = static_cast<int32_t>(frameSize_) - 1;
+		const int32_t filterLength = static_cast<int32_t>(kDLCLPF96kFiltOrder) + 1;
 
 		// Filter a frame/block (frameSize_) of samples
-		// 64-bit accumulator
-		int64_t accumulator = 0;
-		for (i = 0; i < static_cast<int32_t>(frameSize_); i++)
+		for (int32_t i = 0; i <= lastSample; i++)
 		{
-			accumulator = 0;
-			for (k = 0; k < (kDLCLPF96kFiltOrder + 1); k++)
+			// The filter is centred on the sample kDLCInterpFiltGrpDelay ahead. The frame's first and
+			// last samples stand for those outside of the frame.
+			const int32_t first = i + static_cast<int32_t>(kDLCInterpFiltGrpDelay) - static_cast<int32_t>(kDLCLPF96kFiltGrpDelay);
+
+			// 64-bit accumulator
+			int64_t accumulator = 0;
+			for (int32_t k = 0; k < filterLength; k++)
 			{
-				accumulator += LowPassFilterCoeffs[k] * lpfDelayline_[(frameSize_ - 1 - i) + k];
+				const int32_t sample = std::max(0, std::min(first + k, lastSample));
+				accumulator += LowPassFilterCoeffs[k] * iSamples[sample];
 			}
 
 			// Saving to output buffer
@@ -421,54 +406,6 @@ namespace dlc
 			// Scaling down = (>> kDLCLPFCoeffIntBitLength)
 			//
 			oSamples[i] = static_cast<int32_t>(accumulator >> kDLCLPFCoeffIntBitLength);
-		}
-
-		// Shift samples in lpfDelayline_. Leave 1st frameSize_ free and prepare
-		// for next interation
-		for (i = (kDLCLPF96kFiltOrder - 1); i >= 0; i--)
-		{
-			lpfDelayline_[i + frameSize_] = lpfDelayline_[i];
-		}
-
-		return StatusCode_OK;
-	}
-
-	SimpleEncoder::StatusCode SimpleEncoder::delayPCM96k(const int32_t * iSamples, uint32_t iSampleCount, int32_t * oSamples)
-	{
-		int32_t i;
-
-		int32_t swapBuffer[kDLCTotal96kFiltGrpDelay];
-
-		if (iSamples == NULL || iSampleCount == 0 || oSamples == NULL
-			|| (iSampleCount != frameSize_))
-		{
-			return StatusCode_FATAL_ERROR;
-		}
-
-		// Bypass but with delay = LowPassFilterCoeffs delay + upsampling delay
-		// ** Dev note: implemented such that method can be called for in-place processing if necessary.
-
-		// Copy input samples that are delayed to next frame to swapBuffer
-		for (i = 0; i < kDLCTotal96kFiltGrpDelay; i++)
-		{
-			swapBuffer[i] = iSamples[i + frameSize_ - kDLCTotal96kFiltGrpDelay];
-		}
-
-		// Copy (frameSize_ - kDLCTotal96kFiltGrpDelay) delayed samples to output
-		// This must be done  first before copy in samples delayed from last frame from
-		// delayBuffer96k_ below
-		for (i = frameSize_ - 1; i >= kDLCTotal96kFiltGrpDelay; i--)
-		{
-			oSamples[i] = iSamples[i - kDLCTotal96kFiltGrpDelay];
-		}
-
-		// Copy in samples delayed from last frame from delayBuffer96k_
-		// These are placed before the delayed samples from current frame
-		// Also copy samples in swapBuffer to delayBuffer96k_ (swapping)
-		for (i = 0; i < kDLCTotal96kFiltGrpDelay; i++)
-		{
-			oSamples[i] = delayBuffer96k_[i];
-			delayBuffer96k_[i] = swapBuffer[i];
 		}
 
 		return StatusCode_OK;

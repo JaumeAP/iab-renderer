@@ -172,7 +172,7 @@ namespace dlc
 	// 96k LPF filter order 
 	static const uint32_t kDLCLPF96kFiltOrder = 128;
 
-	// Interpolator filter group delay 
+	// 96k LPF filter group delay
 	static const uint32_t kDLCLPF96kFiltGrpDelay = kDLCLPF96kFiltOrder >> 1;    // = (kDLCLPF96kFiltOrder / 2), in samples
 
 	// Bit length for converting LPF filter floating-point coefficients to Interger
@@ -313,11 +313,6 @@ namespace dlc
 		215,
 		51
 	};
-
-	// Total (LPF + Interpolator) delay - the same amount need to be applied to 
-	// 96k samples to re-align base band and extension band during 96k DLC encoding.
-	//
-	static const uint32_t kDLCTotal96kFiltGrpDelay = kDLCLPF96kFiltGrpDelay + kDLCInterpFiltGrpDelay;	// in samples
 
 } // namespace dlc
 
