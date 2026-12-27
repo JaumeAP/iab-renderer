@@ -141,7 +141,7 @@ static const int64_t InterpolatorFilterCoeffs[kDLCInterpFiltOrder + 1] = {
 // 96k LPF filter order
 static const uint32_t kDLCLPF96kFiltOrder = 128;
 
-// Interpolator filter group delay
+// 96k LPF filter group delay
 static const uint32_t kDLCLPF96kFiltGrpDelay =
     kDLCLPF96kFiltOrder >> 1; // = (kDLCLPF96kFiltOrder / 2), in samples
 
@@ -165,12 +165,6 @@ static const int64_t LowPassFilterCoeffs[kDLCLPF96kFiltOrder + 1] = {
     -928,  559,    835,   -436,  -745,   333,   659,   -246,   -578,  175,
     501,   -117,   -431,  71,    365,    -35,   -306,  9,      253,   10,
     -207,  -21,    169,   26,    -148,   -26,   187,   215,    51};
-
-// Total (LPF + Interpolator) delay - the same amount need to be applied to
-// 96k samples to re-align base band and extension band during 96k DLC encoding.
-//
-static const uint32_t kDLCTotal96kFiltGrpDelay =
-    kDLCLPF96kFiltGrpDelay + kDLCInterpFiltGrpDelay; // in samples
 
 } // namespace dlc
 
