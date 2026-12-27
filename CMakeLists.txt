@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(IABLib VERSION 1.2.0)
+project(IABLib VERSION 1.2.1)
 # The generated build standard (C++17, warnings as errors, hardening) applies to the targets of this repository only
 # when it is the top-level project, not when a consumer adds it with add_subdirectory or FetchContent.
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)

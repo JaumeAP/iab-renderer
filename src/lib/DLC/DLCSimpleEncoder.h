@@ -83,6 +83,11 @@ public:
    * Input and output sample both in int32_t form. Unity gain for pass band.
    * Stop band attenuation approximately -70dB. LPF -3dB cutoff freq = ~23kHz.
    *
+   * The output is ahead of the input by kDLCInterpFiltGrpDelay samples, the
+   * delay of the decoder's interpolator (ST2098-2, Section B.9), so that the
+   * upsampled base band is aligned with the input. Only this frame is used: its
+   * first and last samples stand for those before and after it.
+   *
    * @param[in] iSamples Pointer to a sequence of iSampleCount PCM sample.
    *            Must not be nullptr.
    * @param[in] iSampleCount Number of samples to encode. Must be larger than 0.
@@ -104,11 +109,6 @@ private:
   // This is a fixed-point processing to ensure lossless when decoding
   StatusCode upSampling48kTo96k(int32_t *iSamples, int32_t *oSamples);
 
-  // Delay 96k sample by "LowPassFilterCoeffs + upsampling" filter group delay
-  // of 80 samples
-  StatusCode delayPCM96k(const int32_t *iSamples, uint32_t iSampleCount,
-                         int32_t *oSamples);
-
   // *** Variables
 
   // Frame size in PCM samples
@@ -119,17 +119,6 @@ private:
 
   // DLC sub-blocks size, in PCM samples
   uint32_t subBlockSize_;
-
-  // Delay buffer (integer) for accounting delays from LowPassFilterCoeffs and
-  // upsampling 64 + 16 = 80.
-  uint32_t delayBuffer96k_[kDLCTotal96kFiltGrpDelay];
-
-  // 96k anti-aliasing filtering
-  //
-
-  // Delay line for running filter, with buffer size = (kDLCMaxFrameSize96k +
-  // kDLCLPF96kFiltOrder)
-  int32_t lpfDelayline_[kDLCMaxFrameSize96k + kDLCLPF96kFiltOrder];
 };
 
 } // namespace dlc

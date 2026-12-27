@@ -354,19 +354,8 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
   d.decode(&(out_samples[0]), static_cast<uint32_t>(out_samples.size()),
            dlc::eSampleRate_96000, ad);
 
-  std::vector<int32_t>::iterator in_it = in_samples.begin();
-  // Note for 96k encoding introduce filtering delay,
-  // dlc::kDLCTotal96kFiltGrpDelay. Hence, in compare, output buffer samples are
-  // delayed by dlc::kDLCTotal96kFiltGrpDelay
-  std::vector<int32_t>::iterator out_it =
-      out_samples.begin() + dlc::kDLCTotal96kFiltGrpDelay;
-
   // tests the decoded output is identical to the input
-  // Note out_it runs to end before in_it hits its end, by
-  // dlc::kDLCTotal96kFiltGrpDelay sample. Comparison
-  {
-    REQUIRE((*(in_it++)) == (*(out_it++)));
-  }
+  REQUIRE(out_samples == in_samples);
 }
 
 TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
@@ -407,36 +396,31 @@ TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
   e.encode(&(in_samples_2[0]), frameSize, dlc::eSampleRate_96000, ad);
   d.decode(&(out_samples_2[0]), frameSize, dlc::eSampleRate_96000, ad);
 
-  std::vector<int32_t>::iterator in_it = in_samples.begin();
-  // Note for 96k encoding introduce filtering delay,
-  // dlc::kDLCTotal96kFiltGrpDelay. Hence, in compare, output buffer samples are
-  // delayed by dlc::kDLCTotal96kFiltGrpDelay
-  std::vector<int32_t>::iterator out_it =
-      out_samples.begin() + dlc::kDLCTotal96kFiltGrpDelay;
+  // tests each decoded frame is identical to its own input, with no delay
+  REQUIRE(out_samples == in_samples);
+  REQUIRE(out_samples_2 == in_samples_2);
+}
 
-  // tests the decoded output is identical to the input
-  // Note out_it runs to end before in_it hits its end, by
-  // dlc::kDLCTotal96kFiltGrpDelay sample.
-  while (in_it < (in_samples.end() - dlc::kDLCTotal96kFiltGrpDelay)) {
-    REQUIRE((*(in_it++)) == (*(out_it++)));
+TEST_CASE_METHOD(SimpleEncoderFullDecoderTest,
+                 "FS48FrameSizes/SimpleEncoderFullDecoderTest.FullScale_96k") {
+  param_ = GENERATE(from_range(kFS48FrameSizes));
+  uint32_t const frameSize = 2 * static_cast<uint32_t>(GetParam());
+
+  // 24-bit full scale steps, up to the last sample of the frame
+  std::vector<int32_t> in_samples(frameSize);
+  for (uint32_t i = 0; i < frameSize; i++) {
+    in_samples[i] = ((i / 7) % 2 != 0) ? INT32_MIN : 0x7FFFFF00;
   }
+  std::vector<int32_t> out_samples(frameSize);
 
-  // Compare remaining samples from frame 1 input, to beginning of frame 2
-  // output
-  out_it = out_samples_2.begin();
+  dlc::SimpleEncoder e;
+  dlc::FullDecoder d;
+  dlc::AudioData ad;
+  e.setup(dlc::eSampleRate_96000, frameSizeToFrameRateMap96k_[frameSize]);
+  e.encode(&(in_samples[0]), frameSize, dlc::eSampleRate_96000, ad);
+  d.decode(&(out_samples[0]), frameSize, dlc::eSampleRate_96000, ad);
 
-  while (in_it < in_samples.end()) {
-    REQUIRE((*(in_it++)) == (*(out_it++)));
-  }
-
-  // Compare frame 2 input to delayed frame 2 output. It is possible to
-  // compare the first (frameSize - dlc::kDLCTotal96kFiltGrpDelay) sample from
-  // in_samples_2.
-  in_it = in_samples_2.begin();
-
-  while (in_it < (in_samples_2.end() - dlc::kDLCTotal96kFiltGrpDelay)) {
-    REQUIRE((*(in_it++)) == (*(out_it++)));
-  }
+  REQUIRE(out_samples == in_samples);
 }
 
 } // namespace
