@@ -2301,8 +2301,6 @@ public:
 
   /**
    * Sets sample rate of DLC audio data block.
-   * Note: It is important to set correct sample rate for the DLC element
-   * before encoding a block of samples (by calling EncodeMonoPCMToDLC()).
    *
    * @memberof IABAudioDataDLCInterface
    *
@@ -2312,59 +2310,6 @@ public:
    * error.
    */
   virtual iabError SetDLCSampleRate(IABSampleRateType iDLCSampleRate) = 0;
-
-  /**
-   * Encode a block of 24-bit PCM samples (as 3 MSBs of 32-bit int32_t) into DLC
-   * data. Note: It is important that sample rate for the DLC element is set
-   * correctly before calling this function for encoding a block of samples. The
-   * encoded DLC data is stored internally in DLC element.
-   *
-   * !Note on parameter "iSampleCount"
-   * The value of input parameter "iSampleCount" can only be set to a limited
-   * number of fixed values, as specified in SMPTE standard ST2098-2:2019,
-   * Table 18. The values are defined for a fixed number of supported "frameRate
-   * & sampleRate" combinations. For example, for a frameRate of 24fps and
-   * sampleRate of 48k, iSampleCount must be set to the frame size of 2000 only,
-   * as defined by the standard. Otherwise, calls to EncodeMonoPCMToDLC() will
-   * result in error being returned.
-   *
-   * Client may call utility function in the IAB SDK, GetIABNumFrameSamples(),
-   * to get the frame sample count with the frameRate and sampleRate of
-   * instance.
-   *
-   * It is important to note that, "iSampleCount" is not designed to accept any
-   * free integer numbers. Rather, in this API, it serves the following 2
-   * purposes. 1) "iSampleCount" is to support EncodeMonoPCMToDLC() with
-   * permitted "frameRate & sampleRate" combinations; 2) "iSampleCount" is used
-   * as a means for checking & verifying client calls of EncodeMonoPCMToDLC()
-   *    are compliant with the internal configuration of IABAudioDataDLC
-   * instance.
-   *
-   * Therefore, client must always make EncodeMonoPCMToDLC() calls with an
-   * iSampleCount value that is equal to the frame size defined for the
-   * "frameRate & sampleRate" combination configured for the IABAudioDataDLC
-   * instance. Furthermore, client must ensure that input buffer, iSamples,
-   * contain iSampleCount valid audio samples. If the number of audio samples is
-   * less than frame size, eg. during encoding the last/remainder part of a long
-   * program, it must be padded with 0 value samples (silence) as appropriate to
-   * the full frame size before making EncodeMonoPCMToDLC() call. By ST2098-2,
-   * IAB supports integral frame-based processing. It does not have provisions
-   * for partial frame DLC encoding or decoding.
-   *
-   * @memberof IABAudioDataDLCInterface
-   *
-   * @param[in] iSamples Pointer to a sequence of 24-bit audio samples to be
-   * encoded. Each samples must be in the range [-8,388,608, 8,388,607]. Must
-   * not be nullptr.
-   * @param[in] iSampleCount number of samples to be encoded. Note that passed
-   * value must agree with frameRate & sampleRate configured for the
-   * IABAudioDataDLC element.
-   *
-   * @returns \link kIABNoError \endlink if no errors. Other values indicate an
-   * error.
-   */
-  virtual iabError EncodeMonoPCMToDLC(const int32_t *iSamples,
-                                      uint32_t iSampleCount) = 0;
 
   /**
    * Decode (from internal DLC data) to a block of 24-bit PCM samples (as 3 MSBs

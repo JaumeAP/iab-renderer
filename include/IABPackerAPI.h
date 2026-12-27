@@ -75,8 +75,7 @@ namespace ImmersiveAudioBitstream {
  *     AddObjectDefinition() - Add an object definition element to IABFrame.
  * (high customization implementation.) AddDLCElements() - Add a list of audio
  * data elements to IABFrame. (high customization implementation.)
- *     UpdateAudioSamples() - Update audio sample for a list of Audio Data
- * elements. UpdateObjectMetaData() - Update meta data of an object. (highly
+ *     UpdateObjectMetaData() - Update meta data of an object. (highly
  * customized and limited meta data scope.)
  *
  * When/If helpers are not suitable, application developers can use
@@ -294,26 +293,6 @@ public:
   AddObjectDefinition(IABMetadataIDType iObjectID,
                       IABAudioDataIDType iAudioDataID,
                       IABObjectDefinitionInterface *&oObjectDefinition) = 0;
-
-  /**
-   * Update audio samples for a list of Audio data objects with Audio IDs
-   *
-   * @note This is a helper function with high customization. Client is not
-   * obliged to use it and may want to implement own code for updating audio
-   * samples from frame to frame.
-   *
-   * @memberof IABPackerInterface
-   *
-   * @param[in] iAudioSources a list of audio IDs with corresponding sample
-   * starter pointer for updating. Each pointer must address at least
-   * GetIABNumFrameSamples(frame rate, sample rate) int32 values, for the
-   * frame rate and sample rate set on the frame at the time of the call.
-   *
-   * @return \link iabError \endlink if no errors. Other values indicate an
-   * error.
-   */
-  virtual iabError
-  UpdateAudioSamples(std::map<IABAudioDataIDType, int32_t *> iAudioSources) = 0;
 
   /**
    * Update meta data of an object element.

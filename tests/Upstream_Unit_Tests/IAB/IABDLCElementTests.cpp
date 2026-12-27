@@ -34,11 +34,13 @@
 #include <catch2/catch_test_macros.hpp>
 #include "common/IABElements.h"
 #include "IABUtilities.h"
+#include "silent_dlc.h"
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <sstream>
 #include <ios>
+#include <vector>
 
 using namespace SMPTE::ImmersiveAudioBitstream;
 
@@ -229,31 +231,19 @@ protected:
     REQUIRE((iabPackerDLCElement->SetDLCSampleRate(sampleRate_)) ==
             (kIABNoError));
 
-    // Use silent audio samples
-    int32_t *pAudioSamples = new int32_t[frameSampleCount_];
-    memset(pAudioSamples, 0, sizeof(int32_t) * frameSampleCount_);
-
-    iabError returnCode = kIABNoError;
+    // Use silent audio, already coded
+    REQUIRE((LoadSilentDLC(*iabPackerDLCElement, frameRateCode_, sampleRate_,
+                           dlcAudioDataID_)) == (kIABNoError));
 
     // **********************
-    // Test encode API
+    // Test decode API
     // **********************
 
-    returnCode = iabPackerDLCElement->EncodeMonoPCMToDLC(pAudioSamples,
-                                                         frameSampleCount_);
-
-    if (kIABNoError == returnCode) {
-      // **********************
-      // Test decode API
-      // **********************
-
-      returnCode = iabPackerDLCElement->DecodeDLCToMonoPCM(
-          pAudioSamples, frameSampleCount_, sampleRate_);
-    }
-
-    delete[] pAudioSamples;
-
-    REQUIRE((returnCode) == (kIABNoError));
+    std::vector<int32_t> audioSamples(frameSampleCount_, 1);
+    REQUIRE((iabPackerDLCElement->DecodeDLCToMonoPCM(
+                audioSamples.data(), frameSampleCount_, sampleRate_)) ==
+            (kIABNoError));
+    CHECK((audioSamples) == (std::vector<int32_t>(frameSampleCount_, 0)));
 
     // **********************
     // Serialize

@@ -39,8 +39,7 @@
  * The AudioData class represents the contents of a single IAB AudioDataDLC
  * element, as defined in ST 2098-2.
  *
- * AudioData instances are returned by DLC encoders (dlc::Encoder), and provided
- * as input to DLC decoders (dlc::Decoder).
+ * AudioData instances are provided as input to DLC decoders (dlc::Decoder).
  *
  * The AudioData base class supports the full capabilities of IAB AudioDataDLC
  * element, and can be subclassed if an optimized version tailored to

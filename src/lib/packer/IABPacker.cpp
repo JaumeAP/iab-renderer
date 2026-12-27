@@ -567,50 +567,6 @@ IABPacker::AddDLCElements(std::vector<IABAudioDataIDType> iAudioDataIDList) {
   return kIABNoError;
 }
 
-// IABPacker::UpdateAudioSamples() implementation
-iabError IABPacker::UpdateAudioSamples(
-    std::map<IABAudioDataIDType, int32_t *> iAudioSources) {
-  std::vector<IABElement *> frameSbElements;
-  iabPackerFrame_->GetSubElements(frameSbElements);
-
-  // Every DLC block is encoded at the frame size of the packer frame.
-  IABSampleRateType sampleRate;
-  IABFrameRateType frameRate;
-  iabPackerFrame_->GetSampleRate(sampleRate);
-  iabPackerFrame_->GetFrameRate(frameRate);
-  uint32_t const frameSampleCount =
-      GetIABNumFrameSamples(frameRate, sampleRate);
-
-  std::map<IABAudioDataIDType, int32_t *>::iterator iter;
-  std::vector<IABElement *>::const_iterator iterFSE;
-
-  // Encode every DLC element, so one failure does not leave the later ones on
-  // the previous frame's audio. The first error is returned after the loop.
-  iabError result = kIABNoError;
-  for (iterFSE = frameSbElements.begin(); iterFSE != frameSbElements.end();
-       iterFSE++) {
-    IABAudioDataIDType audioID;
-    IABAudioDataDLC *dlcElement = dynamic_cast<IABAudioDataDLC *>(*iterFSE);
-
-    if (dlcElement != nullptr) {
-      dlcElement->GetAudioDataID(audioID);
-      iter = iAudioSources.find(audioID);
-      if (iter != iAudioSources.end()) {
-        // encode audio samples and replace encoded samples
-        iabError const error =
-            dlcElement->EncodeMonoPCMToDLC(iter->second, frameSampleCount);
-        if (error != kIABNoError && result == kIABNoError) {
-          result = error;
-        }
-      } else if (result == kIABNoError) {
-        result = kIABBadArgumentsError;
-      }
-    }
-  }
-
-  return result;
-}
-
 // IABPacker::UpdateObjectMetaData() implementation
 iabError IABPacker::UpdateObjectMetaData(
     IABMetadataIDType iObjectID,
