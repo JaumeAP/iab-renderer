@@ -33,13 +33,9 @@
 #include "DLC/DLCAudioData.h"
 
 /**
- * Defines interface classes for DLC encoders and decoders.
+ * Defines the interface class for DLC decoders.
  *
- * A DLC encoder takes baseband PCM audio samples as input, and fills in a
- * dlc::AudioData instance with the information necessary to construct an IAB
- * AudioDataDLC element, as defined in ST 2098-2.
- *
- * Conversely, a DLC decoder takes a dlc::AudioData instance as input, and
+ * A DLC decoder takes a dlc::AudioData instance as input, and
  * decodes it to baseband PCM audio samples.
  *
  * <em>NOTE: This documentation assumes the reader has access to SMPTE ST
@@ -51,35 +47,6 @@
  */
 
 namespace dlc {
-/**
- * Represents a DLC encoder
- * Interface class that must be subclassed.
- */
-class Encoder {
-public:
-  /**
-   * Encodes a sequence (generally a frame) of 24-bit samples into a
-   * DLCAudioData element
-   *
-   * Integer PCM samples are expected at input, in 32-bit, MSB-aligned. For
-   * example, if input is of 24-bit PCM, the 3-byte samples must occupy the 3
-   * MSBs (Most Significant Bytes) of the 4-byte (ie. 32-bit) integer container.
-   *
-   * @param[in] iSamples Pointer to a sequence of sampleCount 24-bit audio
-   * samples to be encoded. Each samples must be in the range [-8,388,608,
-   * 8,388,607] << 8. Must not be nullptr.
-   * @param[in] iSampleCount Number of samples to encode. Must be larger than 0.
-   * @param[in] iSampleRateCode Sample rate of the samples
-   * @param[out] oDLCData AudioData instance to be set according to the results
-   * of the encoding
-   * @throws std::invalid_argument If samples is NULL or sampleCount is 0
-   */
-  virtual void encode(const int32_t *iSamples, uint32_t iSampleCount,
-                      SampleRate iSampleRateCode, AudioData &oDLCData) = 0;
-
-  virtual ~Encoder() {}
-};
-
 /**
  * Represents a DLC decoder.
  * Interface class that must be subclassed.

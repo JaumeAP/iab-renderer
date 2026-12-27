@@ -7476,13 +7476,6 @@ IABAudioDataDLC::IABAudioDataDLC(IABFrameRateType iFrameRateCode,
   if (SetupDLCSubblock() != kIABNoError) {
     oConstructionReturnError = kIABElementDLCMalConstructedError;
   }
-
-  // Set up simple encoder
-  if (dlcSimpleEncoder_.setup(DLCSampleRate_,
-                              static_cast<dlc::FrameRate>(frameRateCode_)) !=
-      dlc::SimpleEncoder::StatusCode_OK) {
-    oConstructionReturnError = kIABElementDLCMalConstructedError;
-  }
 }
 
 // Constructor implementation, allowing sample rate input, 48k or 96k
@@ -7501,8 +7494,7 @@ IABAudioDataDLC::IABAudioDataDLC(IABFrameRateType iFrameRateCode,
   // Set frame sample count per specification
   sampleCount_ = GetIABNumFrameSamples(iFrameRateCode, iSampleRate);
 
-  // Set up DLCSampleRate_ first: SetupDLCSubblock() reads it. This call also
-  // sets up dlcSimpleEncoder_
+  // Set up DLCSampleRate_ first: SetupDLCSubblock() reads it.
   DLCSampleRate_ = dlc::eSampleRate_48000;
   if (SetDLCSampleRate(iSampleRate) != kIABNoError) {
     oConstructionReturnError = kIABElementDLCMalConstructedError;
@@ -7562,40 +7554,6 @@ iabError IABAudioDataDLC::SetDLCSampleRate(IABSampleRateType iDLCSampleRate) {
     DLCSampleRate_ = dlc::eSampleRate_96000;
   } else {
     return kIABGeneralError;
-  }
-
-  // Set up (reset) simple encoder to updated sample rate.
-  if (dlcSimpleEncoder_.setup(DLCSampleRate_,
-                              static_cast<dlc::FrameRate>(frameRateCode_)) !=
-      dlc::SimpleEncoder::StatusCode_OK) {
-    return kIABGeneralError;
-  }
-
-  return kIABNoError;
-}
-
-// IABAudioDataDLC::EncodeMonoPCMToDLC() implementation
-iabError IABAudioDataDLC::EncodeMonoPCMToDLC(const int32_t *iSamples,
-                                             uint32_t iSampleCount) {
-  dlc::SimpleEncoder::StatusCode encoderErrorCode =
-      dlc::SimpleEncoder::StatusCode_OK;
-
-  // Check input parameter for encoding samples into DLC
-  if (iSamples == nullptr) {
-    return kIABBadArgumentsError;
-  }
-
-  // Check frame sample count (ie frame size) against setup, per ST2098-2
-  if (iSampleCount != sampleCount_) {
-    return kIABArgumentIncorrectDLCSampleCount;
-  }
-
-  // Encode
-  encoderErrorCode = dlcSimpleEncoder_.encode_noexcept(
-      iSamples, iSampleCount, DLCSampleRate_, audioData_);
-
-  if (encoderErrorCode != dlc::SimpleEncoder::StatusCode_OK) {
-    return kIABPackerDLCError;
   }
 
   return kIABNoError;

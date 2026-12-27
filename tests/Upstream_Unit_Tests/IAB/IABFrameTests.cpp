@@ -34,6 +34,7 @@
 #include "commonstream/stream/StreamPos.h"
 #include <catch2/catch_test_macros.hpp>
 #include "common/IABElements.h"
+#include "silent_dlc.h"
 #include "IABUtilities.h"
 #include <cstddef>
 #include <cstdint>
@@ -457,14 +458,9 @@ protected:
     REQUIRE((dlcAudioElement_->SetDLCSampleRate(sampleRate_)) == (kIABNoError));
     REQUIRE((dlcAudioElement_->SetDLCSize(dlcSize_)) == (kIABNoError));
 
-    // Use silent audio samples
-    int32_t *pAudioSamples = new int32_t[frameSampleCount_];
-    memset(pAudioSamples, 0, sizeof(int32_t) * frameSampleCount_);
-
-    REQUIRE((dlcAudioElement_->EncodeMonoPCMToDLC(
-                pAudioSamples, frameSampleCount_)) == (kIABNoError));
-
-    delete[] pAudioSamples;
+    // Use silent audio, already coded
+    REQUIRE((LoadSilentDLC(*dlcAudioElement_, frameRateCode_, sampleRate_,
+                           dlcAudioDataID_)) == (kIABNoError));
   }
 
   // **********************************************

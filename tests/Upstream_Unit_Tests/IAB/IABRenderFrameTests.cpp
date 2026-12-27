@@ -32,6 +32,7 @@
 #include "IABDataTypes.h"
 #include "IABErrors.h"
 #include "common/IABElements.h"
+#include "silent_dlc.h"
 #include "IABUtilities.h"
 #include "IABRendererAPI.h"
 #include "renderutils/IRendererConfiguration.h"
@@ -200,14 +201,12 @@ protected:
     dlcAudioElement->SetAudioDataID(0);
     dlcAudioElement->SetDLCSampleRate(kIABSampleRate_48000Hz);
 
-    // Use silent audio samples
-    int32_t *pAudioSamples = new int32_t[frameSampleCount];
-    memset(pAudioSamples, 0, sizeof(int32_t) * frameSampleCount);
-
-    // encode
-    dlcAudioElement->EncodeMonoPCMToDLC(pAudioSamples, frameSampleCount);
-
-    delete[] pAudioSamples;
+    // Use silent audio, already coded. With another number of samples than the
+    // frame's, the element keeps no audio.
+    if (frameSampleCount ==
+        GetIABNumFrameSamples(frameRate, kIABSampleRate_48000Hz)) {
+      LoadSilentDLC(*dlcAudioElement, frameRate, kIABSampleRate_48000Hz, 0);
+    }
 
     return dlcAudioElement;
   }

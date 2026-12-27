@@ -34,6 +34,7 @@
 #include "IABPackerAPI.h"
 #include "IABParserAPI.h"
 #include "common/IABElements.h"
+#include "silent_dlc.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -159,7 +160,7 @@ protected:
     UpdateObjectMetaData();
 
     // Update audio samples in DLC elements
-    UpdateAudioSamples();
+    LoadAudioSamples();
   }
 
   void AddObjectDefinition() {
@@ -264,39 +265,32 @@ protected:
     REQUIRE((iabPacker_->AddDLCElements(audioDataIDList_)) == (kIABNoError));
   }
 
-  void UpdateAudioSamples() {
-    // map linking object audio ID and its corresponding audio samples for
-    // updating DLC elements
-    std::map<IABAudioDataIDType, int32_t *> audioSamplesMap;
-    std::map<IABAudioDataIDType, int32_t *>::iterator iterASM;
+  void LoadAudioSamples() {
+    // Silent audio, already coded, for every DLC element of the packer frame
+    IABFrameInterface *packerFrame = NULL;
+    REQUIRE((iabPacker_->GetIABFrame(packerFrame)) == (kIABNoError));
+    REQUIRE((packerFrame) != (nullptr));
+    IABSampleRateType sampleRate = kIABSampleRate_48000Hz;
+    IABFrameRateType frameRate = kIABFrameRate_24FPS;
+    packerFrame->GetSampleRate(sampleRate);
+    packerFrame->GetFrameRate(frameRate);
 
-    std::vector<IABAudioDataIDType>::const_iterator iterADL;
-    for (iterADL = audioDataIDList_.begin(); iterADL != audioDataIDList_.end();
-         iterADL++) {
-      // Use silent audio samples
-      int32_t *pAudioSamples = new int32_t[frameSampleCount_];
-      memset(pAudioSamples, 0, sizeof(int32_t) * frameSampleCount_);
-
-      if (pAudioSamples) {
-        audioSamplesMap[*iterADL] = pAudioSamples;
+    std::vector<IABElement *> subElements;
+    packerFrame->GetSubElements(subElements);
+    uint32_t loaded = 0;
+    for (IABElement *subElement : subElements) {
+      IABAudioDataDLC *dlcElement = dynamic_cast<IABAudioDataDLC *>(subElement);
+      if (dlcElement) {
+        IABAudioDataIDType audioID = 0;
+        dlcElement->GetAudioDataID(audioID);
+        REQUIRE((LoadSilentDLC(*dlcElement, frameRate, sampleRate, audioID)) ==
+                (kIABNoError));
+        loaded++;
       }
     }
 
-    // Test IABPacker UpdateAudioSamples API
-    // Update samples and run DLC encoding
-    const iabError returnCode = iabPacker_->UpdateAudioSamples(audioSamplesMap);
-
-    // Delete temporary sample buffers
-    for (iterASM = audioSamplesMap.begin(); iterASM != audioSamplesMap.end();
-         iterASM++) {
-      delete[] iterASM->second;
-    }
-
     // Ensure all DLC elements updated
-    REQUIRE((audioSamplesMap.size()) == (numDLCElements_));
-
-    // Ensure UpdateAudioSamples returns no error
-    REQUIRE((returnCode) == (kIABNoError));
+    REQUIRE((loaded) == (numDLCElements_));
   }
 
   void UpdateObjectMetaData() {

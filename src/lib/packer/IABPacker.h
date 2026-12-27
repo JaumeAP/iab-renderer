@@ -96,10 +96,6 @@ public:
                       IABAudioDataIDType iAudioDataID,
                       IABObjectDefinitionInterface *&oObjectDefinition);
 
-  // Update audio samples for current IAB frame
-  iabError
-  UpdateAudioSamples(std::map<IABAudioDataIDType, int32_t *> iAudioSources);
-
   // Update pan/position change meta data for an IAB object for current frame
   iabError UpdateObjectMetaData(
       IABMetadataIDType iObjectID,

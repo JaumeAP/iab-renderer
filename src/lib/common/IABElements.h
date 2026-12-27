@@ -52,7 +52,6 @@
 
 // DLC codec lib headers
 #include "DLC/DLCAudioData.h"
-#include "DLC/DLCSimpleEncoder.h"
 #include "DLC/DLCFullDecoder.h"
 
 // using namespace CMNSTRM;
@@ -1470,10 +1469,6 @@ public:
   // Set DLC sample rate
   iabError SetDLCSampleRate(IABSampleRateType iDLCSampleRate);
 
-  // Encode a block of 24-bit PCM samples (as 3 MSBs of 32-bit int32_t), of
-  // "iSampleCount" # of samples
-  iabError EncodeMonoPCMToDLC(const int32_t *iSamples, uint32_t iSampleCount);
-
   // Decode a block of 24-bit PCM samples (as 3 MSBs of 32-bit int32_t), of
   // "iSampleCount" # of samples
   iabError DecodeDLCToMonoPCM(int32_t *oSamples, uint32_t iSampleCount,
@@ -1508,13 +1503,6 @@ public:
                 ValidationIssue &iValidationIssue) const;
 
 private:
-  /**
-   * Encoder instance used to encode PCM into dlc:AudioData
-   * (The simple encoder supports PCM wrapping only)
-   *
-   */
-  dlc::SimpleEncoder dlcSimpleEncoder_;
-
   /**
    * Decoder instance used to decode dlc:AudioData into PCM
    * (The decoder supports PCM wrapping only)
